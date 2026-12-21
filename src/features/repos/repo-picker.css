@@ -42,3 +42,19 @@
 .repo-picker-shell .repo-picker-list-head kbd{font-family:var(--font-jetbrains-mono),monospace}
 .repo-picker-shell .toolbar .ui-search input{font:var(--font-13) var(--font-manrope),sans-serif}
 @media(max-width:700px){.repo-picker-shell .toolbar .ui-input{min-width:0}.repo-picker-shell .repo-picker-list-head{align-items:flex-start;gap:8px;flex-direction:column}.repo-picker-shell .repo-row{min-height:var(--touch)}}
+
+/* Repository search: clear hierarchy, aligned controls, and responsive filter panel. */
+.repo-picker-shell .repo-filter-panel{display:grid;grid-template-columns:minmax(260px,1.6fr) minmax(150px,.8fr) minmax(160px,.9fr) auto;align-items:end;gap:14px;margin:22px 0 18px;padding:17px;border:1px solid var(--border);border-radius:var(--radius-panel);background:linear-gradient(145deg,rgba(27,40,56,.55),rgba(11,16,24,.52))}
+.repo-picker-shell .repo-search-field,.repo-picker-shell .repo-filter-field{display:flex;min-width:0;flex-direction:column;gap:8px}
+.repo-picker-shell .repo-filter-label{display:block;color:var(--text-3);font:10px var(--font-jetbrains-mono),monospace;letter-spacing:.09em}
+.repo-picker-shell .repo-filter-panel .ui-search,.repo-picker-shell .repo-filter-panel .ui-input{width:100%;height:44px;min-width:0;border:1px solid var(--border);border-radius:var(--radius-control);background-color:var(--bg-0);color:var(--text-1);font:12px var(--font-manrope),sans-serif}
+.repo-picker-shell .repo-filter-panel .ui-search{padding:0 13px}
+.repo-picker-shell .repo-filter-panel .ui-search input{min-width:0;font:12px var(--font-manrope),sans-serif}
+.repo-picker-shell .repo-filter-panel .ui-input{appearance:none;padding:0 34px 0 12px;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,var(--text-2) 50%),linear-gradient(135deg,var(--text-2) 50%,transparent 50%);background-position:calc(100% - 17px) 19px,calc(100% - 12px) 19px;background-size:5px 5px;background-repeat:no-repeat}
+.repo-picker-shell .repo-filter-panel .ui-search:focus-within,.repo-picker-shell .repo-filter-panel .ui-input:focus-visible{border-color:var(--gold);box-shadow:var(--focus);outline:0}
+.repo-picker-shell .repo-filter-reset{height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 13px;border:1px solid var(--border);border-radius:var(--radius-control);background:var(--bg-2);color:var(--text-2);font:12px var(--font-manrope),sans-serif;cursor:pointer;transition:color var(--fast),border-color var(--fast),background var(--fast)}
+.repo-picker-shell .repo-filter-reset:hover:not(:disabled){border-color:var(--gold);color:var(--gold);background:rgba(221,187,118,.06)}
+.repo-picker-shell .repo-filter-reset:focus-visible{outline:0;box-shadow:var(--focus)}
+.repo-picker-shell .repo-filter-reset:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:850px){.repo-picker-shell .repo-filter-panel{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.repo-picker-shell .repo-search-field{grid-column:1/-1}.repo-picker-shell .repo-filter-reset{justify-self:start}}
+@media(max-width:520px){.repo-picker-shell .repo-filter-panel{grid-template-columns:1fr;gap:12px;padding:13px;margin:16px 0}.repo-picker-shell .repo-search-field{grid-column:auto}.repo-picker-shell .repo-filter-reset{width:100%}.repo-picker-shell .repo-filter-panel .ui-input,.repo-picker-shell .repo-filter-panel .ui-search{height:var(--touch)}}
