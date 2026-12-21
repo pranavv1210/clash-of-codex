@@ -107,7 +107,7 @@ export default function CityDashboard({
               <div className="city-panel-heading"><div><span className="label">Live codebase map</span><h2>Startup City</h2></div><span className="city-map-key"><i /> Active district</span></div>
               <div className="city-world">
                 <div className="city-three-world">
-                  <RepositoryCityScene city={city} onDistrict={(name) => { setActiveDistrict(name); setTab("files"); }} />
+                  <RepositoryCityScene city={city} onDistrict={(name) => { setActiveDistrict(name); setQuery(""); setTab("files"); }} onFile={(path, district) => { setActiveDistrict(district); setQuery(path); setTab("files"); }} />
                 </div>
                 <div className="city-world-caption"><span><Sparkles size={13} /> Districts are generated from repository folders</span><span>{city.directoryCount} areas detected</span></div>
               </div>
