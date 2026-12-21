@@ -19,7 +19,7 @@ function kindFor(name: string): Archetype {
   if (/doc|wiki|readme/.test(value)) return "library";
   if (/api|server|backend|service/.test(value)) return "control";
   if /ui|web|app|client|component/.test(value)) return "studio";
-  if /data|model|ml|ai|train/.test(value)) return "data";
+  if (/data|model|ml|ai|train/.test(value)) return "data";
   if /infra|deploy|docker|kube|terraform|\.github/.test(value)) return "grid";
   return "dev";
 }
