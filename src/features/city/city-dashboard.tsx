@@ -1,13 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState } from "react";\nimport dynamic from "next/dynamic";
 import {
   ArrowLeft, ArrowUpRight, Boxes, Code2, Database, FileCode2,
   Folder, GitBranch, GitFork, LockKeyhole, RefreshCw, Search,
   ShieldCheck, Sparkles, Star, Terminal, Workflow,
 } from "lucide-react";
 import type { RepositoryCity } from "@/lib/github";
-import "./city.css";
+import "./city.css";\nconst RepositoryCityScene = dynamic(() => import("@/world/RepositoryCityScene"), { ssr: false, loading: () => <div className="repo-city-loading">Building your repository world…</div> });
 
 function formatBytes(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
@@ -131,21 +131,8 @@ export default function CityDashboard({
             <section className="city-world-panel">
               <div className="city-panel-heading"><div><span className="label">Live codebase map</span><h2>Startup City</h2></div><span className="city-map-key"><i /> Active district</span></div>
               <div className="city-world">
-                <div className="city-grid-floor" />
-                <div className="city-skyline">
-                  {city.districts.slice(0, 8).map((district, index) => {
-                    const kind = districtKind(district.name);
-                    const Icon = districtIcons[kind];
-                    const height = 54 + Math.round((district.files / maxFiles) * 118);
-                    return (
-                      <button key={district.name} className={`city-building district-${kind}`} style={{ "--building-height": `${height}px`, "--building-index": index } as React.CSSProperties} onClick={() => { setActiveDistrict(district.name); setTab("files"); }}>
-                        <span className="city-building-cap"><Icon size={17} /></span>
-                        <span className="city-building-body"><i /><i /><i /></span>
-                        <span className="city-building-label">{district.name}</span>
-                        <span className="city-building-count">{district.files} files</span>
-                      </button>
-                    );
-                  })}
+                <div className="city-three-world">
+                  <RepositoryCityScene city={city} onDistrict={(name) => { setActiveDistrict(name); setTab("files"); }} />
                 </div>
                 <div className="city-world-caption"><span><Sparkles size={13} /> Districts are generated from repository folders</span><span>{city.directoryCount} areas detected</span></div>
               </div>
