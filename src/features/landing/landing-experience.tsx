@@ -13,7 +13,7 @@ const districts = {
 
 function CityArtwork({ wide = false }: { wide?: boolean }) {
   return <div className={wide ? "cc-city-art cc-city-art-wide" : "cc-city-art"} aria-label="Illustration of a luminous isometric software city" role="img">
-    <div className="cc-art-halo"/><div className="cc-art-orbit orbit-a"/><div className="cc-art-orbit orbit-b"/>
+    <img className="cc-city-photo" src="https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&fit=crop&w=1400&q=85" alt="" loading="lazy" decoding="async"/><div className="cc-art-halo"/><div className="cc-art-orbit orbit-a"/><div className="cc-art-orbit orbit-b"/>
     <div className="cc-art-island">
       <div className="cc-road road-one"/><div className="cc-road road-two"/><div className="cc-road road-three"/>
       <div className="cc-building tower tower-one"><i/><i/><i/><b/></div>
