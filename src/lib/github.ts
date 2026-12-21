@@ -1,6 +1,7 @@
 import { Octokit } from "octokit";
 import { decrypt } from "./crypto";
-import { db, userQuery } from "./db";\nimport { extensionOf, isIgnoredRepoPath } from "./repo-scan";
+import { db, userQuery } from "./db";
+import { extensionOf, isIgnoredRepoPath } from "./repo-scan";
 
 export type Repo = {
   id: number;
