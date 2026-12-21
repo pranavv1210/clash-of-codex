@@ -9,4 +9,15 @@
   --enter: cubic-bezier(.22,1,.36,1); --exit: cubic-bezier(.4,0,1,1); --fast: 160ms; --normal: 280ms; --slow: 520ms;
   --focus: 0 0 0 2px var(--gold), 0 0 0 5px rgba(221,187,118,.2);
   --shadow-panel: 0 20px 70px rgba(0,0,0,.28);
+
+  /* Compatibility aliases for shared primitives and legacy feature styles.
+     All aliases resolve to the same Clash of Codex palette and sizing system. */
+  --control: 46px; --touch: 44px;
+  --amber-hover: var(--gold-soft); --cyan: var(--blue);
+  --error: var(--red); --success: var(--green); --warning: var(--amber);
+  --shadow: rgba(0,0,0,.28); --font-geist-mono: var(--font-jetbrains-mono);
+  --city-live-text: var(--green); --city-live-indicator: var(--green);
+  --city-world-top: var(--bg-1); --city-world-bottom: var(--bg-0);
+  --city-building-label: var(--text-2); --city-track: var(--border);
+  --city-gradient-end: var(--blue); --city-notice-text: var(--amber);
 }
