@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Lock, GitBranch } from "lucide-react";
 import {
   Badge,
@@ -68,9 +68,9 @@ export default function RepoPicker({ initial }: { initial: Repo[] }) {
     };
     addEventListener("keydown", key);
     return () => removeEventListener("keydown", key);
-  }, [rows, active, busy]);
+  }, [rows, active, busy, choose]);
 
-  async function choose(repo: Repo) {
+  const choose = useCallback(async (repo: Repo) => {
     if (busy) return;
     setBusy(true);
     setError("");
@@ -95,7 +95,7 @@ export default function RepoPicker({ initial }: { initial: Repo[] }) {
       setError("Could not reach Clash of Codex. Check your connection and try again.");
       setBusy(false);
     }
-  }
+  }, [busy]);
 
   return (
     <section className="repo-picker-shell" aria-label="Choose a GitHub repository">
