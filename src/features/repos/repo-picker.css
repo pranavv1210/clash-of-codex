@@ -81,6 +81,6 @@
 
 
 /* Keep the search as one continuous navy control; no nested white input surface. */
-.repo-picker-shell .repo-filter-panel .ui-search{background:#0b1625!important;color:var(--text-1);}
+.repo-picker-shell .repo-filter-panel .ui-search{background:var(--bg-1)!important;color:var(--text-1);}
 .repo-picker-shell .repo-filter-panel .ui-search input,.repo-picker-shell .repo-filter-panel .ui-search input:focus,.repo-picker-shell .repo-filter-panel .ui-search input:hover{display:block;width:100%;min-width:0;height:100%;margin:0;padding:0;border:0!important;border-radius:0;background:transparent!important;background-color:transparent!important;box-shadow:none!important;outline:0;color:var(--text-1);-webkit-appearance:none;appearance:none;}
 .repo-picker-shell .repo-filter-panel .ui-search input::placeholder{color:var(--text-3);}
