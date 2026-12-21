@@ -107,8 +107,7 @@ export default function RepoPicker({ initial }: { initial: Repo[] }) {
       </div>
       <div className="repo-filter-panel" aria-label="Repository search and filters">
         <div className="repo-search-field">
-          <span className="repo-filter-label">SEARCH YOUR CODEBASE</span>
-          <SearchInput ref={search} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by repository name or description" aria-label="Search repositories" />
+          <SearchInput ref={search} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search repositories by name, description, or codebase…" aria-label="Search repositories" />
         </div>
         <div className="repo-filter-field">
           <label className="repo-filter-label" htmlFor="repo-visibility">VISIBILITY</label>
