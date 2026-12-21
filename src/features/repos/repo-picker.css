@@ -86,3 +86,14 @@
 .repo-picker-shell .repo-filter-panel .ui-search{background:var(--bg-1)!important;color:var(--text-1);}
 .repo-picker-shell .repo-filter-panel .ui-search input,.repo-picker-shell .repo-filter-panel .ui-search input:focus,.repo-picker-shell .repo-filter-panel .ui-search input:hover{display:block;width:100%;min-width:0;height:100%;margin:0;padding:0;border:0!important;border-radius:0;background:transparent!important;background-color:transparent!important;box-shadow:none!important;outline:0;color:var(--text-1);-webkit-appearance:none;appearance:none;}
 .repo-picker-shell .repo-filter-panel .ui-search input::placeholder{color:var(--text-3);}
+
+
+/* Compact header so search and repository results sit higher in the first viewport. */
+.repo-picker-shell{padding:18px 22px}
+.repo-picker-summary-compact{align-items:center;gap:12px;padding:0 2px 13px;border-bottom:0}
+.repo-picker-summary-compact h2{margin:0;font-size:21px;line-height:1.2}
+.repo-picker-summary-compact .repo-picker-subtitle{display:block;margin-top:4px;color:var(--text-3);font-size:11px;line-height:1.35}
+.repo-picker-summary-compact .repo-picker-count-inline{flex:none;padding:6px 10px;border:1px solid var(--border);border-radius:999px;background:var(--bg-2);color:var(--text-2);font:10px var(--font-jetbrains-mono),monospace;white-space:nowrap}
+.repo-picker-shell .repo-filter-panel{margin:0 0 14px;padding:12px}
+.repo-picker-shell .repo-picker-list-head{padding-bottom:8px}
+@media(max-width:700px){.repo-picker-shell{padding:13px}.repo-picker-summary-compact{flex-direction:row;align-items:center}.repo-picker-summary-compact h2{font-size:19px}.repo-picker-summary-compact .repo-picker-subtitle{max-width:220px}.repo-picker-shell .repo-filter-panel{margin:0 0 12px;padding:11px}}
