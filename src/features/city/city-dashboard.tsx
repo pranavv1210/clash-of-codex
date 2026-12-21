@@ -1,13 +1,16 @@
 "use client";
 
-import { useMemo, useState } from "react";\nimport dynamic from "next/dynamic";
+import { useMemo, useState } from "react";
+import dynamic from "next/dynamic";
+import dynamic from "next/dynamic";
 import {
-  ArrowLeft, ArrowUpRight, Boxes, Code2, Database, FileCode2,
-  Folder, GitBranch, GitFork, LockKeyhole, RefreshCw, Search,
-  ShieldCheck, Sparkles, Star, Terminal, Workflow,
+  ArrowLeft, ArrowUpRight, Code2, FileCode2, Folder, GitBranch, GitFork,
+  LockKeyhole, RefreshCw, Search, Sparkles, Star,
 } from "lucide-react";
 import type { RepositoryCity } from "@/lib/github";
-import "./city.css";\nconst RepositoryCityScene = dynamic(() => import("@/world/RepositoryCityScene"), { ssr: false, loading: () => <div className="repo-city-loading">Building your repository world…</div> });
+import "./city.css";
+const RepositoryCityScene = dynamic(() => import("@/world/RepositoryCityScene"), { ssr: false, loading: () => <div className="repo-city-loading">Building your repository world…</div> });
+const RepositoryCityScene = dynamic(() => import("@/world/RepositoryCityScene"), { ssr: false, loading: () => <div className="repo-city-loading">Building your repository world…</div> });
 
 function formatBytes(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
@@ -83,7 +86,8 @@ export default function CityDashboard({
           <div className="city-heading-actions"><span className="city-live"><i /> Scan complete</span><button className="ui-button ui-secondary" type="button" onClick={rescan} disabled={scanning}><RefreshCw size={14} className={scanning ? "city-spin" : ""} /> {scanning ? "Scanning…" : "Rescan repository"}</button><a className="ui-button ui-secondary" href={`https://github.com/${city.fullName}`} target="_blank" rel="noreferrer">Open on GitHub <ArrowUpRight size={14} /></a></div>
         </div>
 
-        {scanError && <div className="city-notice city-scan-error" role="alert">{scanError}</div>}\n        {city.truncated && <div className="city-notice">GitHub returned a truncated file tree. Counts represent the files included in the available scan.</div>}
+        {scanError && <div className="city-notice city-scan-error" role="alert">{scanError}</div>}
+        {city.truncated && <div className="city-notice">GitHub returned a truncated file tree. Counts represent the files included in the available scan.</div>}
 
         <section className="city-metrics" aria-label="Repository metrics">
           <article><span><FileCode2 size={15} /> Files indexed</span><strong>{city.fileCount.toLocaleString()}</strong><small>Up to 300 paths shown below</small></article>
