@@ -101,9 +101,9 @@ export default function RepoPicker({ initial }: { initial: Repo[] }) {
 
   return (
     <section className="repo-picker-shell" aria-label="Choose a GitHub repository">
-      <div className="repo-picker-summary">
-        <div><span className="repo-picker-eyebrow">GITHUB WORKSPACE / REPOSITORY INDEX</span><h2>Your repositories</h2><p>Select a codebase to generate its city. Your private repositories remain scoped to your connected account.</p></div>
-        <div className="repo-picker-count"><strong>{initial.length.toLocaleString()}</strong><span>repositories available</span><i><b /></i></div>
+      <div className="repo-picker-summary repo-picker-summary-compact">
+        <div><h2>Your repositories</h2><span className="repo-picker-subtitle">Choose a codebase to build its city.</span></div>
+        <span className="repo-picker-count-inline">{initial.length.toLocaleString()} available</span>
       </div>
       <div className="repo-filter-panel" aria-label="Repository search and filters">
         <div className="repo-search-field">
