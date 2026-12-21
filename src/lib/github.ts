@@ -1,6 +1,6 @@
 import { Octokit } from "octokit";
 import { decrypt } from "./crypto";
-import { db, userQuery } from "./db";
+import { db, userQuery } from "./db";\nimport { extensionOf, isIgnoredRepoPath } from "./repo-scan";
 
 export type Repo = {
   id: number;
@@ -72,18 +72,6 @@ export type RepositoryCity = {
   districts: CityDistrict[];
   files: CityFile[];
 };
-
-const ignoredDirectories = new Set(["node_modules", ".git", "dist", "build", "coverage", ".next", "vendor", ".cache", ".turbo"]);
-const ignoredLockfiles = new Set(["package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lockb"]);
-export function isIgnoredRepoPath(path: string) {
-  const segments = path.split("/");
-  return segments.some((segment) => ignoredDirectories.has(segment)) || ignoredLockfiles.has(segments.at(-1)?.toLowerCase() || "");
-}
-export function extensionOf(path: string) {
-  const name = path.split("/").pop() || path;
-  const dot = name.lastIndexOf(".");
-  return dot > 0 ? name.slice(dot + 1).toLowerCase() : "(no extension)";
-}
 
 export async function repositoryCityFor(
   userId: string,
