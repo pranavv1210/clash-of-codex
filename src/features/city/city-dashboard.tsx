@@ -26,7 +26,7 @@ export default function CityDashboard({
   const [scanning, setScanning] = useState(false);
   const [scanError, setScanError] = useState("");
   const [activeDistrict, setActiveDistrict] = useState("All files");
-  const [tab, setTab] = useState<"overview" | "files">("overview");
+  const [tab, setTab] = useState<"overview" | "files">("overview");\n  const [hudVisible, setHudVisible] = useState(true);
   const files = useMemo(() => {
     if (!city) return [];
     return city.files.filter((file) => {
@@ -75,7 +75,7 @@ export default function CityDashboard({
         <span className="city-visibility">{city.visibility === "Private" ? <LockKeyhole size={12} /> : <ShieldCheck size={12} />}{city.visibility}</span>
       </header>
 
-      <div className="city-page">
+      <div className={`city-page city-immersive ${hudVisible ? "" : "city-hud-minimized"}`}>
         <div className="city-heading">
           <div>
             <a href="/repos" className="city-back"><ArrowLeft size={14} /> All repositories</a>
@@ -83,7 +83,7 @@ export default function CityDashboard({
             <h1>{city.fullName}</h1>
             <p>{city.description || "A new world built from the structure of your codebase."}</p>
           </div>
-          <div className="city-heading-actions"><span className="city-live"><i /> Scan complete</span><button className="ui-button ui-secondary" type="button" onClick={rescan} disabled={scanning}><RefreshCw size={14} className={scanning ? "city-spin" : ""} /> {scanning ? "Scanning…" : "Rescan repository"}</button><a className="ui-button ui-secondary" href={`https://github.com/${city.fullName}`} target="_blank" rel="noreferrer">Open on GitHub <ArrowUpRight size={14} /></a></div>
+          <div className="city-heading-actions"><button className="ui-button ui-secondary city-hud-toggle" type="button" onClick={() => setHudVisible((visible) => !visible)}>{hudVisible ? "Minimize HUD" : "Show controls"}</button><span className="city-live"><i /> Scan complete</span><button className="ui-button ui-secondary" type="button" onClick={rescan} disabled={scanning}><RefreshCw size={14} className={scanning ? "city-spin" : ""} /> {scanning ? "Scanning…" : "Rescan repository"}</button><a className="ui-button ui-secondary" href={`https://github.com/${city.fullName}`} target="_blank" rel="noreferrer">Open on GitHub <ArrowUpRight size={14} /></a></div>
         </div>
 
         {scanError && <div className="city-notice city-scan-error" role="alert">{scanError}</div>}
@@ -103,7 +103,7 @@ export default function CityDashboard({
 
         {tab === "overview" ? (
           <div className="city-layout">
-            <section className="city-world-panel">
+            <section className="city-world-panel city-world-fullscreen">
               <div className="city-panel-heading"><div><span className="label">Live codebase map</span><h2>Startup City</h2></div><span className="city-map-key"><i /> Active district</span></div>
               <div className="city-world">
                 <div className="city-three-world">
