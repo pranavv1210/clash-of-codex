@@ -9,6 +9,7 @@ import {
   Skeleton,
 } from "@/components/ui";
 import type { Repo } from "@/lib/github";
+
 export default function RepoPicker({ initial }: { initial: Repo[] }) {
   const [query, setQuery] = useState(""),
     [visibility, setVisibility] = useState("all"),
@@ -16,10 +17,10 @@ export default function RepoPicker({ initial }: { initial: Repo[] }) {
     [active, setActive] = useState(0),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
-  const search = useRef<HTMLInputElement>(null),
-    languages = [
-      ...new Set(initial.map((r) => r.language).filter(Boolean)),
-    ] as string[];
+  const search = useRef<HTMLInputElement>(null);
+  const languages = [
+    ...new Set(initial.map((r) => r.language).filter(Boolean)),
+  ] as string[];
   const rows = useMemo(
     () =>
       initial.filter(
@@ -32,50 +33,74 @@ export default function RepoPicker({ initial }: { initial: Repo[] }) {
       ),
     [initial, query, visibility, language],
   );
+
+  useEffect(() => {
+    setActive((current) => Math.min(current, Math.max(0, rows.length - 1)));
+  }, [rows.length]);
+
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.key === "/" && !e.metaKey && !e.ctrlKey) {
+      const target = e.target as HTMLElement | null;
+      const editing =
+        target?.tagName === "INPUT" ||
+        target?.tagName === "SELECT" ||
+        target?.tagName === "TEXTAREA" ||
+        target?.isContentEditable;
+      if (e.key === "/" && !e.metaKey && !e.ctrlKey && !editing) {
         e.preventDefault();
         search.current?.focus();
+        return;
       }
-      if (e.key === "ArrowDown")
+      if (editing || !rows.length || busy) return;
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
         setActive((v) => Math.min(rows.length - 1, v + 1));
-      if (e.key === "ArrowUp") setActive((v) => Math.max(0, v - 1));
-      if (
-        e.key === "Enter" &&
-        document.activeElement?.tagName !== "INPUT" &&
-        rows[active]
-      )
+      }
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setActive((v) => Math.max(0, v - 1));
+      }
+      if (e.key === "Enter" && rows[active]) {
+        e.preventDefault();
         void choose(rows[active]);
+      }
     };
     addEventListener("keydown", key);
     return () => removeEventListener("keydown", key);
-  });
+  }, [rows, active, busy]);
+
   async function choose(repo: Repo) {
+    if (busy) return;
     setBusy(true);
     setError("");
-    const res = await fetch("/api/repos/select", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-csrf-token":
-          document.cookie.match(/(?:^|; )coc_csrf=([^;]+)/)?.[1] || "",
-      },
-      body: JSON.stringify(repo),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      setError(data.error || "Repository could not be selected.");
+    try {
+      const res = await fetch("/api/repos/select", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-csrf-token":
+            document.cookie.match(/(?:^|; )coc_csrf=([^;]+)/)?.[1] || "",
+        },
+        body: JSON.stringify(repo),
+      });
+      const data = (await res.json()) as { id?: string; error?: string };
+      if (!res.ok || !data.id) {
+        setError(data.error || "Repository could not be selected.");
+        setBusy(false);
+        return;
+      }
+      location.href = `/city/${data.id}`;
+    } catch {
+      setError("Could not reach Clash of Codex. Check your connection and try again.");
       setBusy(false);
-      return;
     }
-    location.href = `/city/${data.id}`;
   }
+
   return (
     <>
       <div className="toolbar">
         <SearchInput
-          ref={search as never}
+          ref={search}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search repositories  /"
@@ -99,7 +124,7 @@ export default function RepoPicker({ initial }: { initial: Repo[] }) {
         >
           <option value="all">All languages</option>
           {languages.map((v) => (
-            <option key={v}>{v}</option>
+            <option key={v} value={v}>{v}</option>
           ))}
         </select>
       </div>
