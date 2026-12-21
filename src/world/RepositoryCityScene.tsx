@@ -8,7 +8,6 @@ import type { RepositoryCity } from "@/lib/github";
 import type { Archetype } from "@/world/buildings/model";
 import { Lighting } from "@/world/lighting/Lighting";
 import { Sky } from "@/world/sky/Sky";
-import { qualityTiers } from "@/world/quality/tiers";
 import { createRng } from "@/world/rng";
 
 const archetypes: Archetype[] = ["dev", "data", "test", "library", "workshop", "studio", "comms", "grid", "control", "home"];
@@ -18,7 +17,7 @@ function kindFor(name: string): Archetype {
   const value = name.toLowerCase();
   if (/test|spec|qa/.test(value)) return "test";
   if (/doc|wiki|readme/.test(value)) return "library";
-  if /api|server|backend|service/.test(value)) return "control";
+  if (/api|server|backend|service/.test(value)) return "control";
   if /ui|web|app|client|component/.test(value)) return "studio";
   if /data|model|ml|ai|train/.test(value)) return "data";
   if /infra|deploy|docker|kube|terraform|\.github/.test(value)) return "grid";
