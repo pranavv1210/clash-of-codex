@@ -26,7 +26,8 @@ export default function CityDashboard({
   const [scanning, setScanning] = useState(false);
   const [scanError, setScanError] = useState("");
   const [activeDistrict, setActiveDistrict] = useState("All files");
-  const [tab, setTab] = useState<"overview" | "files">("overview");\n  const [hudVisible, setHudVisible] = useState(true);
+  const [tab, setTab] = useState<"overview" | "files">("overview");
+  const [hudVisible, setHudVisible] = useState(true);
   const files = useMemo(() => {
     if (!city) return [];
     return city.files.filter((file) => {
