@@ -9,7 +9,7 @@ const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrai
 export const metadata: Metadata = {
   title: "Clash of Codex — Your Codebase. Your World. Your Empire.",
   description: "Transform your GitHub repositories into living, explorable 3D cities.",
-  applicationName: "Clash of Codex",
+  applicationName: "Clash of Codex",\n  icons: { icon: "/favicon.svg", shortcut: "/favicon.svg", apple: "/favicon.svg" },
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
