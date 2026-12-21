@@ -1,6 +1,9 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { currentUser } from "@/lib/session";
 import { ArrowLeft, CheckCircle2, Code2, Github, LockKeyhole, ShieldCheck, FolderGit2, GitBranch, FileCode2, ArrowRight } from "lucide-react";
-export default function GitHubConnect() {
+export default async function GitHubConnect() {
+ if (await currentUser()) redirect("/repos");
  return <main className="cc-auth-page">
   <header className="cc-auth-header"><Link href="/" className="cc-auth-back"><ArrowLeft size={16}/> Back to Landing</Link><Link href="/" className="cc-brand"><span className="cc-brand-mark"><Code2 size={17}/></span><span>Clash of Codex</span></Link></header>
   <section className="cc-auth-shell">
