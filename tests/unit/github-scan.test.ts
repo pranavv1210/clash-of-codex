@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { extensionOf, isIgnoredRepoPath } from "@/lib/github";
+import { extensionOf, isIgnoredRepoPath } from "@/lib/repo-scan";
 
 describe("repository scan path normalization", () => {
   it.each(["node_modules/react/index.js", "src/.next/cache/data", ".git/config", "dist/app.js", "vendor/lib.php", ".cache/tool", ".turbo/cache"])(
