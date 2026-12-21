@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Lock, GitBranch } from "lucide-react";
+import { Lock, GitBranch, RotateCcw } from "lucide-react";
 import {
   Badge,
   EmptyState,
@@ -105,35 +105,27 @@ export default function RepoPicker({ initial }: { initial: Repo[] }) {
         <div><span className="repo-picker-eyebrow">GITHUB WORKSPACE / REPOSITORY INDEX</span><h2>Your repositories</h2><p>Select a codebase to generate its city. Your private repositories remain scoped to your connected account.</p></div>
         <div className="repo-picker-count"><strong>{initial.length.toLocaleString()}</strong><span>repositories available</span><i><b /></i></div>
       </div>
-      <div className="toolbar">
-        <SearchInput
-          ref={search}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search repositories  /"
-          aria-label="Search repositories"
-        />
-        <select
-          className="ui-input"
-          value={visibility}
-          onChange={(e) => setVisibility(e.target.value)}
-          aria-label="Visibility"
-        >
-          <option value="all">All visibility</option>
-          <option value="public">Public</option>
-          <option value="private">Private</option>
-        </select>
-        <select
-          className="ui-input"
-          value={language}
-          onChange={(e) => setLanguage(e.target.value)}
-          aria-label="Language"
-        >
-          <option value="all">All languages</option>
-          {languages.map((v) => (
-            <option key={v} value={v}>{v}</option>
-          ))}
-        </select>
+      <div className="repo-filter-panel" aria-label="Repository search and filters">
+        <div className="repo-search-field">
+          <span className="repo-filter-label">SEARCH YOUR CODEBASE</span>
+          <SearchInput ref={search} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by repository name or description" aria-label="Search repositories" />
+        </div>
+        <div className="repo-filter-field">
+          <label className="repo-filter-label" htmlFor="repo-visibility">VISIBILITY</label>
+          <select id="repo-visibility" className="ui-input" value={visibility} onChange={(e) => setVisibility(e.target.value)} aria-label="Repository visibility">
+            <option value="all">All repositories</option><option value="public">Public only</option><option value="private">Private only</option>
+          </select>
+        </div>
+        <div className="repo-filter-field">
+          <label className="repo-filter-label" htmlFor="repo-language">LANGUAGE</label>
+          <select id="repo-language" className="ui-input" value={language} onChange={(e) => setLanguage(e.target.value)} aria-label="Filter by programming language">
+            <option value="all">All languages</option>
+            {languages.map((v) => (<option key={v} value={v}>{v}</option>))}
+          </select>
+        </div>
+        <button className="repo-filter-reset" type="button" onClick={() => { setQuery(""); setVisibility("all"); setLanguage("all"); }} disabled={!query && visibility === "all" && language === "all"} aria-label="Clear repository search and filters" title="Clear search and filters">
+          <RotateCcw size={14} /><span>Reset</span>
+        </button>
       </div>
       {error && <ErrorState title="Selection failed" body={error} />}
       <div className="repo-picker-list-head"><span>Repository</span><span>{rows.length} shown <kbd>↑ ↓</kbd> navigate · <kbd>↵</kbd> select</span></div>
