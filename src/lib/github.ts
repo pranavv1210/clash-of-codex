@@ -75,6 +75,14 @@ export type RepositoryCity = {
 
 const generatedPath = /(^|\\/)(node_modules|\\.git|dist|build|coverage|\\.next|vendor|\\.cache|\\.turbo)(\\/|$)/i;
 const ignoredFile = /(^|\\/)(package-lock\\.json|pnpm-lock\\.yaml|yarn\\.lock|bun\\.lockb)$/i;
+export function isIgnoredRepoPath(path: string) {
+  return generatedPath.test(path) || ignoredFile.test(path);
+}
+export function extensionOf(path: string) {
+  const name = path.split("/").pop() || path;
+  const dot = name.lastIndexOf(".");
+  return dot > 0 ? name.slice(dot + 1).toLowerCase() : "(no extension)";
+}
 
 export async function repositoryCityFor(
   userId: string,
@@ -134,17 +142,8 @@ export async function repositoryCityFor(
   });
 
   const entries = tree.data.tree.filter(
-    (entry) =>
-      entry.type === "blob" &&
-      entry.path &&
-      !generatedPath.test(entry.path) &&
-      !ignoredFile.test(entry.path),
+    (entry) => entry.type === "blob" && entry.path && !isIgnoredRepoPath(entry.path),
   );
-  const extensionOf = (path: string) => {
-    const name = path.split("/").pop() || path;
-    const dot = name.lastIndexOf(".");
-    return dot > 0 ? name.slice(dot + 1).toLowerCase() : "(no extension)";
-  };
   const files = entries.map((entry) => ({
     path: entry.path!,
     size: entry.size || 0,
