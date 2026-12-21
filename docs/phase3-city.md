@@ -22,7 +22,7 @@
 
 ## Known boundaries
 
-The current city is a deterministic structural map, not a full source-code semantic graph. The visual building count is an abstract density indicator based on district file volume; the exact paths remain available through the file explorer. Codex execution, agent dispatch, commit-driven live events, and code contents are not part of Phase 3 and remain unavailable unless a later backend feature implements them.
+The current city is a deterministic structural map, not a full source-code semantic graph. Each visible district building is seeded from a scanned file path (the scene shows up to nine file buildings per district for performance); all indexed paths remain available through the file explorer. Codex execution, agent dispatch, commit-driven live events, and code contents are not part of Phase 3 and remain unavailable unless a later backend feature implements them.
 
 ## Migration
 
