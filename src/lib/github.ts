@@ -67,6 +67,7 @@ export type RepositoryCity = {
   totalBytes: number;
   truncated: boolean;
   scannedAt: string;
+  scannedCommit: string;
   languages: { name: string; bytes: number; percent: number }[];
   districts: CityDistrict[];
   files: CityFile[];
