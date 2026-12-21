@@ -35,6 +35,33 @@ export default function RepoPicker({ initial }: { initial: Repo[] }) {
     [initial, query, visibility, language],
   );
 
+  const choose = useCallback(async (repo: Repo) => {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const res = await fetch("/api/repos/select", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-csrf-token":
+            document.cookie.match(/(?:^|; )coc_csrf=([^;]+)/)?.[1] || "",
+        },
+        body: JSON.stringify(repo),
+      });
+      const data = (await res.json()) as { id?: string; error?: string };
+      if (!res.ok || !data.id) {
+        setError(data.error || "Repository could not be selected.");
+        setBusy(false);
+        return;
+      }
+      location.href = `/city/${data.id}`;
+    } catch {
+      setError("Could not reach Clash of Codex. Check your connection and try again.");
+      setBusy(false);
+    }
+  }, [busy]);
+
   useEffect(() => {
     setActive((current) => Math.min(current, Math.max(0, rows.length - 1)));
   }, [rows.length]);
@@ -70,32 +97,7 @@ export default function RepoPicker({ initial }: { initial: Repo[] }) {
     return () => removeEventListener("keydown", key);
   }, [rows, active, busy, choose]);
 
-  const choose = useCallback(async (repo: Repo) => {
-    if (busy) return;
-    setBusy(true);
-    setError("");
-    try {
-      const res = await fetch("/api/repos/select", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-csrf-token":
-            document.cookie.match(/(?:^|; )coc_csrf=([^;]+)/)?.[1] || "",
-        },
-        body: JSON.stringify(repo),
-      });
-      const data = (await res.json()) as { id?: string; error?: string };
-      if (!res.ok || !data.id) {
-        setError(data.error || "Repository could not be selected.");
-        setBusy(false);
-        return;
-      }
-      location.href = `/city/${data.id}`;
-    } catch {
-      setError("Could not reach Clash of Codex. Check your connection and try again.");
-      setBusy(false);
-    }
-  }, [busy]);
+
 
   return (
     <section className="repo-picker-shell" aria-label="Choose a GitHub repository">
