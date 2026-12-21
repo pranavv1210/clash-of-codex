@@ -24,18 +24,20 @@ function kindFor(name: string): Archetype {
   return "dev";
 }
 
-export default function RepositoryCityScene({ city, onDistrict }: { city: RepositoryCity; onDistrict: (name: string) => void }) {
+export default function RepositoryCityScene({ city, onDistrict, onFile }: { city: RepositoryCity; onDistrict: (name: string) => void; onFile: (path: string, district: string) => void }) {
   const layout = useMemo(() => {
     const districts = city.districts.slice(0, 8);
     return districts.map((district, index) => {
       const angle = (index / Math.max(1, districts.length)) * Math.PI * 2 - Math.PI / 2;
       const radius = districts.length > 4 ? 27 : 22;
       const rng = createRng(`${city.fullName}:${district.name}`);
-      const count = Math.min(4, Math.max(1, Math.ceil(district.files / 35)));
-      const buildings = Array.from({ length: count }, (_, buildingIndex) => ({
+      const rootOf = (path: string) => path.includes("/") ? path.split("/")[0] : "Root";
+      const districtFiles = city.files.filter((file) => rootOf(file.path) === district.name).slice(0, 9);
+      const buildings = districtFiles.map((file, buildingIndex) => ({
         archetype: buildingIndex === 0 ? kindFor(district.name) : archetypes[Math.floor(rng() * archetypes.length)],
-        position: [((buildingIndex % 2) * 3.2) - 1.6, 0, (Math.floor(buildingIndex / 2) * 3.2) - 1.6] as [number, number, number],
-        seed: `${city.fullName}/${district.name}/${buildingIndex}`,
+        position: [((buildingIndex % 3) - 1) * 3.2, 0, (Math.floor(buildingIndex / 3) - 1) * 3.2] as [number, number, number],
+        seed: `${city.fullName}/${file.path}`,
+        filePath: file.path,
       }));
       return { ...district, index, position: [Math.cos(angle) * radius, -1 + (index % 3) * 0.45, Math.sin(angle) * radius] as [number, number, number], theme: themes[index % themes.length], buildings };
     });
@@ -59,7 +61,7 @@ export default function RepositoryCityScene({ city, onDistrict }: { city: Reposi
           <group key={district.name} position={district.position}>
             <Island seed={`${city.fullName}:${district.name}`} size={district.files > 100 ? "L" : "M"} theme={district.theme} tier="medium">
               {district.buildings.map((building, i) => (
-                <group key={building.seed} position={building.position} onClick={(event) => { event.stopPropagation(); onDistrict(district.name); }} onPointerOver={(event) => { event.stopPropagation(); document.body.style.cursor = "pointer"; }} onPointerOut={() => { document.body.style.cursor = "auto"; }}>
+                <group key={building.seed} position={building.position} onClick={(event) => { event.stopPropagation(); if (building.filePath) onFile(building.filePath, district.name); else onDistrict(district.name); }} onPointerOver={(event) => { event.stopPropagation(); document.body.style.cursor = "pointer"; }} onPointerOut={() => { document.body.style.cursor = "auto"; }}>
                   <Building archetype={building.archetype} seed={building.seed} night={false} />
                 </group>
               ))}
