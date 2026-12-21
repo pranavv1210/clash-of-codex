@@ -71,6 +71,26 @@ export default function CityDashboard({
     );
   }
 
+  const rescan = async () => {
+    if (scanning) return;
+    setScanning(true);
+    setScanError("");
+    try {
+      const response = await fetch(`/api/city/${city.id}/scan`, {
+        method: "POST",
+        headers: {
+          "x-csrf-token": document.cookie.match(/(?:^|; )coc_csrf=([^;]+)/)?.[1] || "",
+        },
+      });
+      const data = (await response.json()) as { error?: string };
+      if (!response.ok) throw new Error(data.error || "Rescan failed.");
+      window.location.reload();
+    } catch (cause) {
+      setScanError(cause instanceof Error ? cause.message : "Rescan failed.");
+      setScanning(false);
+    }
+  };
+
   const maxFiles = Math.max(1, ...city.districts.map((district) => district.files));
   return (
     <main className="shell city-shell">
@@ -89,10 +109,10 @@ export default function CityDashboard({
             <h1>{city.fullName}</h1>
             <p>{city.description || "A new world built from the structure of your codebase."}</p>
           </div>
-          <div className="city-heading-actions"><span className="city-live"><i /> Scan complete</span><a className="ui-button ui-secondary" href={`https://github.com/${city.fullName}`} target="_blank" rel="noreferrer">Open on GitHub <ArrowUpRight size={14} /></a></div>
+          <div className="city-heading-actions"><span className="city-live"><i /> Scan complete</span><button className="ui-button ui-secondary" type="button" onClick={rescan} disabled={scanning}><RefreshCw size={14} className={scanning ? "city-spin" : ""} /> {scanning ? "Scanning…" : "Rescan repository"}</button><a className="ui-button ui-secondary" href={`https://github.com/${city.fullName}`} target="_blank" rel="noreferrer">Open on GitHub <ArrowUpRight size={14} /></a></div>
         </div>
 
-        {city.truncated && <div className="city-notice">GitHub returned a truncated file tree. Counts represent the files included in the available scan.</div>}
+        {scanError && <div className="city-notice city-scan-error" role="alert">{scanError}</div>}\n        {city.truncated && <div className="city-notice">GitHub returned a truncated file tree. Counts represent the files included in the available scan.</div>}
 
         <section className="city-metrics" aria-label="Repository metrics">
           <article><span><FileCode2 size={15} /> Files indexed</span><strong>{city.fileCount.toLocaleString()}</strong><small>Up to 300 paths shown below</small></article>
@@ -139,7 +159,7 @@ export default function CityDashboard({
                 {city.languages.length ? city.languages.slice(0, 6).map((language) => <div className="city-language" key={language.name}><div><span>{language.name}</span><strong>{language.percent}%</strong></div><i><b style={{ width: `${language.percent}%` }} /></i></div>) : <p className="city-muted">GitHub has no language breakdown for this repository.</p>}
               </section>
               <section className="city-side-panel city-footprint"><span className="label">Repository footprint</span><strong>{formatBytes(city.totalBytes)}</strong><p>Tracked file content size in the scanned tree</p><div><span>Default branch</span><b>{city.defaultBranch}</b></div><div><span>Primary language</span><b>{city.language || "Not detected"}</b></div><div><span>Visibility</span><b>{city.visibility}</b></div></section>
-              <section className="city-side-panel city-next"><span className="label">City systems</span><h2>Foundation established</h2><p>Your repository structure now defines the first districts. The next layer can turn commits, issues, and workflows into live city activity.</p><span className="city-scan-time"><RefreshCw size={12} /> Scanned {new Date(city.scannedAt).toLocaleString()}</span></section>
+              <section className="city-side-panel city-next"><span className="label">City systems</span><h2>Foundation established</h2><p>Your repository structure now defines the first districts. The next layer can turn commits, issues, and workflows into live city activity.</p><span className="city-scan-time"><RefreshCw size={12} /> Scanned {new Date(city.scannedAt).toLocaleString()} · {city.scannedCommit.slice(0, 7)}</span></section>
             </aside>
           </div>
         ) : (
