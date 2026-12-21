@@ -28,3 +28,8 @@
 .city-footer{font-size:10px;letter-spacing:.04em}
 @media(max-width:600px){.city-page{padding-top:20px}.city-heading h1{font-size:28px}.city-metrics article:hover{transform:none}.city-world-panel,.city-side-panel,.city-files-panel{backdrop-filter:none}.city-file-row{min-height:48px}}
 @media(prefers-reduced-motion:reduce){.city-metrics article,.city-district-list button,.city-file-row{transition:none}}
+
+.city-heading-actions button:disabled{opacity:.62;cursor:wait}
+.city-spin{animation:city-spin .9s linear infinite}
+.city-scan-error{border-color:var(--danger);color:var(--text-1)}
+@keyframes city-spin{to{transform:rotate(360deg)}}
