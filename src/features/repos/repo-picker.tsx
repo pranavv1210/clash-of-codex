@@ -9,6 +9,7 @@ import {
   Skeleton,
 } from "@/components/ui";
 import type { Repo } from "@/lib/github";
+import "./repo-picker.css";
 
 export default function RepoPicker({ initial }: { initial: Repo[] }) {
   const [query, setQuery] = useState(""),
@@ -97,7 +98,11 @@ export default function RepoPicker({ initial }: { initial: Repo[] }) {
   }
 
   return (
-    <>
+    <section className="repo-picker-shell" aria-label="Choose a GitHub repository">
+      <div className="repo-picker-summary">
+        <div><span className="repo-picker-eyebrow">GITHUB WORKSPACE / REPOSITORY INDEX</span><h2>Your repositories</h2><p>Select a codebase to generate its city. Your private repositories remain scoped to your connected account.</p></div>
+        <div className="repo-picker-count"><strong>{initial.length.toLocaleString()}</strong><span>repositories available</span><i><b /></i></div>
+      </div>
       <div className="toolbar">
         <SearchInput
           ref={search}
@@ -129,6 +134,7 @@ export default function RepoPicker({ initial }: { initial: Repo[] }) {
         </select>
       </div>
       {error && <ErrorState title="Selection failed" body={error} />}
+      <div className="repo-picker-list-head"><span>Repository</span><span>{rows.length} shown <kbd>↑ ↓</kbd> navigate · <kbd>↵</kbd> select</span></div>
       <div className="repo-list" role="listbox" aria-label="Repositories">
         {busy && <Skeleton />}
         {!busy &&
@@ -174,6 +180,7 @@ export default function RepoPicker({ initial }: { initial: Repo[] }) {
           />
         )}
       </div>
-    </>
+      <div className="repo-picker-foot"><span><i /> Live from GitHub API</span><span>Repository selection is saved to your account</span></div>
+    </section>
   );
 }
