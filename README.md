@@ -6,14 +6,14 @@ Codex City turns a public GitHub repository into an interactive isometric softwa
 
 - Public GitHub user and repository discovery
 - Recursive default-branch repository scanning
-- Deterministic, path-sorted project and building layout
+- Deterministic, path-sorted repository-derived floating-island Three.js city layout\n- Persistent tenant-scoped scan snapshots with scan commit/branch metadata\n- Manual authenticated repository rescan with rate limiting\n- Interactive district labels and buildings that open the matching file explorer filter
 - Generated-directory exclusions for `node_modules`, `.git`, `dist`, `build`, `coverage`, `.next`, `vendor`, and caches
 - Interactive Three.js city with orbit, pan, zoom, project selection, and file selection
 - City Scan HUD backed by actual repository counts
 - Compact file inspector with exact GitHub links
 - File/path search that selects the matching city structure
 - Session transmission feed containing real scan and inspection events only
-- Persistent connected-repository restoration through browser storage
+- Persistent connected-repository and city scan restoration through tenant-scoped PostgreSQL records
 - Responsive desktop and mobile HUD layouts
 - Typed execution-event, permission, and mission contracts for a future backend adapter
 - Server-only runtime diagnostics for Codex app-server, GitHub OAuth, and database configuration
