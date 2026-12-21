@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, ArrowUpRight, Building2, Castle, Code2, Github, Layers3, LockKeyhole, Network, Search, ShieldCheck, Sparkles, Workflow, BrainCircuit, Database, PanelsTopLeft, TestTube2, ChevronRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Building2, Castle, Code2, Github, Layers3, LockKeyhole, Network, Search, ShieldCheck, Sparkles, Workflow, BrainCircuit, ChevronRight } from "lucide-react";
 
 const districts = {
   core: { label: "Core Systems", path: "src/engine/", title: "Core Systems District", desc: "High-authority citadel spires and fortified terraces for runtime engines, state orchestration, and procedural world builders.", stack: "TypeScript · Three.js", building: "cityBuilder.ts" },
