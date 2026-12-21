@@ -41,3 +41,33 @@
 .repo-city-label span{color:var(--blue);font:10px var(--font-jetbrains-mono),monospace}
 .repo-city-label-main{border-color:rgba(221,187,118,.62);color:var(--gold);font-size:12px}
 @media(max-width:700px){.city-three-world{height:460px;min-height:340px}.repo-city-label{font-size:10px;padding:6px 8px}}
+
+/* Phase 3 immersive city command HUD */
+.city-immersive{position:relative;width:100%;max-width:none;margin:0;padding:0;min-height:100svh;overflow:hidden}
+.city-immersive .city-world-fullscreen{position:fixed;inset:0;z-index:1;border:0;border-radius:0;background:transparent;overflow:hidden}
+.city-immersive .city-panel-heading{position:fixed;left:24px;top:92px;z-index:4;padding:14px 18px;border:1px solid rgba(144,190,213,.22);border-radius:14px;background:rgba(9,18,27,.68);backdrop-filter:blur(20px);box-shadow:0 20px 70px rgba(0,0,0,.24)}
+.city-immersive .city-world{position:fixed;inset:0;height:100svh;z-index:1;background:#101c27}
+.city-immersive .city-three-world{height:100%;min-height:100%;width:100%;border-radius:0;background:#101c27}
+.city-immersive .city-world-caption{position:fixed;left:26px;bottom:22px;z-index:4;padding:10px 13px;border:1px solid rgba(144,190,213,.18);border-radius:10px;background:rgba(9,18,27,.62);backdrop-filter:blur(16px)}
+.city-immersive .city-district-list{position:fixed;left:24px;top:168px;z-index:4;width:290px;max-height:calc(100svh - 240px);overflow:auto;display:block;padding:12px 16px;border:1px solid rgba(144,190,213,.2);border-radius:14px;background:rgba(9,18,27,.68);backdrop-filter:blur(20px);box-shadow:0 20px 70px rgba(0,0,0,.24)}
+.city-immersive .city-district-list button{width:100%;padding:12px 4px}
+.city-immersive .city-side{position:fixed;right:24px;top:92px;bottom:24px;z-index:4;width:310px;overflow:auto;padding:0 0 12px}
+.city-immersive .city-side-panel{background:rgba(9,18,27,.72);border-color:rgba(144,190,213,.2);backdrop-filter:blur(22px);box-shadow:0 20px 70px rgba(0,0,0,.22)}
+.city-immersive .city-metrics{position:fixed;left:340px;bottom:24px;z-index:4;width:min(620px,calc(100vw - 700px));grid-template-columns:repeat(4,minmax(0,1fr));margin:0}
+.city-immersive .city-metrics article{min-height:84px;padding:12px;background:rgba(9,18,27,.68);backdrop-filter:blur(18px);border-color:rgba(144,190,213,.2)}
+.city-immersive .city-metrics strong{font-size:22px}
+.city-immersive .city-metrics small{font-size:9px}
+.city-immersive .city-tabs{position:fixed;right:354px;top:92px;z-index:5;margin:0;padding:4px;border:1px solid rgba(144,190,213,.2);border-radius:12px;background:rgba(9,18,27,.68);backdrop-filter:blur(18px)}
+.city-immersive .city-tabs button{border:0;border-radius:8px;padding:10px 13px}
+.city-immersive .city-tabs button[aria-selected=true]{background:rgba(121,184,232,.15)}
+.city-immersive .city-heading{position:fixed;left:24px;top:76px;z-index:5;margin:0;pointer-events:none}
+.city-immersive .city-heading>div:first-child{display:none}
+.city-immersive .city-heading-actions{pointer-events:auto;position:fixed;right:24px;top:20px;z-index:10;padding:8px;border:1px solid rgba(144,190,213,.2);border-radius:13px;background:rgba(9,18,27,.72);backdrop-filter:blur(22px)}
+.city-immersive .city-topbar{position:fixed;top:0;left:0;right:0;height:66px;z-index:9;background:rgba(8,15,23,.58);backdrop-filter:blur(22px)}
+.city-immersive .city-footer{display:none}
+.city-immersive .city-files-panel{position:fixed;inset:90px 24px 24px;z-index:6;overflow:auto;background:rgba(9,18,27,.92);backdrop-filter:blur(24px);box-shadow:0 24px 100px rgba(0,0,0,.5)}
+.city-immersive .city-hud-toggle{border-color:rgba(121,184,232,.38);color:#c9e4f4}
+.city-immersive.city-hud-minimized .city-side,.city-immersive.city-hud-minimized .city-district-list,.city-immersive.city-hud-minimized .city-metrics,.city-immersive.city-hud-minimized .city-tabs,.city-immersive.city-hud-minimized .city-panel-heading,.city-immersive.city-hud-minimized .city-world-caption{display:none}
+.city-immersive.city-hud-minimized .city-heading-actions{right:20px;top:78px}
+@media(max-width:1000px){.city-immersive .city-side{width:270px;right:12px}.city-immersive .city-district-list{left:12px;width:250px}.city-immersive .city-metrics{left:274px;width:calc(100vw - 570px)}.city-immersive .city-tabs{right:294px}}
+@media(max-width:700px){.city-immersive .city-topbar{height:58px;padding:0 12px}.city-immersive .city-heading-actions{left:12px;right:12px;top:66px;justify-content:flex-end;flex-wrap:wrap}.city-immersive .city-live{display:none}.city-immersive .city-side{top:auto;bottom:12px;right:12px;width:calc(100vw - 24px);max-height:42svh;display:grid;grid-template-columns:1fr 1fr;gap:8px}.city-immersive .city-next{grid-column:1/-1}.city-immersive .city-district-list{left:12px;top:122px;width:calc(100vw - 24px);max-height:22svh;display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.city-immersive .city-panel-heading{left:12px;top:96px}.city-immersive .city-metrics{display:none}.city-immersive .city-tabs{left:12px;right:auto;top:auto;bottom:calc(42svh + 24px)}.city-immersive .city-world-caption{left:12px;bottom:12px;max-width:48%;font-size:8px}.city-immersive .city-world-caption span:last-child{display:none}.city-immersive .city-files-panel{inset:122px 12px 12px}.city-immersive.city-hud-minimized .city-heading-actions{left:auto;right:12px;top:66px}}
