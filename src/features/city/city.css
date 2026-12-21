@@ -10,7 +10,7 @@
 .city-metrics article>span svg{color:var(--blue)}
 .city-metrics strong{font-family:var(--font-manrope),sans-serif;font-weight:760}
 .city-world-panel,.city-side-panel,.city-files-panel{backdrop-filter:blur(16px);box-shadow:inset 0 1px rgba(243,240,232,.035),0 18px 55px rgba(0,0,0,.14)}
-.city-world{background:radial-gradient(ellipse at 50% 70%,rgba(121,184,232,.12),transparent 58%),linear-gradient(180deg,#152234,#0b1018 78%)}
+.city-world{background:radial-gradient(ellipse at 50% 70%,rgba(121,184,232,.12),transparent 58%),linear-gradient(180deg,var(--bg-1),var(--bg-0) 78%)}
 .city-building{min-height:54px;transition:filter var(--fast),transform var(--fast)}
 .city-building:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
 .city-building:hover{transform:translateY(-6px) scale(1.025)}
