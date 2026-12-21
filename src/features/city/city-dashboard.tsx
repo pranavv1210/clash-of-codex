@@ -14,35 +14,6 @@ function formatBytes(bytes: number) {
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
-type DistrictKind =
-  | "quality"
-  | "knowledge"
-  | "systems"
-  | "product"
-  | "intelligence"
-  | "operations"
-  | "engineering";
-
-function districtKind(name: string): DistrictKind {
-  const value = name.toLowerCase();
-  if (/test|spec|qa/.test(value)) return "quality";
-  if (/doc|wiki|readme/.test(value)) return "knowledge";
-  if (/api|server|backend|service/.test(value)) return "systems";
-  if (/ui|web|app|client|component/.test(value)) return "product";
-  if (/data|model|ml|ai|train/.test(value)) return "intelligence";
-  if (/infra|deploy|docker|kube|terraform|\.github/.test(value)) return "operations";
-  return "engineering";
-}
-const districtIcons = {
-  quality: ShieldCheck,
-  knowledge: FileCode2,
-  systems: Database,
-  product: Boxes,
-  intelligence: Sparkles,
-  operations: Workflow,
-  engineering: Terminal,
-};
-
 export default function CityDashboard({
   city,
   error,
