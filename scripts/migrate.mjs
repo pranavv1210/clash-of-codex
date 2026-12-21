@@ -6,10 +6,13 @@ if (!process.env.DATABASE_URL) {
 }
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 try {
-  await pool.query(
-    readFileSync("supabase/migrations/202611070001_phase1.sql", "utf8"),
-  );
-  console.log("Phase 1 database migration applied.");
+  for (const migration of [
+    "supabase/migrations/202611070001_phase1.sql",
+    "supabase/migrations/202612210001_phase3_city_scans.sql",
+  ]) {
+    await pool.query(readFileSync(migration, "utf8"));
+    console.log(`Applied ${migration}.`);
+  }
 } finally {
   await pool.end();
 }
