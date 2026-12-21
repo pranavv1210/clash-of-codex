@@ -28,3 +28,17 @@
 .repo-picker-foot i{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px rgba(101,169,135,.4)}
 @media(max-width:700px){.repo-picker-shell{padding:14px;border-radius:16px}.repo-picker-summary{flex-direction:column;gap:15px}.repo-picker-count{width:100%;min-width:0}.repo-picker-shell .toolbar{grid-template-columns:1fr 1fr}.repo-picker-shell .toolbar .ui-search{grid-column:1/-1}.repo-picker-list-head{font-size:9px}.repo-picker-shell .repo-row{padding:15px 13px}.repo-picker-shell .repo-meta{gap:9px;font-size:9px}.repo-picker-foot{flex-direction:column;font-size:8px}}
 @media(prefers-reduced-motion:reduce){.repo-picker-shell .repo-row{transition:none}}
+
+/* Shared interaction language: match the app's global controls, focus ring and motion tokens. */
+.repo-picker-shell .toolbar .ui-search,
+.repo-picker-shell .toolbar .ui-input{height:var(--control);border-radius:var(--radius-control);transition:border-color var(--fast),box-shadow var(--fast),background var(--fast)}
+.repo-picker-shell .toolbar .ui-search:focus-within,
+.repo-picker-shell .toolbar .ui-input:focus-visible{border-color:var(--gold);box-shadow:var(--focus);outline:0}
+.repo-picker-shell .toolbar .ui-input{appearance:none;padding-right:36px;background-image:linear-gradient(45deg,transparent 50%,var(--text-2) 50%),linear-gradient(135deg,var(--text-2) 50%,transparent 50%);background-position:calc(100% - 17px) 19px,calc(100% - 12px) 19px;background-size:5px 5px;background-repeat:no-repeat}
+.repo-picker-shell .repo-row:focus-visible{outline:0;box-shadow:var(--focus),inset 2px 0 var(--gold);position:relative;z-index:1}
+.repo-picker-shell .repo-row:active{background:rgba(221,187,118,.08)}
+.repo-picker-shell .repo-row .ui-badge{font-family:var(--font-jetbrains-mono),monospace;font-size:var(--font-11);font-weight:500}
+.repo-picker-shell .repo-list .ui-state{border:0;border-radius:0;background:transparent}
+.repo-picker-shell .repo-picker-list-head kbd{font-family:var(--font-jetbrains-mono),monospace}
+.repo-picker-shell .toolbar .ui-search input{font:var(--font-13) var(--font-manrope),sans-serif}
+@media(max-width:700px){.repo-picker-shell .toolbar .ui-input{min-width:0}.repo-picker-shell .repo-picker-list-head{align-items:flex-start;gap:8px;flex-direction:column}.repo-picker-shell .repo-row{min-height:var(--touch)}}
