@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import {
   ArrowLeft, ArrowUpRight, Code2, FileCode2, Folder, GitBranch, GitFork,
-  LockKeyhole, RefreshCw, Search, Sparkles, Star,
+  LockKeyhole, RefreshCw, Search, ShieldCheck, Sparkles, Star,
 } from "lucide-react";
 import type { RepositoryCity } from "@/lib/github";
 import "./city.css";
