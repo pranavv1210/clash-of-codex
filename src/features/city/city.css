@@ -33,3 +33,11 @@
 .city-spin{animation:city-spin .9s linear infinite}
 .city-scan-error{border-color:var(--danger);color:var(--text-1)}
 @keyframes city-spin{to{transform:rotate(360deg)}}
+
+.city-three-world{position:relative;width:100%;height:min(620px,62vw);min-height:360px;overflow:hidden;border-radius:14px;background:radial-gradient(ellipse at 50% 38%,rgba(42,78,110,.3),transparent 62%),var(--bg-0)}
+.city-three-world canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+.repo-city-loading{display:grid;place-items:center;height:100%;min-height:360px;color:var(--text-2);font-size:13px}
+.repo-city-label{display:flex;flex-direction:column;gap:4px;align-items:center;white-space:nowrap;border:1px solid rgba(121,184,232,.55);border-radius:9px;padding:7px 11px;background:rgba(10,18,28,.88);color:var(--text-1);font:600 11px var(--font-jetbrains-mono),monospace;box-shadow:0 5px 18px rgba(0,0,0,.28);cursor:pointer;pointer-events:auto}
+.repo-city-label span{color:var(--blue);font:10px var(--font-jetbrains-mono),monospace}
+.repo-city-label-main{border-color:rgba(221,187,118,.62);color:var(--gold);font-size:12px}
+@media(max-width:700px){.city-three-world{height:460px;min-height:340px}.repo-city-label{font-size:10px;padding:6px 8px}}
