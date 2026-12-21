@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Code2, ArrowUpRight, Github, Sparkles } from "lucide-react";
 import { currentUser } from "@/lib/session";
@@ -7,9 +8,9 @@ export default async function Welcome() {
   return (
     <main className="shell">
       <header className="topbar">
-        <a className="wordmark" href="/" aria-label="Clash of Codex home"><span className="mark"><Code2 size={19}/></span>Clash of Codex</a>
+        <Link className="wordmark" href="/" aria-label="Clash of Codex home"><span className="mark"><Code2 size={19}/></span>Clash of Codex</Link>
         <span className="topbar-spacer"/>
-        <a className="top-link" href="/privacy">Privacy & security</a>
+        <Link className="top-link" href="/privacy">Privacy &amp; security</Link>
         <a className="ui-button ui-secondary" href="/api/auth/github/start"><Github size={17}/> Sign in</a>
       </header>
       <section className="welcome">
@@ -19,7 +20,7 @@ export default async function Welcome() {
           <p>Explore your software as a living world. Connect GitHub, discover every district in your codebase, and watch your engineering story take shape in a beautiful 3D city.</p>
           <div className="hero-actions">
             <a className="ui-button ui-primary" href="/api/auth/github/start"><Github size={18}/> Connect GitHub <ArrowUpRight size={16}/></a>
-            <a className="ui-button ui-secondary" href="/privacy">Explore how it works</a>
+            <Link className="ui-button ui-secondary" href="/privacy">Explore how it works</Link>
           </div>
           <div className="hero-note">PRIVATE REPOS · YOUR DATA · YOUR WORLD</div>
         </div>
