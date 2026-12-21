@@ -2,14 +2,12 @@
 
 import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
-import dynamic from "next/dynamic";
 import {
   ArrowLeft, ArrowUpRight, Code2, FileCode2, Folder, GitBranch, GitFork,
   LockKeyhole, RefreshCw, Search, Sparkles, Star,
 } from "lucide-react";
 import type { RepositoryCity } from "@/lib/github";
 import "./city.css";
-const RepositoryCityScene = dynamic(() => import("@/world/RepositoryCityScene"), { ssr: false, loading: () => <div className="repo-city-loading">Building your repository world…</div> });
 const RepositoryCityScene = dynamic(() => import("@/world/RepositoryCityScene"), { ssr: false, loading: () => <div className="repo-city-loading">Building your repository world…</div> });
 
 function formatBytes(bytes: number) {
@@ -25,6 +23,8 @@ export default function CityDashboard({
   error: string;
 }) {
   const [query, setQuery] = useState("");
+  const [scanning, setScanning] = useState(false);
+  const [scanError, setScanError] = useState("");
   const [activeDistrict, setActiveDistrict] = useState("All files");
   const [tab, setTab] = useState<"overview" | "files">("overview");
   const files = useMemo(() => {
