@@ -30,7 +30,7 @@ export default function RepoPicker({ initial }: { initial: Repo[] }) {
           (language === "all" || r.language === language) &&
           `${r.fullName} ${r.description || ""}`
             .toLowerCase()
-            .includes(query.toLowerCase()),
+            .includes(query.trim().toLowerCase()),
       ),
     [initial, query, visibility, language],
   );
