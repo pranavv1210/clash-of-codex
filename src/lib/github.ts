@@ -72,7 +72,14 @@ export type RepositoryCity = {
   files: CityFile[];
 };
 
-export async function repositoryCityFor(userId: string, repositoryId: string) {
+const generatedPath = /(^|\\/)(node_modules|\\.git|dist|build|coverage|\\.next|vendor|\\.cache|\\.turbo)(\\/|$)/i;
+const ignoredFile = /(^|\\/)(package-lock\\.json|pnpm-lock\\.yaml|yarn\\.lock|bun\\.lockb)$/i;
+
+export async function repositoryCityFor(
+  userId: string,
+  repositoryId: string,
+  refresh = false,
+) {
   const { rows: selected } = await userQuery<{
     github_repo_id: string;
     owner: string;
@@ -88,6 +95,15 @@ export async function repositoryCityFor(userId: string, repositoryId: string) {
     [repositoryId],
   );
   if (!selected[0]) return null;
+
+  if (!refresh) {
+    const { rows: saved } = await userQuery<{ snapshot: RepositoryCity }>(
+      userId,
+      "select snapshot from repository_city_scans where repository_id=$1",
+      [repositoryId],
+    );
+    if (saved[0]?.snapshot) return saved[0].snapshot;
+  }
 
   const { rows: accounts } = await db().query(
     "select access_token_encrypted from github_accounts where user_id=$1",
@@ -116,7 +132,13 @@ export async function repositoryCityFor(userId: string, repositoryId: string) {
     recursive: "true",
   });
 
-  const entries = tree.data.tree.filter((entry) => entry.type === "blob" && entry.path);
+  const entries = tree.data.tree.filter(
+    (entry) =>
+      entry.type === "blob" &&
+      entry.path &&
+      !generatedPath.test(entry.path) &&
+      !ignoredFile.test(entry.path),
+  );
   const extensionOf = (path: string) => {
     const name = path.split("/").pop() || path;
     const dot = name.lastIndexOf(".");
@@ -138,12 +160,12 @@ export async function repositoryCityFor(userId: string, repositoryId: string) {
   }
   const languageEntries = Object.entries(languageResponse.data).sort((a, b) => b[1] - a[1]);
   const languageTotal = languageEntries.reduce((sum, [, bytes]) => sum + bytes, 0);
-  return {
+  const city = {
     id: repositoryId,
     fullName: repo.full_name,
     description: repo.description,
     defaultBranch: repo.default_branch,
-    visibility: repo.private ? "Private" : "Public",
+    visibility: repo.private ? "Private" as const : "Public" as const,
     language: repo.language,
     stars: details.data.stargazers_count,
     forks: details.data.forks_count,
@@ -153,6 +175,7 @@ export async function repositoryCityFor(userId: string, repositoryId: string) {
     totalBytes: files.reduce((sum, file) => sum + file.size, 0),
     truncated: tree.data.truncated,
     scannedAt: new Date().toISOString(),
+    scannedCommit: branchCommit.data.sha,
     languages: languageEntries.map(([name, bytes]) => ({
       name,
       bytes,
@@ -169,4 +192,11 @@ export async function repositoryCityFor(userId: string, repositoryId: string) {
       .slice(0, 12),
     files: files.sort((a, b) => a.path.localeCompare(b.path)).slice(0, 300),
   } satisfies RepositoryCity;
+
+  await userQuery(
+    userId,
+    "insert into repository_city_scans(user_id,repository_id,scanned_commit_sha,scanned_branch,scan_status,snapshot,file_count,directory_count,total_bytes,scanned_at) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) on conflict(user_id,repository_id) do update set scanned_commit_sha=excluded.scanned_commit_sha,scanned_branch=excluded.scanned_branch,scan_status=excluded.scan_status,snapshot=excluded.snapshot,file_count=excluded.file_count,directory_count=excluded.directory_count,total_bytes=excluded.total_bytes,scanned_at=excluded.scanned_at",
+    [userId, repositoryId, branchCommit.data.sha, repo.default_branch, tree.data.truncated ? "truncated" : "complete", city, city.fileCount, city.directoryCount, city.totalBytes, city.scannedAt],
+  );
+  return city satisfies RepositoryCity;
 }
