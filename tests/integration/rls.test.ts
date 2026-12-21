@@ -15,6 +15,10 @@ describe.skipIf(!enabled)("real database RLS", () => {
         "insert into repositories(user_id,github_repo_id,full_name,owner,name,private,default_branch) values($1,1,'a/repo','a','repo',false,'main'),($2,2,'b/repo','b','repo',false,'main')",
         [a, b],
       );
+      await pool.query(
+        "insert into repository_city_scans(user_id,repository_id,scanned_commit_sha,scanned_branch,snapshot,file_count,directory_count,total_bytes) select user_id,id,'deadbeef','main','{}'::jsonb,0,0,0 from repositories where user_id=any($1)",
+        [[a, b]],
+      );
       const client = await pool.connect();
       try {
         await client.query("begin");
