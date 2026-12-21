@@ -1,25 +1,17 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Manrope, JetBrains_Mono } from "next/font/google";
 import "@/styles/globals.css";
 import "@/components/ui/ui.css";
-const geist = Geist({
-  subsets: ["latin"],
-  variable: "--font-geist",
-  display: "swap",
-});
-const mono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-geist-mono",
-  display: "swap",
-});
+
+const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains-mono", display: "swap" });
+
 export const metadata: Metadata = {
-  title: "Clash of Codex",
-  description: "Your code has a city. Give it a crew.",
+  title: "Clash of Codex — Your code has a city",
+  description: "Turn your GitHub repositories into living, explorable software cities.",
+  applicationName: "Clash of Codex",
 };
+
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return (
-    <html lang="en" className={`${geist.variable} ${mono.variable}`}>
-      <body>{children}</body>
-    </html>
-  );
+  return <html lang="en" className={`${manrope.variable} ${jetbrains.variable}`}><body>{children}</body></html>;
 }
