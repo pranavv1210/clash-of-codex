@@ -35,6 +35,8 @@ function CityArtwork({ wide = false, scene = 0 }: { wide?: boolean; scene?: 0 | 
 }
 
 export default function LandingExperience() {
+  const reduceMotion = useReducedMotion();
+  const reveal = { initial: { opacity: 0, y: reduceMotion ? 0 : 26 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: 0.18 }, transition: { duration: reduceMotion ? 0 : 0.68, ease: [0.22, 1, 0.36, 1] as const } };
   const [district, setDistrict] = useState<keyof typeof districts>("core");
   const d = districts[district];
   return <div className="cc-landing">
@@ -66,10 +68,10 @@ export default function LandingExperience() {
         <div className="cc-section-heading"><div><span className="cc-section-kicker">DISTRICT ARCHITECTURE</span><h2>Every directory has a distinct<br/>architectural identity</h2></div><div className="cc-district-tabs" role="tablist" aria-label="District architecture examples">{Object.entries(districts).map(([key,item])=><button key={key} type="button" role="tab" aria-selected={district===key} className={district===key?"active":""} onClick={()=>setDistrict(key as keyof typeof districts)}>{item.label}</button>)}</div></div>
         <div className="cc-district-showcase"><div className="cc-district-image"><CityArtwork wide scene={1}/><div className="cc-image-corner-tag"><span className="cc-live-dot"/> WORLD ARCHITECTURE / PREVIEW</div></div><article className="cc-district-card"><div className="cc-district-meta"><code>{d.path}</code><span>DISTRICT ARCHETYPE</span></div><h3>{d.title}</h3><p>{d.desc}</p><div className="cc-district-data"><div><span>Primary Stack</span><code>{d.stack}</code></div><div><span>Representative Building</span><code>{d.building}</code></div></div><div className="cc-tabs-foot">SELECT A DISTRICT TO EXPLORE ITS IDENTITY</div></article></div>
       </section>
-      <section id="intelligence" className="cc-section cc-intelligence">
+      <motion.section id="intelligence" className="cc-section cc-intelligence" {...reveal}>
         <div className="cc-intel-art"><CityArtwork wide scene={2}/><div className="cc-intel-overlay"><div><span className="cc-live-dot"/> SYSTEMS ONLINE</div><code>REPO → WORLD → INSIGHT</code></div></div>
         <div className="cc-intel-copy"><span className="cc-section-kicker cc-violet">REPOSITORY INTELLIGENCE</span><h2>Contextual developer tools, never permanent clutter</h2><p>Panels appear only when you select a district or building. Inspect blob SHAs, jump between directories with Cmd+K, and trace repository activity without losing your place in the world.</p><ul><li><Search/> Global search and command palette</li><li><Workflow/> Context-aware file and district inspection</li><li><ShieldCheck/> Secure, user-scoped GitHub access</li></ul><Link href="/auth/github" className="cc-button cc-button-primary">Connect your GitHub <ArrowRight size={16}/></Link></div>
-      </section>
+      </motion.section>
       <motion.section id="github" className="cc-final-cta" {...reveal}><div className="cc-final-emblem"><Castle size={22}/></div><span className="cc-section-kicker">YOUR CODE IS A WORLD WAITING TO BE EXPLORED</span><h2>Ready to build your empire?</h2><p>Connect GitHub. Choose your repository. Step into your city.</p><Link href="/auth/github" className="cc-button cc-button-primary">Enter Your World <ArrowRight size={17}/></Link><div className="cc-security-note"><LockKeyhole size={14}/> Scoped access · Secure OAuth · Your repositories stay yours</div></section>
     </main>
     <footer className="cc-footer"><a className="cc-brand" href="#top"><span className="cc-brand-mark"><Castle size={16}/></span><span>Clash of Codex</span></a><span>YOUR CODEBASE. YOUR WORLD. YOUR EMPIRE.</span><Link href="/privacy">Privacy &amp; Security <ArrowUpRight size={14}/></Link></footer>
