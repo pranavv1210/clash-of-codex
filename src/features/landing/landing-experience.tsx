@@ -62,7 +62,7 @@ export default function LandingExperience() {
           <article><div className="cc-step-icon"><span>03</span><Search/></div><div><h3>Explore &amp; Inspect in 3D</h3><p>Navigate smooth isometric terrain, focus districts, search via Cmd+K, and open any file directly on GitHub.</p></div><code>Interactive Three.js</code></article>
         </div>
       </section>
-      <section id="districts" className="cc-section cc-districts">
+      <motion.section id="districts" className="cc-section cc-districts" {...reveal}>
         <div className="cc-section-heading"><div><span className="cc-section-kicker">DISTRICT ARCHITECTURE</span><h2>Every directory has a distinct<br/>architectural identity</h2></div><div className="cc-district-tabs" role="tablist" aria-label="District architecture examples">{Object.entries(districts).map(([key,item])=><button key={key} type="button" role="tab" aria-selected={district===key} className={district===key?"active":""} onClick={()=>setDistrict(key as keyof typeof districts)}>{item.label}</button>)}</div></div>
         <div className="cc-district-showcase"><div className="cc-district-image"><CityArtwork wide scene={1}/><div className="cc-image-corner-tag"><span className="cc-live-dot"/> WORLD ARCHITECTURE / PREVIEW</div></div><article className="cc-district-card"><div className="cc-district-meta"><code>{d.path}</code><span>DISTRICT ARCHETYPE</span></div><h3>{d.title}</h3><p>{d.desc}</p><div className="cc-district-data"><div><span>Primary Stack</span><code>{d.stack}</code></div><div><span>Representative Building</span><code>{d.building}</code></div></div><div className="cc-tabs-foot">SELECT A DISTRICT TO EXPLORE ITS IDENTITY</div></article></div>
       </section>
