@@ -120,8 +120,8 @@ function RepositoryWorld({ city, onDistrict, onFile }: {
   const districts = city.districts.slice(0, 7);
   return (
     <>
-      <color attach="background" args={[worldPalette.skyDeep]} />
-      <fog attach="fog" args={[worldPalette.skyDeep, 68, 145]} />
+      <color attach="background" args={[worldPalette.skyZenith]} />
+      <fog attach="fog" args={[worldPalette.skyZenith, 68, 145]} />
       <Sky night={false} />
       <Lighting night={false} tier="high" />
       <mesh position={[0, -14, 0]} receiveShadow>
