@@ -16,3 +16,19 @@ button,input,select{font:inherit}button,a{touch-action:manipulation}a{color:inhe
 .page{width:min(1120px,calc(100% - 32px));margin:0 auto;padding:32px 0 80px}.page-head{margin:32px 0 24px}.page-head h1{font-size:var(--font-32);margin:8px 0}.page-head p{color:var(--text-2);margin:0}
 @media(max-width:700px){.topbar{height:60px;padding:0 18px}.welcome{min-height:calc(100svh - 60px);padding:32px 22px 88px}.hero h1{font-size:clamp(42px,12vw,62px)}.hero p{font-size:16px}.hero-visual{width:90vw;height:44vh;right:-18%;bottom:0;opacity:.34}.hero-actions{align-items:stretch;flex-direction:column}.hero-actions .ui-button{width:100%}.footer{left:18px;right:18px;bottom:16px}.top-link{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Account identity and sign-out controls */
+.account-chip{display:flex;align-items:center;gap:14px;padding:7px 10px 7px 16px;border:1px solid rgba(121,184,232,.18);border-radius:999px;background:linear-gradient(120deg,rgba(27,40,56,.82),rgba(17,26,39,.68));box-shadow:inset 0 1px rgba(255,255,255,.035),0 8px 24px rgba(0,0,0,.14);transition:border-color .22s ease,box-shadow .22s ease,transform .22s ease}
+.account-chip:hover{border-color:rgba(221,187,118,.42);box-shadow:0 0 0 3px rgba(221,187,118,.045),0 10px 28px rgba(0,0,0,.2);transform:translateY(-1px)}
+.account-login{font-weight:700;font-size:13px;letter-spacing:.01em;color:var(--text-1)}
+.account-avatar-wrap{position:relative;width:42px;height:42px;display:grid;place-items:center;padding:2px;border-radius:50%;background:conic-gradient(from 35deg,var(--gold),rgba(121,184,232,.7),rgba(101,169,135,.8),var(--gold));box-shadow:0 0 18px rgba(221,187,118,.12)}
+.account-avatar{display:block;width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid var(--bg-1)}
+.account-avatar-status{position:absolute;right:0;bottom:1px;width:10px;height:10px;border-radius:50%;background:var(--green);border:2px solid var(--bg-1);box-shadow:0 0 8px rgba(101,169,135,.4)}
+.account-logout-form{margin:0}
+.account-logout{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:0 15px;border:1px solid rgba(121,184,232,.2);border-radius:14px;background:linear-gradient(145deg,rgba(27,40,56,.9),rgba(14,21,31,.88));color:var(--text-2);font-weight:700;font-size:12px;cursor:pointer;transition:all .2s ease}
+.account-logout svg{color:var(--gold-soft);transition:transform .2s ease}
+.account-logout:hover{color:var(--text-1);border-color:rgba(221,187,118,.5);background:linear-gradient(145deg,rgba(42,53,67,.96),rgba(19,27,38,.96));box-shadow:0 8px 22px rgba(0,0,0,.18),0 0 0 3px rgba(221,187,118,.045);transform:translateY(-1px)}
+.account-logout:hover svg{transform:translateX(3px)}
+.account-logout:active{transform:translateY(0)}
+@media(max-width:520px){.account-chip{gap:9px;padding:5px 7px 5px 11px}.account-login{font-size:12px}.account-avatar-wrap{width:36px;height:36px}.account-avatar{width:32px;height:32px}.account-logout{width:40px;padding:0;min-height:40px}.account-logout span{display:none}}
+@media(prefers-reduced-motion:reduce){.account-chip,.account-logout,.account-logout svg{transition:none}}
