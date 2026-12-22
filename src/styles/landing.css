@@ -6,3 +6,13 @@
 .cc-art-label,.cc-visual-caption{z-index:2}
 .cc-art-halo,.cc-art-orbit,.cc-art-island,.cc-road,.cc-building,.cc-bridge,.cc-tree{display:none}
 .cc-city-art-wide .cc-city-photo{object-position:center 42%}
+
+
+/* Phase 4: cinematic page navigation and subtle depth on distinct city preview scenes. */
+html:has(.cc-landing){scroll-behavior:smooth;scroll-padding-top:72px}
+.cc-landing .cc-city-photo{transition:transform 1.2s cubic-bezier(.22,1,.36,1),filter .8s ease,opacity .8s ease}
+.cc-landing .cc-city-art:hover .cc-city-photo{transform:scale(1.045);filter:saturate(.92) contrast(1.08);opacity:.9}
+.cc-landing .cc-city-art{box-shadow:0 22px 60px rgba(0,0,0,.2);}
+.cc-landing .cc-nav nav a{transition:color .2s ease,opacity .2s ease}
+.cc-landing .cc-button,.cc-landing .cc-district-tabs button{will-change:transform}
+@media(prefers-reduced-motion:reduce){html:has(.cc-landing){scroll-behavior:auto}.cc-landing .cc-city-photo{transition:none}.cc-landing .cc-city-art:hover .cc-city-photo{transform:none}}
