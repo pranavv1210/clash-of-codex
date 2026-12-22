@@ -27,19 +27,25 @@ export default async function Repos() {
           Clash of Codex
         </a>
         <span className="topbar-spacer" />
-        <span>{user.login}</span>
-        <Image
-          className="avatar"
-          src={user.avatar_url}
-          alt=""
-          width={32}
-          height={32}
-          unoptimized
-        />
-        <form action="/api/auth/logout" method="post">
+        <div className="account-chip">
+          <span className="account-login">{user.login}</span>
+          <span className="account-avatar-wrap">
+            <Image
+              className="account-avatar"
+              src={user.avatar_url}
+              alt={`${user.login} GitHub profile`}
+              width={40}
+              height={40}
+              unoptimized
+            />
+            <span className="account-avatar-status" aria-hidden="true" />
+          </span>
+        </div>
+        <form className="account-logout-form" action="/api/auth/logout" method="post">
           <input type="hidden" name="csrf" value={csrf} />
-          <button className="ui-button ui-ghost" aria-label="Log out">
-            <LogOut size={15} />
+          <button className="account-logout" type="submit" aria-label="Log out of Clash of Codex" title="Log out">
+            <LogOut size={17} />
+            <span>Sign out</span>
           </button>
         </form>
       </header>
