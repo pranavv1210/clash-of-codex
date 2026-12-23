@@ -18,8 +18,8 @@ export function createCliffGeometry(seed: string, radius: number, footprint: Foo
   const rng = createRng(seed + ":continuous-cliff");
   const samplesPerEdge = 4;
   const segments = footprint.length >= 3 ? footprint.length * samplesPerEdge : 72;
-  const heights = [0.245, -0.08, -0.52, -1.18, -2.08, -3.18, -4.42, -5.72, -6.82];
-  const radii = [1.012, 1.025, 1.012, 0.965, 0.875, 0.755, 0.59, 0.37, 0.14];
+  const heights = [0.26, 0.14, -0.18, -0.72, -1.62, -2.78, -4.08, -5.55, -6.82];
+  const radii = [1, 1.022, 1.04, 1.015, 0.93, 0.80, 0.63, 0.40, 0.15];
   const phaseA = rng() * Math.PI * 2;
   const phaseB = rng() * Math.PI * 2;
   const phaseC = rng() * Math.PI * 2;
@@ -33,8 +33,8 @@ export function createCliffGeometry(seed: string, radius: number, footprint: Foo
       const edge = Math.floor(i / samplesPerEdge) % Math.max(1, footprint.length);
       const edgeFraction = (i % samplesPerEdge) / samplesPerEdge;
       const [baseX, baseZ] = footprintPoint(footprint, edge, edgeFraction, angle, radius);
-      const broad = ring === 0 ? 0 : Math.sin(angle * 3 + phaseA) * (0.008 + depth * 0.018);
-      const ridge = ring === 0 ? 0 : Math.sin(angle * 7 + phaseB + depth) * (0.004 + depth * 0.012);
+      const broad = ring < 2 ? 0 : Math.sin(angle * 3 + phaseA) * (0.008 + depth * 0.018);
+      const ridge = ring < 2 ? 0 : Math.sin(angle * 7 + phaseB + depth) * (0.004 + depth * 0.012);
       const chip = ring < 2 ? 0 : (rng() - 0.5) * 0.012 * depth;
       const scale = radii[ring] + broad + ridge + chip;
       const verticalWave = ring < 2 ? 0 : Math.sin(angle * 5 + phaseC + depth * 1.8) * (0.018 + depth * 0.035);
