@@ -258,6 +258,7 @@ export default function CityDashboard({
         </section>
 
         <aside
+          id="city-district-drawer"
           className={`city-drawer city-drawer-districts ${hudPanel === "districts" ? "is-open" : ""}`}
           aria-hidden={hudPanel !== "districts"}
         >
@@ -285,6 +286,7 @@ export default function CityDashboard({
         </aside>
 
         <aside
+          id="city-intel-drawer"
           className={`city-drawer city-drawer-intel ${hudPanel === "intel" ? "is-open" : ""}`}
           aria-hidden={hudPanel !== "intel"}
         >
