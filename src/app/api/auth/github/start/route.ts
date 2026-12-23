@@ -16,9 +16,8 @@ export async function GET(req: NextRequest) {
     verifier = randomToken(48),
     url = new URL("https://github.com/login/oauth/authorize");
   url.searchParams.set("client_id", env.GITHUB_CLIENT_ID);
-  // Ask GitHub to show the consent step again for returning users when supported.
-  // Existing OAuth grants may otherwise make GitHub redirect straight back to the app.
-  url.searchParams.set("prompt", "consent");
+  // Do not force the consent screen: GitHub reuses the existing OAuth grant
+  // for returning users and redirects straight back to the app when already signed in.
   // GitHub's OAuth "repo" scope is required to list repositories the user can access,
   // including private repositories. The application only performs read operations.
   url.searchParams.set("scope", "read:user user:email repo");
