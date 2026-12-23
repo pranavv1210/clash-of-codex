@@ -238,10 +238,11 @@ function RepositoryWorld({
         makeDefault
         enableDamping
         dampingFactor={0.075}
-        minDistance={20}
-        maxDistance={145}
-        minPolarAngle={0.18}
-        maxPolarAngle={Math.PI / 2.02}
+        target={[0, 1.5, 0]}
+        minDistance={24}
+        maxDistance={132}
+        minPolarAngle={0.16}
+        maxPolarAngle={Math.PI / 2.12}
         rotateSpeed={0.62}
         zoomSpeed={0.82}
         panSpeed={0.72}
@@ -263,7 +264,7 @@ export default function RepositoryCityScene({
     <Canvas
       shadows
       dpr={[1, 1.5]}
-      camera={{ position: [70, 62, 70], fov: 46, near: 0.1, far: 240 }}
+      camera={{ position: [68, 78, 72], fov: 44, near: 0.1, far: 240 }}
       gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, outputColorSpace: THREE.SRGBColorSpace }}
     >
       <Suspense fallback={null}>
