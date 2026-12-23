@@ -109,7 +109,7 @@
 .city-experience .city-topbar{position:fixed;inset:0 0 auto;height:66px;z-index:30;margin:0;padding-inline:clamp(14px,3vw,34px);background:rgba(8,15,23,.76);backdrop-filter:blur(22px);border-bottom:1px solid rgba(144,190,213,.13)}
 .city-experience .city-page.city-immersive{position:fixed;inset:66px 0 0;width:100%;max-width:none;height:calc(100svh - 66px);min-height:0;margin:0;padding:0;overflow:hidden;background:var(--bg-0)}
 .city-experience .city-world-panel.city-world-fullscreen{position:absolute;inset:0;z-index:1;border:0;border-radius:0;overflow:hidden;background:transparent}
-.city-experience .city-world{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 46%,rgba(121,184,232,.09),transparent 62%),linear-gradient(180deg,#11182b 0%,#202944 48%,#172c35 100%)}
+.city-experience .city-world{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 46%,rgba(121,184,232,.09),transparent 62%),linear-gradient(180deg,var(--bg-1) 0%,rgba(32,41,68,1) 48%,rgba(23,44,53,1) 100%)}
 .city-experience .city-three-world{position:absolute;inset:0;width:100%;height:100%;min-height:0;border-radius:0;background:transparent}
 .city-experience .city-three-world canvas{width:100%;height:100%;display:block}
 .city-experience .city-world-caption{position:absolute;left:auto;right:24px;bottom:92px;z-index:3;display:flex;align-items:center;gap:16px;padding:9px 12px;border:1px solid rgba(144,190,213,.15);border-radius:999px;background:rgba(7,15,24,.42);backdrop-filter:blur(14px);font:9px var(--font-jetbrains-mono),monospace;letter-spacing:.06em;color:rgba(222,234,244,.58);pointer-events:none}
