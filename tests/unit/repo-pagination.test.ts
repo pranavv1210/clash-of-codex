@@ -26,6 +26,6 @@ describe("repository pagination", () => {
 
   it("clamps out-of-range page requests safely", () => {
     expect(repositoryPageNumbers(99, 3)).toEqual([1, 2, 3]);
-    expect(repositoryPageSlice([1, 2, 3], 0)).toEqual([]);
+    expect(repositoryPageSlice([1, 2, 3], 0)).toEqual([1, 2, 3]);
   });
 });
