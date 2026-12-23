@@ -1,6 +1,6 @@
-import type { CityFile } from "@/lib/github";
 import type { IslandSize } from "./islands/model";
 
+type CityFile = { path: string; size: number; extension: string };
 export const MAX_VISIBLE_BUILDINGS_PER_DISTRICT = 8;
 
 export function districtForPath(path: string) {
