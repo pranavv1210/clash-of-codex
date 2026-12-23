@@ -38,19 +38,12 @@ export function Island({
   useEffect(() => () => cliff.dispose(), [cliff]);
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow castShadow>
-        <extrudeGeometry
-          args={[
-            shape,
-            {
-              depth: 0.26,
-              bevelEnabled: true,
-              bevelSize: 0.16,
-              bevelThickness: 0.1,
-              bevelSegments: 3,
-            },
-          ]}
-        />
+      <mesh
+        position={[0, 0.26, 0]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        receiveShadow
+      >
+        <shapeGeometry args={[shape]} />
         <SurfaceMaterial kind={theme} />
       </mesh>
       <mesh geometry={cliff} castShadow receiveShadow>
