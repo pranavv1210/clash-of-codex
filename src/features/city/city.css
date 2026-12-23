@@ -230,3 +230,26 @@
 @media(prefers-reduced-motion:reduce){
   .city-experience .city-drawer,.city-experience .city-command-dock button,.city-experience .city-scene-back,.city-experience .city-icon-action{transition:none}
 }
+
+
+/* Device-aware viewing note and tactile mobile scene controls */
+.city-experience .city-three-world canvas{touch-action:none;user-select:none;-webkit-user-select:none}
+.city-experience .city-drawer{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(121,184,232,.28) transparent}
+.city-experience .city-mobile-notice{display:none}
+@media(max-width:760px){
+  .city-experience .city-mobile-notice{position:absolute;top:60px;left:50%;z-index:8;display:flex;align-items:center;gap:10px;width:min(620px,calc(100vw - 24px));padding:9px 10px 9px 12px;border:1px solid rgba(221,187,118,.23);border-radius:12px;background:rgba(11,19,29,.78);backdrop-filter:blur(18px) saturate(1.12);box-shadow:0 12px 34px rgba(0,0,0,.2);transform:translateX(-50%);color:var(--text-2)}
+  .city-experience .city-mobile-notice>svg{flex:none;color:var(--gold)}
+  .city-experience .city-mobile-notice>span{display:flex;min-width:0;flex:1;flex-direction:column;gap:2px}
+  .city-experience .city-mobile-notice strong{color:var(--gold-soft);font-size:10px;letter-spacing:.01em}
+  .city-experience .city-mobile-notice small{color:var(--text-3);font-size:9px;line-height:1.35}
+  .city-experience .city-mobile-notice button{width:27px;height:27px;flex:none;display:grid;place-items:center;border:1px solid rgba(144,190,213,.14);border-radius:8px;background:rgba(255,255,255,.035);color:var(--text-3);cursor:pointer}
+  .city-experience .city-mobile-notice button:hover{color:var(--gold);border-color:rgba(221,187,118,.3)}
+}
+@media(max-width:420px){
+  .city-experience .city-mobile-notice{top:56px;padding:8px 8px 8px 10px;gap:8px}
+  .city-experience .city-mobile-notice strong{font-size:9px}
+  .city-experience .city-mobile-notice small{font-size:8px}
+  .city-experience .city-world-caption{bottom:68px}
+  .city-experience .city-mini-status{max-width:calc(100vw - 232px)}
+  .city-experience .city-command-dock button span{font-size:8px}
+}

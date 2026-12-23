@@ -56,6 +56,7 @@ export default function CityDashboard({
   const [activeDistrict, setActiveDistrict] = useState("All files");
   const [tab, setTab] = useState<"overview" | "files">("overview");
   const [hudPanel, setHudPanel] = useState<HudPanel>(null);
+  const [mobileNoticeVisible, setMobileNoticeVisible] = useState(true);
   const fileSearchRef = useRef<HTMLInputElement>(null);
 
   const files = useMemo(() => {
@@ -231,6 +232,18 @@ export default function CityDashboard({
             <ArrowUpRight size={15} />
           </a>
         </div>
+        {mobileNoticeVisible && (
+          <aside className="city-mobile-notice" role="note" aria-label="Desktop viewing recommendation">
+            <Monitor size={17} />
+            <span>
+              <strong>Best on a laptop or desktop</strong>
+              <small>Mobile mode uses lighter 3D quality to keep your city smooth. Rotate to landscape for more room.</small>
+            </span>
+            <button type="button" onClick={() => setMobileNoticeVisible(false)} aria-label="Dismiss mobile viewing recommendation">
+              <X size={15} />
+            </button>
+          </aside>
+        )}
 
         {scanError && (
           <div className="city-world-alert" role="alert">{scanError}</div>
