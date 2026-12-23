@@ -77,6 +77,10 @@ describe("procedural world", () => {
     expect(positions[bottom + 1]).toBeLessThan(-7);
     expect(positions[bottom + 2]).toBe(0);
     expect(Array.from(positions).every(Number.isFinite)).toBe(true);
+    const normals = geometry.attributes.normal.array;
+    const sideNormalDot = normals[0] * positions[0] + normals[2] * positions[2];
+    expect(sideNormalDot).toBeGreaterThan(0);
+    expect(normals[bottom + 1]).toBeLessThan(0);
     geometry.dispose();
   });
   it("builds deterministic finite cliff geometry", () => {
