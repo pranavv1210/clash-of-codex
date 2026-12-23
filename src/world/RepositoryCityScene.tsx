@@ -1,21 +1,22 @@
 "use client";
 
 import { Canvas } from "@react-three/fiber";
-import { Html, OrbitControls } from "@react-three/drei";
-import { Suspense, useMemo } from "react";
+import { AdaptiveDpr, Html, OrbitControls } from "@react-three/drei";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import type { RepositoryCity } from "@/lib/github";
 import { Building } from "./buildings/BuildingFactory";
 import type { Archetype } from "./buildings/model";
 import { Island } from "./islands/Island";
 import type { IslandTheme } from "./islands/model";
+import { IslandLife } from "./islands/IslandLife";
 import { Lighting } from "./lighting/Lighting";
 import { Nature } from "./nature/Nature";
 import { Airship, CargoDrone } from "./vehicles/Vehicles";
 import { Sky } from "./sky/Sky";
 import { worldPalette } from "./palette";
+import { selectRenderProfile, type QualityTier, type RenderProfile } from "./quality/tiers";
 import {
-  districtForPath,
   districtIslandPosition,
   districtIslandSize,
   filesForDistrict,
@@ -25,21 +26,8 @@ import {
 type District = RepositoryCity["districts"][number];
 type CityFile = RepositoryCity["files"][number];
 
-function hash(value: string) {
-  let n = 2166136261;
-  for (let i = 0; i < value.length; i++) n = Math.imul(n ^ value.charCodeAt(i), 16777619);
-  return n >>> 0;
-}
-
-function rngFor(seed: string) {
-  let state = hash(seed) || 1;
-  return () => {
-    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-    return state / 4294967296;
-  };
-}
-
-function archetypeFor(file: CityFile, index: number): Archetype {
+function archetypeFor(file: CityFile, index: number, isHeadquarters: boolean): Archetype {
+  if (isHeadquarters && index === 0) return "hq";
   const path = file.path.toLowerCase();
   const ext = file.extension.toLowerCase();
   if (/(^|[./_-])(test|tests|spec|specs|__tests__)([./_-]|$)/.test(path)) return "test";
@@ -67,17 +55,19 @@ function FileBuilding({
   seed,
   district,
   onFile,
+  isHeadquarters,
 }: {
   file: CityFile;
   index: number;
   seed: string;
   district: string;
   onFile: (path: string, district: string) => void;
+  isHeadquarters: boolean;
 }) {
-  const archetype = archetypeFor(file, index);
+  const archetype = archetypeFor(file, index, isHeadquarters);
   return (
     <group
-      name={`file-building:${file.path}`}
+      name={"file-building:" + file.path}
       onClick={(event) => {
         event.stopPropagation();
         onFile(file.path, district);
@@ -96,12 +86,14 @@ function DistrictIsland({
   index,
   onDistrict,
   onFile,
+  quality,
 }: {
   district: District;
   city: RepositoryCity;
   index: number;
   onDistrict: (name: string) => void;
   onFile: (path: string, district: string) => void;
+  quality: QualityTier;
 }) {
   const files = useMemo(
     () => filesForDistrict(city.files, district.name),
@@ -110,39 +102,54 @@ function DistrictIsland({
   const layout = useMemo(() => layoutDistrictFiles(files), [files]);
   const position = districtIslandPosition(index, city.districts.length);
   const size = districtIslandSize(index, files.length);
+  const islandRadius = size === "HQ" ? 13 : size === "L" ? 11 : size === "M" ? 8 : 6;
+  const occupied = useMemo(
+    () => layout.map(({ x, z }) => [x, z] as [number, number]),
+    [layout],
+  );
+  const landscapeDensity = index === 0 ? 14 : files.length > 5 ? 9 : files.length > 2 ? 7 : 5;
 
   return (
     <group position={position}>
       <Island
-        seed={`${city.fullName}:${district.name}:${city.scannedCommit}:terrain`}
+        seed={city.fullName + ":" + district.name + ":" + city.scannedCommit + ":terrain"}
         size={size}
         theme={themeFor(district.name)}
-        tier="high"
+        tier={quality}
       >
         {layout.map(({ file, index: fileIndex, x, z }) => (
           <group key={file.path} position={[x, 0, z]}>
             <FileBuilding
               file={file}
               index={fileIndex}
-              seed={`${city.scannedCommit}:${file.path}`}
+              seed={city.scannedCommit + ":" + file.path}
               district={district.name}
               onFile={onFile}
+              isHeadquarters={index === 0 && fileIndex === 0}
             />
           </group>
         ))}
         <group name="district-landscape">
           <Nature
-            seed={`${city.fullName}:${district.name}:landscape`}
-            count={index === 0 ? 12 : files.length > 5 ? 7 : 4}
-            radius={index === 0 ? 8.5 : size === "L" ? 6.4 : size === "M" ? 4.8 : 3.2}
+            seed={city.fullName + ":" + district.name + ":ground-cover"}
+            count={landscapeDensity}
+            radius={islandRadius * 0.68}
+            quality={quality}
+          />
+          <IslandLife
+            seed={city.fullName + ":" + district.name + ":living-city"}
+            radius={islandRadius}
+            occupied={occupied}
+            density={landscapeDensity}
+            quality={quality}
           />
         </group>
       </Island>
-      <Html position={[0, size === "HQ" ? 15 : 12.5, 0]} center distanceFactor={42}>
+      <Html position={[0, size === "HQ" ? 16 : 13.5, 0]} center distanceFactor={44}>
         <button
-          className={`repo-city-label ${index === 0 ? "repo-city-label-main" : ""}`}
+          className={"repo-city-label " + (index === 0 ? "repo-city-label-main" : "")}
           type="button"
-          aria-label={`Inspect ${district.name}, ${district.files} files`}
+          aria-label={"Inspect " + district.name + ", " + district.files + " files"}
           onClick={(event) => {
             event.stopPropagation();
             onDistrict(district.name);
@@ -167,14 +174,7 @@ function CityConduit({ from, to }: { from: [number, number, number]; to: [number
   return (
     <mesh>
       <tubeGeometry args={[curve, 28, 0.12, 6, false]} />
-      <meshStandardMaterial
-        color={worldPalette.cyan}
-        emissive={worldPalette.cyan}
-        emissiveIntensity={0.55}
-        transparent
-        opacity={0.52}
-        roughness={0.3}
-      />
+      <meshStandardMaterial color={worldPalette.cyan} emissive={worldPalette.cyan} emissiveIntensity={0.55} transparent opacity={0.52} roughness={0.3} />
     </mesh>
   );
 }
@@ -183,10 +183,12 @@ function RepositoryWorld({
   city,
   onDistrict,
   onFile,
+  quality,
 }: {
   city: RepositoryCity;
   onDistrict: (name: string) => void;
   onFile: (path: string, district: string) => void;
+  quality: QualityTier;
 }) {
   const districts = city.districts;
   const positions = useMemo(
@@ -197,14 +199,14 @@ function RepositoryWorld({
 
   return (
     <>
-      <Sky night={false} />
-      <Lighting night={false} tier="high" />
+      <Sky night={false} quality={quality} />
+      <Lighting night={false} tier={quality} />
       <mesh position={[0, -9.7, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <circleGeometry args={[100, 128]} />
+        <circleGeometry args={[110, 128]} />
         <meshStandardMaterial color={worldPalette.water} roughness={0.28} metalness={0.22} transparent opacity={0.12} />
       </mesh>
       <mesh position={[0, -14, 0]} receiveShadow>
-        <cylinderGeometry args={[112, 126, 8, 96]} />
+        <cylinderGeometry args={[120, 136, 8, 96]} />
         <meshStandardMaterial color={worldPalette.rockDark} roughness={0.98} />
       </mesh>
       {conduits.map((position, index) => (
@@ -218,6 +220,7 @@ function RepositoryWorld({
           index={index}
           onDistrict={onDistrict}
           onFile={onFile}
+          quality={quality}
         />
       ))}
       {districts.length === 0 && (
@@ -225,7 +228,7 @@ function RepositoryWorld({
           <div className="repo-city-empty">No source files found in this repository snapshot.</div>
         </Html>
       )}
-      <Html position={[0, 19, 0]} center distanceFactor={54}>
+      <Html position={[0, 22, 0]} center distanceFactor={58}>
         <div className="repo-city-world-title">
           <span>{city.fullName}</span>
           <small>{city.fileCount.toLocaleString()} indexed files · {city.districts.length} districts</small>
@@ -239,13 +242,13 @@ function RepositoryWorld({
         enableDamping
         dampingFactor={0.075}
         target={[0, 1.5, 0]}
-        minDistance={24}
-        maxDistance={132}
+        minDistance={quality === "low" ? 34 : 24}
+        maxDistance={quality === "low" ? 168 : 150}
         minPolarAngle={0.16}
         maxPolarAngle={Math.PI / 2.12}
-        rotateSpeed={0.62}
-        zoomSpeed={0.82}
-        panSpeed={0.72}
+        rotateSpeed={quality === "low" ? 0.52 : 0.62}
+        zoomSpeed={quality === "low" ? 0.7 : 0.82}
+        panSpeed={quality === "low" ? 0.55 : 0.72}
       />
     </>
   );
@@ -260,15 +263,68 @@ export default function RepositoryCityScene({
   onDistrict: (name: string) => void;
   onFile: (path: string, district: string) => void;
 }) {
+  const [profile, setProfile] = useState<RenderProfile>({
+    tier: "medium",
+    dpr: 1,
+    touch: false,
+  });
+
+  useEffect(() => {
+    const updateProfile = () => {
+      const nav = navigator as Navigator & { deviceMemory?: number };
+      const touch = window.matchMedia
+        ? window.matchMedia("(pointer: coarse)").matches
+        : "ontouchstart" in window;
+      setProfile(selectRenderProfile(
+        window.innerWidth,
+        touch,
+        nav.deviceMemory ?? 8,
+        nav.hardwareConcurrency ?? 8,
+        window.devicePixelRatio ?? 1,
+      ));
+    };
+    updateProfile();
+    window.addEventListener("resize", updateProfile);
+    return () => window.removeEventListener("resize", updateProfile);
+  }, []);
+
+  const ringRadius = city.districts.length > 9 ? 40 : city.districts.length > 7 ? 34 : 30;
+  const cameraDistance = profile.touch
+    ? Math.max(132, ringRadius * 3.55)
+    : Math.max(104, ringRadius * 3.1);
+  const cameraPosition: [number, number, number] = [
+    cameraDistance * 0.55,
+    cameraDistance * 0.63,
+    cameraDistance * 0.58,
+  ];
+
   return (
     <Canvas
-      shadows
-      dpr={[1, 1.5]}
-      camera={{ position: [68, 78, 72], fov: 44, near: 0.1, far: 240 }}
-      gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, outputColorSpace: THREE.SRGBColorSpace }}
+      shadows={profile.tier !== "low"}
+      dpr={profile.dpr}
+      camera={{
+        position: cameraPosition,
+        fov: profile.touch ? 49 : 44,
+        near: 0.1,
+        far: 280,
+      }}
+      performance={{ min: 0.62, max: 1, debounce: 300 }}
+      gl={{
+        antialias: profile.tier !== "low",
+        powerPreference: "high-performance",
+        stencil: false,
+        toneMapping: THREE.ACESFilmicToneMapping,
+        outputColorSpace: THREE.SRGBColorSpace,
+      }}
     >
+      <AdaptiveDpr pixelated />
       <Suspense fallback={null}>
-        <RepositoryWorld city={city} onDistrict={onDistrict} onFile={onFile} />
+        <RepositoryWorld
+          city={city}
+          onDistrict={onDistrict}
+          onFile={onFile}
+          quality={profile.tier}
+        />
       </Suspense>
     </Canvas>
   );
