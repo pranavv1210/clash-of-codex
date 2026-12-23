@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   ArrowUpRight,
   Code2,
+  DoorOpen,
   FileCode2,
   Folder,
   FolderOpen,
@@ -211,6 +212,10 @@ export default function CityDashboard({
         </div>
 
         <div className="city-scene-actions">
+          <a className="city-exit-world" href="/repos" title="Return to your repository atlas">
+            <span className="city-exit-portal"><DoorOpen size={15} /></span>
+            <span>Switch world</span>
+          </a>
           <span className="city-scene-status"><i /> WORLD ONLINE</span>
           <button
             className="city-icon-action"
