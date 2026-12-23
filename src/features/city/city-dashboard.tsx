@@ -18,6 +18,7 @@ import {
   RefreshCw,
   Search,
   ShieldCheck,
+  Sparkles,
   Star,
   X,
 } from "lucide-react";
