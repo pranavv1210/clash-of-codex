@@ -21,7 +21,7 @@ export function Building({
     ...raw,
     width: Math.min(raw.width, archetype === "hq" ? 5 : 4.4),
     depth: Math.min(raw.depth, 3.8),
-    height: Math.min(raw.height, archetype === "hq" ? 8.4 : 4.8),
+    height: Math.min(raw.height, archetype === "hq" ? 9.6 : 6.8),
   };
   const base =
     archetype === "library"
@@ -117,17 +117,31 @@ function WindowGrid({
     const floors = Math.max(2, Math.min(5, Math.floor(s.height / 1.05)));
     const bays = Math.max(3, Math.min(6, Math.floor(s.width / 0.72)));
     const values: THREE.Matrix4[] = [];
-    for (let floor = 0; floor < floors; floor++)
+    for (let floor = 0; floor < floors; floor++) {
       for (let bay = 0; bay < bays; bay++) {
         object.position.set(
           (bay - (bays - 1) / 2) * (s.width / (bays + 0.35)),
           0.92 + floor * 0.85,
           s.depth / 2 + 0.026,
         );
+        object.rotation.set(0, 0, 0);
         object.scale.set(0.42 + rng() * 0.08, 0.34, 0.045);
         object.updateMatrix();
         values.push(object.matrix.clone());
       }
+      const sideBays = Math.max(2, Math.min(5, Math.floor(s.depth / 0.72)));
+      for (let bay = 0; bay < sideBays; bay++) {
+        object.position.set(
+          s.width / 2 + 0.026,
+          0.92 + floor * 0.85,
+          (bay - (sideBays - 1) / 2) * (s.depth / (sideBays + 0.35)),
+        );
+        object.rotation.set(0, Math.PI / 2, 0);
+        object.scale.set(0.42 + rng() * 0.08, 0.34, 0.045);
+        object.updateMatrix();
+        values.push(object.matrix.clone());
+      }
+    }
     return values;
   }, [s.depth, s.height, s.width, seed]);
   useLayoutEffect(() => {

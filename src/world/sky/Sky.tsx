@@ -4,6 +4,7 @@ import { useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { worldPalette } from "../palette";
 import { createRng } from "../rng";
+import type { QualityTier } from "../quality/tiers";
 
 function Instances({
   kind,
@@ -82,7 +83,9 @@ function Instances({
   );
 }
 
-export function Sky({ night = false }: { night?: boolean }) {
+export function Sky({ night = false, quality = "high" }: { night?: boolean; quality?: QualityTier }) {
+  const starCount = night ? 140 : quality === "low" ? 24 : quality === "medium" ? 38 : 55;
+  const cloudCount = quality === "low" ? 8 : quality === "medium" ? 14 : 22;
   return (
     <>
       <color
@@ -111,8 +114,8 @@ export function Sky({ night = false }: { night?: boolean }) {
           fragmentShader={`varying vec3 p;uniform vec3 top;uniform vec3 mid;uniform vec3 horizon;uniform vec3 glow;void main(){float h=normalize(p).y;vec3 c=mix(horizon,mid,smoothstep(-.02,.16,h));c=mix(c,top,smoothstep(.18,.72,h));float band=exp(-pow((h-.015)*18.,2.));c=mix(c,glow,band*.46);gl_FragColor=vec4(c,1.);}`}
         />
       </mesh>
-      <Instances kind="stars" count={night ? 140 : 55} night={night} />
-      <Instances kind="clouds" count={22} night={night} />
+      <Instances kind="stars" count={starCount} night={night} />
+      <Instances kind="clouds" count={cloudCount} night={night} />
     </>
   );
 }

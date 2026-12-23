@@ -10,7 +10,7 @@ export type IslandPlan = {
   plots: { x: number; z: number }[];
 };
 export function createIslandPlan(seed: string, size: IslandSize): IslandPlan {
-  const radius = { S: 5, M: 7, L: 9, HQ: 11 }[size],
+  const radius = { S: 6, M: 8, L: 11, HQ: 13 }[size],
     rng = createRng(seed),
     points = 18,
     footprint = Array.from({ length: points }, (_, i) => {
