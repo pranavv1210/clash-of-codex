@@ -14,10 +14,10 @@ import {
   GitFork,
   LockKeyhole,
   Map,
+  Monitor,
   RefreshCw,
   Search,
   ShieldCheck,
-  Sparkles,
   Star,
   X,
 } from "lucide-react";
