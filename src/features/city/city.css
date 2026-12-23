@@ -253,3 +253,58 @@
   .city-experience .city-mini-status{max-width:calc(100vw - 232px)}
   .city-experience .city-command-dock button span{font-size:8px}
 }
+
+
+/* Continuous-island transition, atlas exit portal, and animated city creation */
+.city-experience .city-exit-world{display:inline-flex;align-items:center;gap:8px;padding:5px 11px 5px 6px;border:1px solid rgba(221,187,118,.22);border-radius:999px;background:linear-gradient(135deg,rgba(221,187,118,.12),rgba(121,184,232,.055));color:var(--gold-soft);font-size:10px;font-weight:700;white-space:nowrap;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease,background .22s ease}
+.city-experience .city-exit-world:hover{transform:translateY(-1px);border-color:rgba(221,187,118,.55);background:linear-gradient(135deg,rgba(221,187,118,.2),rgba(121,184,232,.1));box-shadow:0 0 0 3px rgba(221,187,118,.05),0 8px 26px rgba(0,0,0,.18)}
+.city-experience .city-exit-portal{position:relative;width:29px;height:29px;display:grid;place-items:center;border-radius:50%;background:rgba(221,187,118,.14);color:var(--gold);box-shadow:inset 0 0 0 1px rgba(221,187,118,.18)}
+.city-experience .city-exit-portal:before{content:"";position:absolute;inset:-4px;border:1px solid rgba(221,187,118,.24);border-left-color:transparent;border-radius:50%;transition:transform .45s ease}
+.city-experience .city-exit-world:hover .city-exit-portal:before{transform:rotate(180deg)}
+.city-experience .city-scene-actions{gap:7px}
+.city-generation-screen{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;padding:24px;background:radial-gradient(ellipse at 50% 42%,rgba(47,91,117,.22),transparent 38%),linear-gradient(145deg,var(--bg-0),var(--bg-1) 54%,rgba(11,23,29,1));color:var(--text-1)}
+.city-gen-backdrop-grid{position:absolute;inset:-20%;opacity:.22;transform:perspective(780px) rotateX(64deg) translateY(18%);transform-origin:center;background-image:linear-gradient(rgba(121,184,232,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(121,184,232,.14) 1px,transparent 1px);background-size:54px 54px;mask-image:radial-gradient(ellipse,black 15%,transparent 70%);animation:city-gen-grid-drift 18s linear infinite}
+.city-gen-card{position:relative;width:min(510px,100%);padding:25px 28px 19px;border:1px solid rgba(144,190,213,.19);border-radius:24px;background:linear-gradient(145deg,rgba(19,34,49,.93),rgba(8,16,25,.94));box-shadow:0 34px 100px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.055);backdrop-filter:blur(26px);animation:city-gen-card-in .65s cubic-bezier(.22,1,.36,1) both}
+.city-gen-brand{display:flex;align-items:center;gap:10px;color:var(--text-1);font:700 10px var(--font-jetbrains-mono),monospace;letter-spacing:.1em}
+.city-gen-brand-mark{width:32px;height:32px;display:grid;place-items:center;border:1px solid rgba(221,187,118,.25);border-radius:10px;background:rgba(221,187,118,.1);color:var(--gold)}
+.city-gen-brand b{color:var(--gold-soft)}
+.city-gen-live{display:flex;align-items:center;gap:6px;margin-left:auto;color:var(--green);font-size:8px;letter-spacing:.06em}
+.city-gen-live i{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:city-gen-pulse 1.6s ease-in-out infinite}
+.city-gen-portal{position:relative;width:156px;height:156px;margin:30px auto 24px;display:grid;place-items:center;filter:drop-shadow(0 12px 30px rgba(39,119,151,.18))}
+.city-gen-orbit{position:absolute;border:1px solid rgba(121,184,232,.34);border-radius:50%;box-shadow:inset 0 0 22px rgba(121,184,232,.07),0 0 18px rgba(121,184,232,.05)}
+.city-gen-orbit-one{inset:8px;transform:rotateX(66deg) rotateZ(-18deg);animation:city-gen-orbit 7s linear infinite}
+.city-gen-orbit-two{inset:20px;border-color:rgba(221,187,118,.45);transform:rotateY(67deg) rotateZ(32deg);animation:city-gen-orbit-reverse 9s linear infinite}
+.city-gen-orbit-three{inset:34px;border-style:dashed;border-color:rgba(101,169,135,.38);animation:city-gen-orbit 16s linear infinite}
+.city-gen-portal-core{position:relative;width:76px;height:76px;display:grid;place-items:center;border:1px solid rgba(221,187,118,.5);border-radius:24px;background:linear-gradient(145deg,rgba(221,187,118,.2),rgba(121,184,232,.12));color:var(--gold-soft);box-shadow:0 0 0 9px rgba(221,187,118,.035),0 0 38px rgba(121,184,232,.2),inset 0 1px rgba(255,255,255,.18);animation:city-gen-core-float 3.8s ease-in-out infinite}
+.city-gen-particle{position:absolute;width:7px;height:7px;border-radius:2px;background:var(--gold);box-shadow:0 0 14px rgba(221,187,118,.8);animation:city-gen-particle 4.6s ease-in-out infinite}
+.city-gen-particle-one{top:18px;left:28px}
+.city-gen-particle-two{right:18px;top:54px;width:5px;height:5px;background:var(--blue);animation-delay:-1.6s}
+.city-gen-particle-three{bottom:22px;left:43px;width:4px;height:4px;background:var(--green);animation-delay:-3s}
+.city-gen-copy{text-align:center}
+.city-gen-eyebrow{display:inline-flex;align-items:center;gap:7px;color:var(--blue);font:9px var(--font-jetbrains-mono),monospace;letter-spacing:.14em}
+.city-gen-copy h1{margin:12px 0 8px;color:var(--text-1);font-size:clamp(25px,5vw,34px);line-height:1.08;letter-spacing:-.055em}
+.city-gen-copy h1 em{color:var(--gold);font-style:normal}
+.city-gen-copy p{margin:0 auto;max-width:370px;color:var(--text-3);font-size:11px;line-height:1.6}
+.city-gen-copy p strong{color:var(--text-2);font-weight:700}
+.city-gen-progress{height:3px;overflow:hidden;margin:23px 0 14px;border-radius:99px;background:rgba(144,190,213,.12)}
+.city-gen-progress i{display:block;width:34%;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--gold),var(--green));box-shadow:0 0 14px rgba(121,184,232,.44);animation:city-gen-progress 2.3s ease-in-out infinite}
+.city-gen-stages{display:grid;gap:5px}
+.city-gen-stage{display:grid;grid-template-columns:20px 1fr auto;align-items:center;gap:9px;min-height:32px;padding:0 9px;border:1px solid transparent;border-radius:8px;color:var(--text-3);font-size:10px;opacity:.36;animation:city-gen-stage 12s ease-in-out infinite}
+.city-gen-stage svg{color:var(--blue)}
+.city-gen-stage b{color:var(--text-3);font:9px var(--font-jetbrains-mono),monospace}
+.city-gen-stage:nth-child(2){animation-delay:3s}
+.city-gen-stage:nth-child(3){animation-delay:6s}
+.city-gen-stage:nth-child(4){animation-delay:9s}
+.city-gen-footer{display:flex;justify-content:space-between;gap:10px;margin-top:15px;padding-top:13px;border-top:1px solid rgba(144,190,213,.12);color:rgba(173,191,209,.42);font:8px var(--font-jetbrains-mono),monospace;letter-spacing:.07em}
+@keyframes city-gen-grid-drift{to{background-position:0 54px,54px 0}}
+@keyframes city-gen-card-in{from{opacity:0;transform:translateY(18px) scale(.985);filter:blur(8px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes city-gen-orbit{to{transform:rotateZ(342deg) rotateX(66deg)}}
+@keyframes city-gen-orbit-reverse{to{transform:rotateY(67deg) rotateZ(-328deg)}}
+@keyframes city-gen-core-float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+@keyframes city-gen-pulse{0%,100%{opacity:.6;transform:scale(.85)}50%{opacity:1;transform:scale(1.25)}}
+@keyframes city-gen-particle{0%,100%{transform:translate3d(0,0,0) scale(.85);opacity:.55}50%{transform:translate3d(5px,-9px,0) scale(1.18);opacity:1}}
+@keyframes city-gen-progress{0%{transform:translateX(-115%)}100%{transform:translateX(360%)}}
+@keyframes city-gen-stage{0%,8%,24%{opacity:1;background:rgba(121,184,232,.075);border-color:rgba(121,184,232,.13);color:var(--text-1);transform:translateX(0)}30%,100%{opacity:.34;background:transparent;border-color:transparent;transform:translateX(-2px)}}
+@media(max-width:560px){.city-gen-card{padding:20px 16px 15px;border-radius:19px}.city-gen-portal{width:128px;height:128px;margin:23px auto 19px}.city-gen-portal-core{width:64px;height:64px;border-radius:20px}.city-gen-brand{font-size:9px}.city-gen-live{font-size:7px}.city-gen-footer{font-size:7px}.city-gen-stage{font-size:9px;min-height:30px}}
+@media(prefers-reduced-motion:reduce){.city-gen-backdrop-grid,.city-gen-card,.city-gen-live i,.city-gen-orbit,.city-gen-portal-core,.city-gen-particle,.city-gen-progress i,.city-gen-stage{animation:none!important}.city-gen-stage:first-child{opacity:1;background:rgba(121,184,232,.075)}}
+@media(max-width:640px){.city-experience .city-exit-world{padding:4px}.city-experience .city-exit-world>span:last-child{display:none}.city-experience .city-exit-portal{width:28px;height:28px}}
