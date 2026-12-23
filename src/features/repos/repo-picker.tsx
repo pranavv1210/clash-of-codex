@@ -9,9 +9,8 @@ import {
   Skeleton,
 } from "@/components/ui";
 import type { Repo } from "@/lib/github";
+import { REPOSITORIES_PER_PAGE, repositoryPageNumbers, repositoryPageSlice } from "./pagination";
 import "./repo-picker.css";
-
-const PAGE_SIZE = 10;
 
 export default function RepoPicker({ initial }: { initial: Repo[] }) {
   const [query, setQuery] = useState(""),
@@ -37,19 +36,15 @@ export default function RepoPicker({ initial }: { initial: Repo[] }) {
       ),
     [initial, query, visibility, language],
   );
-  const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  const pageCount = Math.max(1, Math.ceil(rows.length / REPOSITORIES_PER_PAGE));
   const currentPage = Math.min(page, pageCount);
-  const startIndex = rows.length ? (currentPage - 1) * PAGE_SIZE : 0;
+  const startIndex = rows.length ? (currentPage - 1) * REPOSITORIES_PER_PAGE : 0;
   const endIndex = Math.min(startIndex + PAGE_SIZE, rows.length);
   const pageRows = useMemo(
-    () => rows.slice(startIndex, endIndex),
+    () => repositoryPageSlice(rows, currentPage),
     [rows, startIndex, endIndex],
   );
-  const pageNumbers = useMemo(() => {
-    if (pageCount <= 7) return Array.from({ length: pageCount }, (_, index) => index + 1);
-    const first = Math.max(2, Math.min(currentPage - 1, pageCount - 3));
-    return [1, ...Array.from({ length: 4 }, (_, index) => first + index), pageCount];
-  }, [currentPage, pageCount]);
+  const pageNumbers = useMemo(() => repositoryPageNumbers(currentPage, pageCount), [currentPage, pageCount]);
 
   const choose = useCallback(async (repo: Repo) => {
     if (busy) return;
