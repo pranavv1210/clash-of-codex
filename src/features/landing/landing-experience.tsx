@@ -1,8 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import { ArrowRight, ArrowUpRight, Building2, Castle, Code2, Github, Layers3, LockKeyhole, Network, Search, ShieldCheck, Sparkles, Workflow, BrainCircuit, ChevronRight } from "lucide-react";
 
 const districts = {
@@ -12,13 +13,22 @@ const districts = {
   quality: { label: "Quality / Testing", path: "tests/", title: "Quality District", desc: "Precision observatories and fortified test labs for validation, accessibility checks, integration suites, and reliable releases.", stack: "Vitest · Playwright", building: "city.test.ts" },
 };
 
+const citySceneImages = [
+  "https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&fit=crop&w=1400&q=85",
+  "https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1400&q=85",
+  "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1400&q=85",
+] as const;
+
+const citySceneAlt = [
+  "Dense modern city skyline at golden hour",
+  "Downtown city skyline with illuminated high-rise buildings",
+  "Wide urban skyline of modern towers",
+] as const;
+
 function CityArtwork({ wide = false, scene = 0 }: { wide?: boolean; scene?: 0 | 1 | 2 }) {
-  return <div className={wide ? "cc-city-art cc-city-art-wide" : "cc-city-art"} aria-label="Illustration of a luminous isometric software city" role="img">
-    <img className="cc-city-photo" src={[
-      "https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&fit=crop&w=1400&q=85",
-      "https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1400&q=85",
-      "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1400&q=85",
-    ][scene]} alt="" loading="lazy" decoding="async"/><div className="cc-art-halo"/><div className="cc-art-orbit orbit-a"/><div className="cc-art-orbit orbit-b"/>
+  return <div className={`cc-city-art ${wide ? "cc-city-art-wide" : ""} cc-city-scene-${scene}`} aria-label={citySceneAlt[scene]} role="img">
+    <Image className="cc-city-photo" src={citySceneImages[scene]} alt={citySceneAlt[scene]} fill priority={scene === 0} sizes={wide ? "(max-width: 1000px) 100vw, 60vw" : "(max-width: 1000px) 100vw, 50vw"}/>
+    <div className="cc-art-halo"/><div className="cc-art-orbit orbit-a"/><div className="cc-art-orbit orbit-b"/>
     <div className="cc-art-island">
       <div className="cc-road road-one"/><div className="cc-road road-two"/><div className="cc-road road-three"/>
       <div className="cc-building tower tower-one"><i/><i/><i/><b/></div>
@@ -36,10 +46,18 @@ function CityArtwork({ wide = false, scene = 0 }: { wide?: boolean; scene?: 0 | 
 
 export default function LandingExperience() {
   const reduceMotion = useReducedMotion();
-  const reveal = { initial: { opacity: 0, y: reduceMotion ? 0 : 26 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: 0.18 }, transition: { duration: reduceMotion ? 0 : 0.68, ease: [0.22, 1, 0.36, 1] as const } };
+  const { scrollYProgress } = useScroll();
+  const scrollScale = useSpring(scrollYProgress, { stiffness: 110, damping: 28, restDelta: 0.001 });
+  const reveal = {
+    initial: { opacity: 0, y: reduceMotion ? 0 : 30, filter: reduceMotion ? "blur(0px)" : "blur(7px)" },
+    whileInView: { opacity: 1, y: 0, filter: "blur(0px)" },
+    viewport: { once: true, amount: 0.16 },
+    transition: { duration: reduceMotion ? 0 : 0.72, ease: [0.22, 1, 0.36, 1] as const },
+  };
   const [district, setDistrict] = useState<keyof typeof districts>("core");
   const d = districts[district];
   return <div className="cc-landing">
+    <motion.div className="cc-scroll-progress" style={{ scaleX: reduceMotion ? 0 : scrollScale }} aria-hidden="true" />
     <header className="cc-nav">
       <a className="cc-brand" href="#top"><span className="cc-brand-mark"><Castle size={18}/></span><span>Clash of Codex</span></a>
       <nav aria-label="Primary navigation"><a href="#product">Product</a><a href="#how-it-works">How It Works</a><a href="#districts">Architecture</a><a href="#intelligence">Intelligence</a></nav>
