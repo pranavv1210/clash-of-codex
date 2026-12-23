@@ -4,7 +4,7 @@ import { createRng } from "../rng";
 type Footprint = readonly [number, number][];
 
 function footprintPoint(footprint: Footprint, segment: number, fraction: number, angle: number, fallbackRadius: number): [number, number] {
-  if (footprint.length < 3) return [Math.cos(angle) * fallbackRadius, Math.sin(angle) * fallbackRadius];
+  if (footprint.length < 3) return [Math.cos(angle) * fallbackRadius, -Math.sin(angle) * fallbackRadius];
   const start = footprint[segment % footprint.length];
   const end = footprint[(segment + 1) % footprint.length];
   return [
@@ -67,7 +67,7 @@ export function createCliffGeometry(seed: string, radius: number, footprint: Foo
   const bottomRing = (heights.length - 1) * segments;
   for (let i = 0; i < segments; i++) {
     const next = (i + 1) % segments;
-    indices.push(bottomCenter, bottomRing + i, bottomRing + next);
+    indices.push(bottomCenter, bottomRing + next, bottomRing + i);
   }
 
   const geometry = new THREE.BufferGeometry();
