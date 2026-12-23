@@ -26,14 +26,14 @@ export async function reposFor(userId: string, page = 1) {
     process.env.SESSION_SECRET!,
   );
   const api = new Octokit({ auth: token });
-  const response = await api.rest.repos.listForAuthenticatedUser({
+  const response = await api.paginate(api.rest.repos.listForAuthenticatedUser, {
     per_page: 100,
     page,
     sort: "pushed",
     direction: "desc",
     affiliation: "owner,collaborator,organization_member",
   });
-  return response.data.map((r) => ({
+  return response.map((r) => ({
     id: r.id,
     fullName: r.full_name,
     owner: r.owner.login,
