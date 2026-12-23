@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Lock, GitBranch, RotateCcw } from "lucide-react";
+import { Lock, GitBranch, RotateCcw, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
 import {
   Badge,
   EmptyState,
@@ -11,13 +11,16 @@ import {
 import type { Repo } from "@/lib/github";
 import "./repo-picker.css";
 
+const PAGE_SIZE = 10;
+
 export default function RepoPicker({ initial }: { initial: Repo[] }) {
   const [query, setQuery] = useState(""),
     [visibility, setVisibility] = useState("all"),
     [language, setLanguage] = useState("all"),
     [active, setActive] = useState(0),
     [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [page, setPage] = useState(1);
   const search = useRef<HTMLInputElement>(null);
   const languages = [
     ...new Set(initial.map((r) => r.language).filter(Boolean)),
@@ -34,6 +37,19 @@ export default function RepoPicker({ initial }: { initial: Repo[] }) {
       ),
     [initial, query, visibility, language],
   );
+  const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  const startIndex = rows.length ? (currentPage - 1) * PAGE_SIZE : 0;
+  const endIndex = Math.min(startIndex + PAGE_SIZE, rows.length);
+  const pageRows = useMemo(
+    () => rows.slice(startIndex, endIndex),
+    [rows, startIndex, endIndex],
+  );
+  const pageNumbers = useMemo(() => {
+    if (pageCount <= 7) return Array.from({ length: pageCount }, (_, index) => index + 1);
+    const first = Math.max(2, Math.min(currentPage - 1, pageCount - 3));
+    return [1, ...Array.from({ length: 4 }, (_, index) => first + index), pageCount];
+  }, [currentPage, pageCount]);
 
   const choose = useCallback(async (repo: Repo) => {
     if (busy) return;
@@ -63,8 +79,9 @@ export default function RepoPicker({ initial }: { initial: Repo[] }) {
   }, [busy]);
 
   useEffect(() => {
-    setActive((current) => Math.min(current, Math.max(0, rows.length - 1)));
-  }, [rows.length]);
+    if (page !== currentPage) setPage(currentPage);
+    setActive((current) => Math.min(current, Math.max(0, pageRows.length - 1)));
+  }, [page, currentPage, pageRows.length]);
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -79,23 +96,23 @@ export default function RepoPicker({ initial }: { initial: Repo[] }) {
         search.current?.focus();
         return;
       }
-      if (editing || !rows.length || busy) return;
+      if (editing || !pageRows.length || busy) return;
       if (e.key === "ArrowDown") {
         e.preventDefault();
-        setActive((v) => Math.min(rows.length - 1, v + 1));
+        setActive((v) => Math.min(pageRows.length - 1, v + 1));
       }
       if (e.key === "ArrowUp") {
         e.preventDefault();
         setActive((v) => Math.max(0, v - 1));
       }
-      if (e.key === "Enter" && rows[active]) {
+      if (e.key === "Enter" && pageRows[active]) {
         e.preventDefault();
-        void choose(rows[active]);
+        void choose(pageRows[active]);
       }
     };
     addEventListener("keydown", key);
     return () => removeEventListener("keydown", key);
-  }, [rows, active, busy, choose]);
+  }, [pageRows, active, busy, choose]);
 
 
 
@@ -107,31 +124,31 @@ export default function RepoPicker({ initial }: { initial: Repo[] }) {
       </div>
       <div className="repo-filter-panel" aria-label="Repository search and filters">
         <div className="repo-search-field">
-          <SearchInput ref={search} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search repositories by name, description, or codebase…" aria-label="Search repositories" />
+          <SearchInput ref={search} value={query} onChange={(e) => { setQuery(e.target.value); setPage(1); setActive(0); }} placeholder="Search repositories by name, description, or codebase…" aria-label="Search repositories" />
         </div>
         <div className="repo-filter-field">
           <label className="repo-filter-label" htmlFor="repo-visibility">VISIBILITY</label>
-          <select id="repo-visibility" className="ui-input" value={visibility} onChange={(e) => setVisibility(e.target.value)} aria-label="Repository visibility">
+          <select id="repo-visibility" className="ui-input" value={visibility} onChange={(e) => { setVisibility(e.target.value); setPage(1); setActive(0); }} aria-label="Repository visibility">
             <option value="all">All repositories</option><option value="public">Public only</option><option value="private">Private only</option>
           </select>
         </div>
         <div className="repo-filter-field">
           <label className="repo-filter-label" htmlFor="repo-language">LANGUAGE</label>
-          <select id="repo-language" className="ui-input" value={language} onChange={(e) => setLanguage(e.target.value)} aria-label="Filter by programming language">
+          <select id="repo-language" className="ui-input" value={language} onChange={(e) => { setLanguage(e.target.value); setPage(1); setActive(0); }} aria-label="Filter by programming language">
             <option value="all">All languages</option>
             {languages.map((v) => (<option key={v} value={v}>{v}</option>))}
           </select>
         </div>
-        <button className="repo-filter-reset" type="button" onClick={() => { setQuery(""); setVisibility("all"); setLanguage("all"); }} disabled={!query && visibility === "all" && language === "all"} aria-label="Clear repository search and filters" title="Clear search and filters">
+        <button className="repo-filter-reset" type="button" onClick={() => { setQuery(""); setVisibility("all"); setLanguage("all"); setPage(1); setActive(0); }} disabled={!query && visibility === "all" && language === "all"} aria-label="Clear repository search and filters" title="Clear search and filters">
           <RotateCcw size={14} /><span>Reset</span>
         </button>
       </div>
       {error && <ErrorState title="Selection failed" body={error} />}
-      <div className="repo-picker-list-head"><span>Repository</span><span>{rows.length} shown <kbd>↑ ↓</kbd> navigate · <kbd>↵</kbd> select</span></div>
+      <div className="repo-picker-list-head"><span>Repository</span><span>{rows.length ? `Showing ${startIndex + 1}–${endIndex} of ${rows.length}` : "0 repositories"} <kbd>↑ ↓</kbd> navigate · <kbd>↵</kbd> select</span></div>
       <div className="repo-list" role="listbox" aria-label="Repositories">
         {busy && <Skeleton />}
         {!busy &&
-          rows.map((repo, i) => (
+          pageRows.map((repo, i) => (
             <button
               className="repo-row"
               role="option"
@@ -173,6 +190,25 @@ export default function RepoPicker({ initial }: { initial: Repo[] }) {
           />
         )}
       </div>
+      {pageCount > 1 && (
+        <nav className="repo-pagination" aria-label="Repository pages">
+          <div className="repo-pagination-caption">
+            Page <strong>{currentPage}</strong> of <strong>{pageCount}</strong>
+          </div>
+          <div className="repo-pagination-controls">
+            <button type="button" className="repo-page-button repo-page-edge" onClick={() => { setPage(1); setActive(0); }} disabled={currentPage === 1} aria-label="First page" title="First page"><ChevronsLeft size={15}/></button>
+            <button type="button" className="repo-page-button repo-page-edge" onClick={() => { setPage((value) => Math.max(1, value - 1)); setActive(0); }} disabled={currentPage === 1} aria-label="Previous page"><ChevronLeft size={15}/><span>Previous</span></button>
+            {pageNumbers.map((number, index) => (
+              <span className="repo-page-slot" key={number}>
+                {index > 0 && number - pageNumbers[index - 1] > 1 && <span className="repo-page-ellipsis" aria-hidden="true">…</span>}
+                <button type="button" className={`repo-page-button repo-page-number ${number === currentPage ? "active" : ""}`} onClick={() => { setPage(number); setActive(0); }} aria-label={`Go to page ${number}`} aria-current={number === currentPage ? "page" : undefined}>{number}</button>
+              </span>
+            ))}
+            <button type="button" className="repo-page-button repo-page-edge" onClick={() => { setPage((value) => Math.min(pageCount, value + 1)); setActive(0); }} disabled={currentPage === pageCount} aria-label="Next page"><span>Next</span><ChevronRight size={15}/></button>
+            <button type="button" className="repo-page-button repo-page-edge" onClick={() => { setPage(pageCount); setActive(0); }} disabled={currentPage === pageCount} aria-label="Last page" title="Last page"><ChevronsRight size={15}/></button>
+          </div>
+        </nav>
+      )}
       <div className="repo-picker-foot"><span><i /> Live from GitHub API</span><span>Repository selection is saved to your account</span></div>
     </section>
   );
