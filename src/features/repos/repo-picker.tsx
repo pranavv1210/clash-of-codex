@@ -39,10 +39,10 @@ export default function RepoPicker({ initial }: { initial: Repo[] }) {
   const pageCount = Math.max(1, Math.ceil(rows.length / REPOSITORIES_PER_PAGE));
   const currentPage = Math.min(page, pageCount);
   const startIndex = rows.length ? (currentPage - 1) * REPOSITORIES_PER_PAGE : 0;
-  const endIndex = Math.min(startIndex + PAGE_SIZE, rows.length);
+  const endIndex = Math.min(startIndex + REPOSITORIES_PER_PAGE, rows.length);
   const pageRows = useMemo(
     () => repositoryPageSlice(rows, currentPage),
-    [rows, startIndex, endIndex],
+    [rows, currentPage],
   );
   const pageNumbers = useMemo(() => repositoryPageNumbers(currentPage, pageCount), [currentPage, pageCount]);
 
