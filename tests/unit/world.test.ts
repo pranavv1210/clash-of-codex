@@ -64,6 +64,11 @@ describe("procedural world", () => {
 
     expect(positions[1]).toBeCloseTo(0.245, 3);
     expect(firstCliffRadius).toBeCloseTo(firstFootprintRadius * 1.012, 3);
+    for (let edge = 0; edge < plan.footprint.length; edge++) {
+      const vertex = edge * 4 * 3;
+      expect(positions[vertex]).toBeCloseTo(plan.footprint[edge][0] * 1.012, 3);
+      expect(positions[vertex + 2]).toBeCloseTo(-plan.footprint[edge][1] * 1.012, 3);
+    }
     expect(positions.length / 3).toBe(segments * 9 + 1);
     expect(geometry.index?.count).toBe(8 * segments * 6 + segments * 3);
 
