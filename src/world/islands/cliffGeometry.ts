@@ -39,7 +39,7 @@ export function createCliffGeometry(seed: string, radius: number, footprint: Foo
       const scale = radii[ring] + broad + ridge + chip;
       const verticalWave = ring < 2 ? 0 : Math.sin(angle * 5 + phaseC + depth * 1.8) * (0.018 + depth * 0.035);
 
-      positions.push(baseX * scale, heights[ring] + verticalWave, baseZ * scale);
+      positions.push(baseX * scale, heights[ring] + verticalWave, -baseZ * scale);
       const mineralShade = 0.86
         + Math.sin(angle * 2 + phaseA + depth * 0.8) * 0.045
         + Math.sin(angle * 9 + phaseC + depth * 0.5) * 0.025
