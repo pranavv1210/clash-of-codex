@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import {
   ArrowLeft, ArrowUpRight, Code2, FileCode2, Folder, GitBranch, GitFork,
   LockKeyhole, RefreshCw, Search, ShieldCheck, Sparkles, Star,
 } from "lucide-react";
 import type { RepositoryCity } from "@/lib/github";
+import { districtForPath } from "@/world/repository-city-model";
 import "./city.css";
 const RepositoryCityScene = dynamic(() => import("@/world/RepositoryCityScene"), { ssr: false, loading: () => <div className="repo-city-loading">Building your repository world…</div> });
 
@@ -28,14 +29,34 @@ export default function CityDashboard({
   const [activeDistrict, setActiveDistrict] = useState("All files");
   const [tab, setTab] = useState<"overview" | "files">("overview");
   const [hudVisible, setHudVisible] = useState(true);
+  const fileSearchRef = useRef<HTMLInputElement>(null);
   const files = useMemo(() => {
     if (!city) return [];
     return city.files.filter((file) => {
       const matchesQuery = file.path.toLowerCase().includes(query.toLowerCase());
-      const root = file.path.includes("/") ? file.path.split("/")[0] : "Root";
-      return matchesQuery && (activeDistrict === "All files" || root === activeDistrict);
+      const district = districtForPath(file.path);
+      return matchesQuery && (activeDistrict === "All files" || district === activeDistrict);
     });
   }, [city, query, activeDistrict]);
+
+  useEffect(() => {
+    if (tab === "files") fileSearchRef.current?.focus();
+  }, [tab]);
+
+  useEffect(() => {
+    const handleShortcut = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setTab("files");
+        return;
+      }
+      if (event.key === "Escape" && tab === "files") {
+        setTab("overview");
+      }
+    };
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  }, [tab]);
 
   if (!city) {
     return (
@@ -84,7 +105,7 @@ export default function CityDashboard({
             <h1>{city.fullName}</h1>
             <p>{city.description || "A new world built from the structure of your codebase."}</p>
           </div>
-          <div className="city-heading-actions"><button className="ui-button ui-secondary city-hud-toggle" type="button" onClick={() => setHudVisible((visible) => !visible)}>{hudVisible ? "Minimize HUD" : "Show controls"}</button><span className="city-live"><i /> Scan complete</span><button className="ui-button ui-secondary" type="button" onClick={rescan} disabled={scanning}><RefreshCw size={14} className={scanning ? "city-spin" : ""} /> {scanning ? "Scanning…" : "Rescan repository"}</button><a className="ui-button ui-secondary" href={`https://github.com/${city.fullName}`} target="_blank" rel="noreferrer">Open on GitHub <ArrowUpRight size={14} /></a></div>
+          <div className="city-heading-actions"><button className="ui-button ui-secondary city-hud-toggle" type="button" aria-expanded={hudVisible} onClick={() => setHudVisible((visible) => !visible)}>{hudVisible ? "Minimize HUD" : "Show controls"}</button><span className="city-live"><i /> Scan complete</span><button className="ui-button ui-secondary" type="button" onClick={rescan} disabled={scanning}><RefreshCw size={14} className={scanning ? "city-spin" : ""} /> {scanning ? "Scanning…" : "Rescan repository"}</button><a className="ui-button ui-secondary" href={`https://github.com/${city.fullName}`} target="_blank" rel="noreferrer">Open on GitHub <ArrowUpRight size={14} /></a></div>
         </div>
 
         {scanError && <div className="city-notice city-scan-error" role="alert">{scanError}</div>}
@@ -113,7 +134,7 @@ export default function CityDashboard({
                 <div className="city-world-caption"><span><Sparkles size={13} /> Districts are generated from repository folders</span><span>{city.directoryCount} areas detected</span></div>
               </div>
               <div className="city-district-list">
-                {city.districts.slice(0, 6).map((district) => <button key={district.name} onClick={() => { setActiveDistrict(district.name); setTab("files"); }}><span>{district.name}</span><strong>{district.files} files</strong><i><b style={{ width: `${Math.max(5, (district.files / maxFiles) * 100)}%` }} /></i></button>)}
+                {city.districts.map((district) => <button key={district.name} onClick={() => { setActiveDistrict(district.name); setTab("files"); }}><span>{district.name}</span><strong>{district.files} files</strong><i><b style={{ width: `${Math.max(5, (district.files / maxFiles) * 100)}%` }} /></i></button>)}
               </div>
             </section>
 
@@ -127,9 +148,9 @@ export default function CityDashboard({
           </div>
         ) : (
           <section className="city-files-panel">
-            <div className="city-files-toolbar"><div><span className="label">Repository tree</span><h2>Explore the districts</h2></div><label className="city-search"><Search size={15} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search file paths" /></label></div>
+            <div className="city-files-toolbar"><div><span className="label">Repository tree</span><h2>Explore the districts</h2></div><label className="city-search"><Search size={15} /><input ref={fileSearchRef} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search file paths" /></label></div>
             <div className="city-filter-row"><button className={activeDistrict === "All files" ? "active" : ""} onClick={() => setActiveDistrict("All files")}>All files</button>{city.districts.map((district) => <button key={district.name} className={activeDistrict === district.name ? "active" : ""} onClick={() => setActiveDistrict(district.name)}>{district.name}</button>)}</div>
-            <div className="city-file-list">{files.map((file) => <div className="city-file-row" key={file.path}><FileCode2 size={15} /><span>{file.path}</span><small>{file.extension}</small><b>{formatBytes(file.size)}</b></div>)}{!files.length && <p className="city-muted">No files match this search.</p>}</div>
+            <div className="city-file-list">{files.map((file) => <a className="city-file-row" key={file.path} href={`https://github.com/${city.fullName}/blob/${city.scannedCommit}/${file.path.split("/").map(encodeURIComponent).join("/")}`} target="_blank" rel="noreferrer"><FileCode2 size={15} /><span>{file.path}<small>Open source file on GitHub</small></span><small>{file.extension}</small><b>{formatBytes(file.size)}</b><ArrowUpRight size={14} /></a>)}{!files.length && <p className="city-muted">No files match this search.</p>}</div>
             <p className="city-file-footnote">Showing up to 300 paths from the repository tree. File contents are not downloaded or stored.</p>
           </section>
         )}
