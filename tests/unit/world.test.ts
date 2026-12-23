@@ -54,6 +54,26 @@ describe("procedural world", () => {
       p.footprint.every(([x, z]) => Number.isFinite(x) && Number.isFinite(z)),
     ).toBe(true);
   });
+  it("joins the cliff to the exact island footprint and closes the underside", () => {
+    const plan = createIslandPlan("continuous-island", "L");
+    const geometry = createCliffGeometry("continuous-island", plan.radius, plan.footprint);
+    const positions = geometry.attributes.position.array;
+    const segments = Math.max(72, plan.footprint.length * 4);
+    const firstFootprintRadius = Math.hypot(plan.footprint[0][0], plan.footprint[0][1]);
+    const firstCliffRadius = Math.hypot(positions[0], positions[2]);
+
+    expect(positions[1]).toBeCloseTo(0.245, 3);
+    expect(firstCliffRadius).toBeCloseTo(firstFootprintRadius * 1.012, 3);
+    expect(positions.length / 3).toBe(segments * 9 + 1);
+    expect(geometry.index?.count).toBe(8 * segments * 6 + segments * 3);
+
+    const bottom = positions.length - 3;
+    expect(positions[bottom]).toBe(0);
+    expect(positions[bottom + 1]).toBeLessThan(-7);
+    expect(positions[bottom + 2]).toBe(0);
+    expect(Array.from(positions).every(Number.isFinite)).toBe(true);
+    geometry.dispose();
+  });
   it("builds deterministic finite cliff geometry", () => {
     const a = createCliffGeometry("repo/docs", 7);
     const b = createCliffGeometry("repo/docs", 7);
