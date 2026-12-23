@@ -32,7 +32,7 @@ export function Island({
     }, [plan]),
     rng = useMemo(() => createRng(seed + "debris"), [seed]),
     cliff = useMemo(
-      () => createCliffGeometry(seed, plan.radius),
+      () => createCliffGeometry(seed, plan.radius, plan.footprint),
       [plan.radius, seed],
     );
   useEffect(() => () => cliff.dispose(), [cliff]);
@@ -53,19 +53,9 @@ export function Island({
         />
         <SurfaceMaterial kind={theme} />
       </mesh>
-      <mesh
-        position={[0, -0.2, 0]}
-        rotation={[-Math.PI / 2, 0, 0]}
-        receiveShadow
-      >
-        <extrudeGeometry args={[shape, { depth: 0.2, bevelEnabled: false }]} />
-        <SurfaceMaterial kind="soil" />
-      </mesh>
       <mesh geometry={cliff} castShadow receiveShadow>
         <RockMaterial />
       </mesh>
-      <Roots seed={seed} radius={plan.radius} count={tier === "low" ? 3 : tier === "medium" ? 5 : 8} />
-      <CliffRocks seed={seed} radius={plan.radius} count={tier === "low" ? 6 : tier === "medium" ? 10 : 16} />
       {tier === "ultra" &&
         Array.from({ length: 7 }, (_, i) => {
           const a = rng() * Math.PI * 2,
@@ -110,66 +100,6 @@ export function Island({
       {tier !== "low" && <Waterfall radius={plan.radius} />}
       <group position={[0, 0.3, 0]}>{children}</group>
     </group>
-  );
-}
-function Roots({ seed, radius, count }: { seed: string; radius: number; count: number }) {
-  const ref = useRef<THREE.InstancedMesh>(null);
-  const matrices = useMemo(() => {
-    const rng = createRng(seed + ":deep-roots");
-    const dummy = new THREE.Object3D();
-    return Array.from({ length: count }, () => {
-      const angle = rng() * Math.PI * 2;
-      const distance = radius * (0.76 + rng() * 0.12);
-      const length = 2.1 + rng() * 2.4;
-      const direction = new THREE.Vector3(Math.cos(angle) * 0.52, -1, Math.sin(angle) * 0.52).normalize();
-      dummy.position.set(Math.cos(angle) * distance, -1.55 - length * 0.35, Math.sin(angle) * distance);
-      dummy.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction);
-      dummy.scale.set(0.72 + rng() * 0.5, length, 0.72 + rng() * 0.5);
-      dummy.updateMatrix();
-      return dummy.matrix.clone();
-    });
-  }, [count, radius, seed]);
-  useEffect(() => {
-    if (!ref.current) return;
-    matrices.forEach((matrix, index) => ref.current?.setMatrixAt(index, matrix));
-    ref.current.instanceMatrix.needsUpdate = true;
-  }, [matrices]);
-  return (
-    <instancedMesh ref={ref} args={[undefined, undefined, count]} castShadow receiveShadow>
-      <cylinderGeometry args={[0.055, 0.19, 1, 7]} />
-      <meshStandardMaterial color={worldPalette.wood} roughness={0.98} />
-    </instancedMesh>
-  );
-}
-
-function CliffRocks({ seed, radius, count }: { seed: string; radius: number; count: number }) {
-  const ref = useRef<THREE.InstancedMesh>(null);
-  const matrices = useMemo(() => {
-    const rng = createRng(seed + ":cliff-outcrops");
-    const dummy = new THREE.Object3D();
-    return Array.from({ length: count }, () => {
-      const angle = rng() * Math.PI * 2;
-      const band = rng();
-      const y = -1.1 - band * 4.5;
-      const r = radius * (1.01 - band * 0.57);
-      const size = 0.22 + rng() * 0.48;
-      dummy.position.set(Math.cos(angle) * r, y, Math.sin(angle) * r);
-      dummy.rotation.set(rng() * 1.4, angle, rng() * 1.2);
-      dummy.scale.set(size * 1.25, size * 0.78, size);
-      dummy.updateMatrix();
-      return dummy.matrix.clone();
-    });
-  }, [count, radius, seed]);
-  useEffect(() => {
-    if (!ref.current) return;
-    matrices.forEach((matrix, index) => ref.current?.setMatrixAt(index, matrix));
-    ref.current.instanceMatrix.needsUpdate = true;
-  }, [matrices]);
-  return (
-    <instancedMesh ref={ref} args={[undefined, undefined, count]} castShadow receiveShadow>
-      <dodecahedronGeometry args={[0.62, 0]} />
-      <meshStandardMaterial color={worldPalette.rockLight} roughness={1} />
-    </instancedMesh>
   );
 }
 function Waterfall({ radius }: { radius: number }) {
