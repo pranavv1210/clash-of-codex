@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Lock, GitBranch, RotateCcw, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
 import {
   Badge,
@@ -9,10 +10,13 @@ import {
   Skeleton,
 } from "@/components/ui";
 import type { Repo } from "@/lib/github";
+import CityGenerationLoader from "@/features/city/city-generation-loader";
 import { REPOSITORIES_PER_PAGE, repositoryPageNumbers, repositoryPageSlice } from "./pagination";
 import "./repo-picker.css";
 
 export default function RepoPicker({ initial }: { initial: Repo[] }) {
+  const router = useRouter();
+  const [busyRepo, setBusyRepo] = useState("");
   const [query, setQuery] = useState(""),
     [visibility, setVisibility] = useState("all"),
     [language, setLanguage] = useState("all"),
@@ -49,6 +53,7 @@ export default function RepoPicker({ initial }: { initial: Repo[] }) {
   const choose = useCallback(async (repo: Repo) => {
     if (busy) return;
     setBusy(true);
+    setBusyRepo(repo.fullName);
     setError("");
     try {
       const res = await fetch("/api/repos/select", {
@@ -64,14 +69,16 @@ export default function RepoPicker({ initial }: { initial: Repo[] }) {
       if (!res.ok || !data.id) {
         setError(data.error || "Repository could not be selected.");
         setBusy(false);
+        setBusyRepo("");
         return;
       }
-      location.href = `/city/${data.id}`;
+      router.push(`/city/${data.id}`);
     } catch {
       setError("Could not reach Clash of Codex. Check your connection and try again.");
       setBusy(false);
+      setBusyRepo("");
     }
-  }, [busy]);
+  }, [busy, router]);
 
   useEffect(() => {
     if (page !== currentPage) setPage(currentPage);
@@ -112,6 +119,8 @@ export default function RepoPicker({ initial }: { initial: Repo[] }) {
 
 
   return (
+    <>
+    {busy && <CityGenerationLoader repositoryName={busyRepo} />}
     <section className="repo-picker-shell" aria-label="Choose a GitHub repository">
       <div className="repo-picker-summary repo-picker-summary-compact">
         <div><h2>Your repositories</h2><span className="repo-picker-subtitle">Choose a codebase to build its city.</span></div>
@@ -206,5 +215,6 @@ export default function RepoPicker({ initial }: { initial: Repo[] }) {
       )}
       <div className="repo-picker-foot"><span><i /> Live from GitHub API</span><span>Repository selection is saved to your account</span></div>
     </section>
+    </>
   );
 }
