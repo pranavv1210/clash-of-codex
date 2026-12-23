@@ -24,3 +24,12 @@ html:has(.cc-landing){scroll-behavior:smooth;scroll-padding-top:72px}
 .cc-auth-art-photo .cc-auth-art-copy{max-width:500px}
 .cc-auth-art-photo .cc-auth-pill{backdrop-filter:blur(12px)}
 @media(max-width:700px){.cc-auth-photo{object-position:center 35%}}
+
+
+/* Phase 4 scroll signature and per-scene image framing */
+.cc-scroll-progress{position:fixed;inset:0 auto auto 0;width:100%;height:3px;z-index:120;transform-origin:left center;pointer-events:none;background:linear-gradient(90deg,var(--blue),var(--gold),var(--green));box-shadow:0 0 16px rgba(121,184,232,.34)}
+.cc-city-scene-0 .cc-city-photo{object-position:center 48%}
+.cc-city-scene-1 .cc-city-photo{object-position:center 39%}
+.cc-city-scene-2 .cc-city-photo{object-position:center 45%}
+.cc-landing .cc-section,.cc-landing .cc-final-cta{scroll-margin-top:86px}
+@media(prefers-reduced-motion:reduce){.cc-scroll-progress{display:none}}
