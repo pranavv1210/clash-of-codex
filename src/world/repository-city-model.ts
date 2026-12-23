@@ -1,0 +1,48 @@
+import type { CityFile } from "@/lib/github";
+import type { IslandSize } from "./islands/model";
+
+export const MAX_VISIBLE_BUILDINGS_PER_DISTRICT = 8;
+
+export function districtForPath(path: string) {
+  return path.includes("/") ? path.split("/")[0] : "Root";
+}
+
+export function filesForDistrict(
+  files: CityFile[],
+  districtName: string,
+  limit = MAX_VISIBLE_BUILDINGS_PER_DISTRICT,
+) {
+  return files
+    .filter((file) => districtForPath(file.path) === districtName)
+    .slice(0, limit);
+}
+
+export function districtIslandPosition(index: number, total: number): [number, number, number] {
+  if (index === 0) return [0, 0, 0];
+  const ringCount = Math.max(1, total - 1);
+  const angle = ((index - 1) / ringCount) * Math.PI * 2 - Math.PI / 2;
+  const radius = 34 + (index % 2) * 2;
+  return [Math.cos(angle) * radius, 0, Math.sin(angle) * radius];
+}
+
+export function districtIslandSize(index: number, visibleFiles: number): IslandSize {
+  if (index === 0) return "HQ";
+  if (visibleFiles > 5) return "L";
+  if (visibleFiles > 2) return "M";
+  return "S";
+}
+
+export function layoutDistrictFiles<T>(files: T[]) {
+  const columns = 3;
+  const rows = Math.max(1, Math.ceil(files.length / columns));
+  return files.map((file, index) => {
+    const row = Math.floor(index / columns);
+    const column = index % columns;
+    return {
+      file,
+      index,
+      x: (column - (Math.min(columns, files.length) - 1) / 2) * 4.8,
+      z: (row - (rows - 1) / 2) * 4.2,
+    };
+  });
+}
