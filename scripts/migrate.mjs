@@ -9,6 +9,8 @@ try {
   for (const migration of [
     "supabase/migrations/202611070001_phase1.sql",
     "supabase/migrations/202612210001_phase3_city_scans.sql",
+    "supabase/migrations/202612240001_kingdom_missions.sql",
+    "supabase/migrations/202612240002_agents_providers.sql",
   ]) {
     await pool.query(readFileSync(migration, "utf8"));
     console.log(`Applied ${migration}.`);
