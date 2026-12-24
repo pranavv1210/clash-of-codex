@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
-  ArrowRight, ArrowUpRight, Blocks, BookOpen, CheckCircle2, Code2,
+  ArrowRight, ArrowUpRight, Blocks, CheckCircle2, Code2,
   Github, GitBranch, Layers3, LockKeyhole, Search, ShieldCheck,
   Sparkles, Workflow,
 } from "lucide-react";
@@ -170,7 +170,7 @@ export default function LandingExperience() {
         <span className="cc-final-emblem"><ShieldCheck size={24}/></span>
         <span className="cc-section-kicker">YOUR KINGDOM IS WAITING</span>
         <h2>Stop staring at folders.<br/>Start exploring your empire.</h2>
-        <p>Your code already has a world. It's time to see it.</p>
+        <p>Your code already has a world. It&apos;s time to see it.</p>
         <Link href="/auth/github" className="cc-button cc-button-primary">Establish Your Kingdom <ArrowRight size={17}/></Link>
         <span className="cc-security-note"><CheckCircle2 size={14}/> Secure GitHub OAuth · Your repositories stay yours</span>
       </section>
