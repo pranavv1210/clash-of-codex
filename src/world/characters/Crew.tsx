@@ -218,7 +218,7 @@ export function CrewStandIn({
       )}
 
       {(hovered || activityStatus === "working" || activityStatus === "needs_setup") && (
-        <Html position={[0, 2.18, 0]} center distanceFactor={82} zIndexRange={[20, 0]}>
+        <Html position={[0, 2.18, 0]} center zIndexRange={[20, 0]}>
           <button
             className="repo-city-worker-label"
             type="button"
