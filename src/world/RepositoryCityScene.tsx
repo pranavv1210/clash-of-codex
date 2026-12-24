@@ -282,10 +282,24 @@ function RepositoryWorld({
         const angle = Math.atan2(home[0], home[2]);
         return (
           <group key={agent.id}>
-            <group position={home} rotation={[0, -angle, 0]} scale={0.39}>
+            <group
+              position={home}
+              rotation={[0, -angle, 0]}
+              scale={0.39}
+              onClick={(event) => { event.stopPropagation(); onAgent(agent.id); }}
+              onPointerOver={() => { document.body.style.cursor = "pointer"; }}
+              onPointerOut={() => { document.body.style.cursor = "auto"; }}
+            >
               <Building archetype="home" seed={city.fullName + ":worker-home:" + agent.id} />
             </group>
-            <group position={work} rotation={[0, -angle, 0]} scale={0.34}>
+            <group
+              position={work}
+              rotation={[0, -angle, 0]}
+              scale={0.34}
+              onClick={(event) => { event.stopPropagation(); onAgent(agent.id); }}
+              onPointerOver={() => { document.body.style.cursor = "pointer"; }}
+              onPointerOut={() => { document.body.style.cursor = "auto"; }}
+            >
               <Building
                 archetype={siteArchetype}
                 seed={city.fullName + ":worker-station:" + agent.id}
