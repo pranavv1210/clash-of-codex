@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { JetBrains_Mono, Lilita_One, Nunito_Sans } from "next/font/google";
 import "@/styles/globals.css";
 import "@/styles/landing.css";
+import "@/styles/stitch-game.css";
 
 const lilita = Lilita_One({ weight: "400", subsets: ["latin"], variable: "--font-lilita", display: "swap" });
 const nunito = Nunito_Sans({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });

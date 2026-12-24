@@ -29,6 +29,7 @@ import {
 import type { RepositoryCity } from "@/lib/github";
 import { districtForPath } from "@/world/repository-city-model";
 import "./city.css";
+import "./stitch-kingdom.css";
 
 const RepositoryCityScene = dynamic(
   () => import("@/world/RepositoryCityScene"),
@@ -363,6 +364,9 @@ export default function CityDashboard({
     }
   };
 
+  const configuredWorkerCount = agents.filter((agent) => agent.enabled && agent.configuration_status === "available").length;
+  const openMissionCount = missions.filter((mission) => !["completed", "failed", "cancelled"].includes(mission.status)).length;
+
   const togglePanel = (panel: Exclude<HudPanel, null>) => {
     setHudPanel((current) => (current === panel ? null : panel));
   };
@@ -427,7 +431,13 @@ export default function CityDashboard({
             <span className="city-exit-portal"><DoorOpen size={15} /></span>
             <span>Switch world</span>
           </a>
-          <span className="city-scene-status"><i /> WORLD ONLINE</span>
+          <div className="city-hud-metrics" aria-label="Live kingdom metrics">
+            <div className="city-hud-metric"><strong>{agents.length}</strong><span>Workers</span></div>
+            <div className="city-hud-metric"><strong>{configuredWorkerCount}</strong><span>Ready</span></div>
+            <div className="city-hud-metric"><strong>{openMissionCount}</strong><span>Open quests</span></div>
+            <div className="city-hud-metric"><strong>{city.fileCount.toLocaleString()}</strong><span>Files</span></div>
+          </div>
+          <span className="city-scene-status"><i /> WORLD READY</span>
           <button
             className="city-icon-action"
             type="button"
