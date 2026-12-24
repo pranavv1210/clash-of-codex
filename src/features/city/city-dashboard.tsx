@@ -672,6 +672,9 @@ export default function CityDashboard({
           )}
           {city.visibility}
         </span>
+        <button className="city-topbar-dispatch" type="button" onClick={() => openDrawer("activity")} aria-label="Open Royal Dispatch and alerts" title="Royal Dispatch and alerts">
+          <Activity size={16}/><span>Dispatch</span>
+        </button>
       </header>
 
       <div className="city-page city-immersive">
