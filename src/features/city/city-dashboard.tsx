@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import {
   Activity,
@@ -18,6 +18,8 @@ import {
   Monitor,
   RefreshCw,
   Search,
+  Send,
+  ScrollText,
   ShieldCheck,
   Sparkles,
   Star,
@@ -38,6 +40,7 @@ const RepositoryCityScene = dynamic(
 );
 
 type HudPanel = "districts" | "intel" | null;
+type MissionRecord = { id: string; title: string; description: string; status: string; priority: string; execution_mode: string; created_at: string };
 
 function formatBytes(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
@@ -59,6 +62,12 @@ export default function CityDashboard({
   const [tab, setTab] = useState<"overview" | "files">("overview");
   const [hudPanel, setHudPanel] = useState<HudPanel>(null);
   const [mobileNoticeVisible, setMobileNoticeVisible] = useState(true);
+  const [missionsOpen, setMissionsOpen] = useState(false);
+  const [missions, setMissions] = useState<MissionRecord[]>([]);
+  const [missionDraft, setMissionDraft] = useState("");
+  const [missionLoading, setMissionLoading] = useState(false);
+  const [missionSaving, setMissionSaving] = useState(false);
+  const [missionError, setMissionError] = useState("");
   const fileSearchRef = useRef<HTMLInputElement>(null);
 
   const files = useMemo(() => {
@@ -81,6 +90,54 @@ export default function CityDashboard({
     if (tab === "files") fileSearchRef.current?.focus();
   }, [tab]);
 
+  const repositoryId = city?.id;
+  const loadMissions = useCallback(async () => {
+    if (!repositoryId) return;
+    setMissionLoading(true);
+    try {
+      const response = await fetch("/api/city/" + repositoryId + "/missions", { cache: "no-store" });
+      if (!response.ok) throw new Error("Mission board is unavailable.");
+      const data = (await response.json()) as { missions: MissionRecord[] };
+      setMissions(data.missions);
+      setMissionError("");
+    } catch (cause) {
+      setMissionError(cause instanceof Error ? cause.message : "Could not load missions.");
+    } finally {
+      setMissionLoading(false);
+    }
+  }, [repositoryId]);
+
+  useEffect(() => {
+    if (!repositoryId) return;
+    void loadMissions();
+    const interval = window.setInterval(() => void loadMissions(), 10000);
+    return () => window.clearInterval(interval);
+  }, [repositoryId, loadMissions]);
+
+  const createMission = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!repositoryId || !missionDraft.trim() || missionSaving) return;
+    setMissionSaving(true);
+    setMissionError("");
+    try {
+      const response = await fetch("/api/city/" + repositoryId + "/missions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-csrf-token": document.cookie.match(/(?:^|; )coc_csrf=([^;]+)/)?.[1] || "" },
+        body: JSON.stringify({ description: missionDraft.trim() }),
+      });
+      const data = (await response.json()) as { mission?: MissionRecord; error?: string };
+      if (!response.ok) throw new Error(data.error || "Could not create mission.");
+      setMissionDraft("");
+      setMissionsOpen(true);
+      await loadMissions();
+    } catch (cause) {
+      setMissionError(cause instanceof Error ? cause.message : "Could not create mission.");
+    } finally {
+      setMissionSaving(false);
+    }
+  };
+
+  const missionStatusLabel = (status: string) => status.replaceAll("_", " ").toUpperCase();
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
@@ -341,6 +398,32 @@ export default function CityDashboard({
           <div className="city-drawer-foot"><Activity size={13}/> Scanned {new Date(city.scannedAt).toLocaleString()} · {city.scannedCommit.slice(0, 7)}</div>
         </aside>
 
+        <aside className={`city-drawer city-drawer-missions ${missionsOpen ? "is-open" : ""}`} aria-hidden={!missionsOpen}>
+          <div className="city-drawer-head">
+            <div><span className="label">KINGDOM QUESTS</span><h2>Mission Board</h2></div>
+            <button className="city-drawer-close" type="button" onClick={() => setMissionsOpen(false)} aria-label="Close mission board"><X size={16}/></button>
+          </div>
+          <form className="city-mission-create" onSubmit={createMission}>
+            <label htmlFor="city-mission-description">What should the kingdom work on?</label>
+            <textarea id="city-mission-description" value={missionDraft} onChange={(event) => setMissionDraft(event.target.value)} placeholder="Describe a real software task for this repository…" rows={3} maxLength={10000}/>
+            <button type="submit" disabled={!missionDraft.trim() || missionSaving}><Send size={14}/>{missionSaving ? "Saving…" : "Create mission"}</button>
+          </form>
+          <div className="city-mission-list-head"><span>RECENT MISSIONS</span><button type="button" onClick={() => void loadMissions()} disabled={missionLoading}>{missionLoading ? "Refreshing…" : "Refresh"}</button></div>
+          {missionError && <p className="city-mission-error" role="alert">{missionError}</p>}
+          <div className="city-mission-list">
+            {missions.map((mission) => (
+              <article className="city-mission-card" key={mission.id}>
+                <div><strong>{mission.title}</strong><span className={"city-mission-status status-" + mission.status}>{missionStatusLabel(mission.status)}</span></div>
+                <p>{mission.description}</p>
+                <footer><span>{mission.priority.toUpperCase()}</span><span>{mission.execution_mode.toUpperCase()}</span><time dateTime={mission.created_at}>{new Date(mission.created_at).toLocaleString()}</time></footer>
+              </article>
+            ))}
+            {!missionLoading && missions.length === 0 && !missionError && <p className="city-mission-empty">No missions yet. Create your first kingdom quest above.</p>}
+            {missionLoading && missions.length === 0 && <p className="city-mission-empty">Loading missions from your kingdom…</p>}
+          </div>
+          <p className="city-mission-disclaimer">Missions are saved to this repository. Execution stays queued until an AI provider and authorized runtime are connected.</p>
+        </aside>
+
         {tab === "files" && (
           <section className="city-files-panel city-files-overlay" aria-label="Repository file explorer">
             <div className="city-files-toolbar">
@@ -390,10 +473,25 @@ export default function CityDashboard({
           </section>
         )}
 
+        <form className="city-command-composer" onSubmit={createMission}>
+          <div className="city-command-composer-top">
+            <span><Sparkles size={13}/> COMMAND YOUR KINGDOM</span>
+            <button type="button" onClick={() => setMissionsOpen(true)}><ScrollText size={13}/> Mission Board ({missions.length})</button>
+          </div>
+          <div className="city-command-composer-input">
+            <input value={missionDraft} onChange={(event) => setMissionDraft(event.target.value)} placeholder="Tell your kingdom what to build…" aria-label="Describe a software mission" maxLength={10000}/>
+            <button type="submit" disabled={!missionDraft.trim() || missionSaving} aria-label="Create mission"><Send size={16}/><span>{missionSaving ? "Saving…" : "Send"}</span></button>
+          </div>
+          {missionError && <p role="alert">{missionError}</p>}
+        </form>
+
         <nav className="city-world-nav" aria-label="Kingdom navigation">
           <span className="city-world-nav-label">YOUR KINGDOM</span>
           <button type="button" className={tab === "overview" && !hudPanel ? "active" : ""} onClick={showWorld} aria-current={tab === "overview" && !hudPanel ? "page" : undefined}>
             <Castle size={17} /><span>Kingdom</span>
+          </button>
+          <button type="button" className={missionsOpen ? "active" : ""} onClick={() => setMissionsOpen((open) => !open)} aria-expanded={missionsOpen}>
+            <ScrollText size={17} /><span>Missions</span>
           </button>
           <button type="button" className={hudPanel === "districts" ? "active" : ""} onClick={() => togglePanel("districts")} aria-expanded={hudPanel === "districts"}>
             <Map size={17} /><span>Districts</span>

@@ -375,3 +375,47 @@
   .city-experience .city-world-caption { bottom:126px; left:10px; right:auto; }
 }
 @media(prefers-reduced-motion:reduce) { .city-experience .city-world-nav button { transition:none!important; } }
+
+/* Real, persisted mission board and kingdom command composer. */
+.city-experience .city-command-composer { position:fixed; left:50%; bottom:16px; z-index:13; width:min(700px,calc(100vw - 390px)); padding:8px; border:3px solid #34281F; border-radius:17px; background:rgba(36,57,84,.98); box-shadow:0 5px 0 #34281F,0 18px 42px rgba(15,28,42,.32),inset 0 1px rgba(255,255,255,.14); transform:translateX(-50%); }
+.city-experience .city-command-composer-top { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:2px 5px 7px; color:#F5B934; font:800 9px var(--font-manrope),sans-serif; letter-spacing:.08em; }
+.city-experience .city-command-composer-top span,.city-experience .city-command-composer-top button { display:inline-flex; align-items:center; gap:6px; }
+.city-experience .city-command-composer-top button { border:0; background:none; color:#9BD4F0; font:700 9px var(--font-manrope),sans-serif; cursor:pointer; }
+.city-experience .city-command-composer-input { display:flex; gap:8px; }
+.city-experience .city-command-composer-input input { min-width:0; flex:1; height:44px; padding:0 14px; border:2px solid #34281F; border-radius:10px; background:#FFF0CB; color:#34281F; font:600 12px var(--font-manrope),sans-serif; outline:none; }
+.city-experience .city-command-composer-input input::placeholder { color:#8E755C; }
+.city-experience .city-command-composer-input input:focus { border-color:#F5B934; box-shadow:0 0 0 3px rgba(245,185,52,.18); }
+.city-experience .city-command-composer-input button,.city-experience .city-mission-create button { min-width:112px; display:inline-flex; align-items:center; justify-content:center; gap:8px; border:2px solid #34281F; border-radius:10px; background:linear-gradient(180deg,#FFD66F,#F5B934); color:#34281F; font:900 12px var(--font-manrope),sans-serif; box-shadow:0 3px 0 #34281F; cursor:pointer; transition:transform 90ms ease,filter 160ms ease; }
+.city-experience .city-command-composer-input button:active,.city-experience .city-mission-create button:active { transform:translateY(2px); box-shadow:0 1px 0 #34281F; }
+.city-experience .city-command-composer-input button:disabled,.city-experience .city-mission-create button:disabled { opacity:.55; cursor:not-allowed; }
+.city-experience .city-command-composer>p { margin:5px 4px 0; color:#FFD5C9; font-size:10px; }
+.city-experience .city-drawer-missions { right:190px; width:min(390px,calc(100vw - 220px)); }
+.city-experience .city-mission-create { display:flex; flex-direction:column; gap:8px; padding:14px 0; border-bottom:1px solid rgba(52,40,31,.16); }
+.city-experience .city-mission-create label { color:#5A4636; font-size:11px; font-weight:800; }
+.city-experience .city-mission-create textarea { width:100%; min-height:80px; resize:vertical; padding:10px; border:2px solid #B89C72; border-radius:10px; background:#FFF8E8; color:#34281F; font:12px/1.5 var(--font-manrope),sans-serif; outline:none; }
+.city-experience .city-mission-create textarea:focus { border-color:#386DBB; box-shadow:0 0 0 3px rgba(56,109,187,.12); }
+.city-experience .city-mission-create button { min-height:38px; align-self:flex-start; padding:0 14px; }
+.city-experience .city-mission-list-head { display:flex; justify-content:space-between; align-items:center; margin:13px 0 7px; color:#75472D; font:900 9px var(--font-manrope),sans-serif; letter-spacing:.08em; }
+.city-experience .city-mission-list-head button { border:0; background:none; color:#386DBB; font:800 10px var(--font-manrope),sans-serif; cursor:pointer; }
+.city-experience .city-mission-list { display:flex; max-height:calc(100svh - 450px); flex-direction:column; gap:8px; overflow:auto; padding:2px 3px 4px; }
+.city-experience .city-mission-card { padding:11px; border:2px solid rgba(117,71,45,.2); border-radius:11px; background:rgba(255,255,255,.55); }
+.city-experience .city-mission-card>div { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.city-experience .city-mission-card strong { color:#243954; font:400 14px var(--font-lilita),sans-serif; }
+.city-experience .city-mission-card p { margin:7px 0; color:#5A4636; font-size:11px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; }
+.city-experience .city-mission-card footer { display:flex; flex-wrap:wrap; align-items:center; gap:8px; color:#85694D; font:8px var(--font-jetbrains-mono),monospace; }
+.city-experience .city-mission-status { padding:3px 7px; border:1px solid #B89C72; border-radius:999px; color:#5A4636; background:#F5E8C7; font:800 8px var(--font-manrope),sans-serif; white-space:nowrap; }
+.city-experience .city-mission-status.status-running,.city-experience .city-mission-status.status-completed { color:#24572D; border-color:#35B96C; background:#DFF4DF; }
+.city-experience .city-mission-status.status-failed { color:#8F2D22; border-color:#D94A3A; background:#FCE2DC; }
+.city-experience .city-mission-empty,.city-experience .city-mission-error,.city-experience .city-mission-disclaimer { color:#6F5841; font-size:10px; line-height:1.5; }
+.city-experience .city-mission-disclaimer { margin:10px 0 0; padding-top:10px; border-top:1px solid rgba(52,40,31,.14); font-size:9px; }
+.city-experience .city-mission-error { color:#A93428; }
+@media(max-width:760px) {
+ .city-experience .city-command-composer { bottom:126px; width:calc(100vw - 20px); padding:6px; border-radius:14px; }
+ .city-experience .city-command-composer-top { font-size:8px; }
+ .city-experience .city-command-composer-input input { height:40px; font-size:11px; }
+ .city-experience .city-command-composer-input button { min-width:42px; width:44px; }
+ .city-experience .city-command-composer-input button span { display:none; }
+ .city-experience .city-drawer-missions { left:10px!important; right:10px!important; bottom:174px; width:auto; top:auto; max-height:calc(100svh - 210px); }
+ .city-experience .city-mission-list { max-height:30svh; }
+}
+@media(prefers-reduced-motion:reduce) { .city-experience .city-command-composer-input button { transition:none; } }
