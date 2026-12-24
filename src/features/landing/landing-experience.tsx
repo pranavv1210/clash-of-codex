@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
@@ -13,21 +12,14 @@ const districts = {
   quality: { label: "Quality / Testing", path: "tests/", title: "Quality District", desc: "Precision observatories and fortified test labs for validation, accessibility checks, integration suites, and reliable releases.", stack: "Vitest · Playwright", building: "city.test.ts" },
 };
 
-const citySceneImages = [
-  "https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&fit=crop&w=1400&q=85",
-  "https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1400&q=85",
-  "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1400&q=85",
-] as const;
-
 const citySceneAlt = [
-  "Dense modern city skyline at golden hour",
-  "Downtown city skyline with illuminated high-rise buildings",
-  "Wide urban skyline of modern towers",
+  "A colourful fantasy-tech kingdom with a central codex keep",
+  "A forested engineering district with workshops and stone paths",
+  "A fortified knowledge and testing district in a living kingdom",
 ] as const;
 
 function CityArtwork({ wide = false, scene = 0 }: { wide?: boolean; scene?: 0 | 1 | 2 }) {
   return <div className={`cc-city-art ${wide ? "cc-city-art-wide" : ""} cc-city-scene-${scene}`} aria-label={citySceneAlt[scene]} role="img">
-    <Image className="cc-city-photo" src={citySceneImages[scene]} alt={citySceneAlt[scene]} fill priority={scene === 0} sizes={wide ? "(max-width: 1000px) 100vw, 60vw" : "(max-width: 1000px) 100vw, 50vw"}/>
     <div className="cc-art-halo"/><div className="cc-art-orbit orbit-a"/><div className="cc-art-orbit orbit-b"/>
     <div className="cc-art-island">
       <div className="cc-road road-one"/><div className="cc-road road-two"/><div className="cc-road road-three"/>
@@ -40,7 +32,7 @@ function CityArtwork({ wide = false, scene = 0 }: { wide?: boolean; scene?: 0 | 
       <div className="cc-building citadel"><i/><i/><i/><i/><b/></div>
       <div className="cc-bridge"/><div className="cc-tree tree-one"/><div className="cc-tree tree-two"/><div className="cc-tree tree-three"/>
     </div>
-    <div className="cc-art-label"><span className="cc-live-dot"/> <code>src/engine/cityBuilder.ts</code><span>CORE SYSTEMS · CITADEL SPIRE</span></div>
+    <div className="cc-art-label"><span className="cc-live-dot"/> <code>src/engine/cityBuilder.ts</code><span>KINGDOM OVERVIEW · REPOSITORY WORLD</span></div>
   </div>;
 }
 

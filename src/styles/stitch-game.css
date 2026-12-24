@@ -63,3 +63,27 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .repo-page-button[aria-current=page],.repo-page-button.active{background:var(--coc-gold)!important;color:var(--coc-ink)!important;border-color:var(--coc-outline)!important}
 @media(max-width:700px){.shell:not(.city-shell) .page{width:calc(100% - 24px);padding:24px 0 64px}.repo-picker-shell{padding:13px!important;border-radius:15px!important}.cc-nav nav{display:none}.cc-hero{padding-top:110px!important}}
 @media(prefers-reduced-motion:reduce){.ui-button,.repo-row,.cc-button{transition:none!important}}
+
+/* Landing artwork becomes a stylized fantasy-tech kingdom; no stock city photography. */
+.cc-city-art,.cc-city-art-wide{background:linear-gradient(180deg,var(--coc-sky-light) 0%,#d7e9c5 52%,var(--coc-grass) 100%)!important;border:2px solid var(--coc-outline)!important;box-shadow:0 5px 0 var(--coc-outline),0 22px 55px rgba(36,57,84,.2)}
+.cc-city-photo{display:none!important}
+.cc-art-halo{width:46%;height:38%;left:27%;top:2%;filter:blur(12px);background:radial-gradient(circle,rgba(255,248,232,.8),rgba(245,185,52,.2) 46%,transparent 72%)}
+.cc-art-orbit{border-color:rgba(255,248,232,.28);opacity:.25}
+.cc-art-island{background:linear-gradient(145deg,#92c95e,var(--coc-forest) 65%,var(--coc-deep-grass))!important;border:3px solid #75472D!important;box-shadow:18px 24px 0 #75472D,0 0 45px rgba(53,122,56,.2)!important}
+.cc-road{height:8px;background:linear-gradient(90deg,transparent,#e8d3a8 12%,#fff0cb 50%,#d3b77e 88%,transparent);box-shadow:0 2px 0 rgba(52,40,31,.25),0 0 8px rgba(255,248,232,.22)}
+.road-two{background:linear-gradient(90deg,transparent,#d7c39a 18%,#fff0cb 52%,#c7aa77 85%,transparent)}
+.road-three{background:linear-gradient(90deg,transparent,#e7d4aa 18%,#fff0cb 52%,#c7aa77 85%,transparent)}
+.cc-building{background:linear-gradient(145deg,#d6c6a3,#8f7959 72%,#6c5439)!important;border:2px solid #34281F!important;box-shadow:5px 7px 0 #75472D,0 7px 16px rgba(23,35,46,.18)!important;padding:7px 6px}
+.cc-building i{height:5px;background:linear-gradient(90deg,#ffe39a,#f5b934)!important;box-shadow:0 0 7px rgba(245,185,52,.35)}
+.cc-building b{top:-19px;height:19px;background:linear-gradient(180deg,#5b8acb,#243954)!important;clip-path:polygon(0 100%,50% 0,100% 100%);transform:none!important;border:1px solid #34281F}
+.tower .cc-building b,.tower-two b,.tower-three b{background:linear-gradient(180deg,#6b9bd5,#315b91)!important}
+.citadel{background:linear-gradient(145deg,#ded1b0,#a89470 62%,#806747)!important;border:3px solid var(--coc-gold)!important;box-shadow:7px 9px 0 #75472D,0 0 28px rgba(245,185,52,.25)!important}
+.citadel b{background:linear-gradient(180deg,#6b9bd5,#243954)!important}
+.cc-bridge{height:11px;background:linear-gradient(180deg,#f0dfb8,#aa8f65);border:1px solid #75472D;box-shadow:0 3px 0 rgba(52,40,31,.24)}
+.cc-tree{width:18px;height:18px;border:2px solid #24572D;background:#75B94B;box-shadow:0 0 0 5px #357A38,0 5px 0 #24572D,0 0 12px rgba(53,122,56,.25)}
+.cc-art-label{background:rgba(36,57,84,.95);border:2px solid var(--coc-outline);border-radius:11px;box-shadow:0 3px 0 var(--coc-outline);color:var(--coc-cream)}
+.cc-art-label code{color:#ffe39a}.cc-art-label>span:last-child{color:#ffe39a}
+.cc-live-dot{background:var(--coc-emerald);box-shadow:0 0 10px rgba(53,185,108,.55)}
+.cc-brand-mark{background:url("/favicon.svg") center/contain no-repeat!important;border:0!important;box-shadow:none!important}
+.cc-brand-mark svg{display:none!important}
+.cc-landing .cc-brand{font-family:var(--font-lilita),sans-serif;letter-spacing:.02em}
