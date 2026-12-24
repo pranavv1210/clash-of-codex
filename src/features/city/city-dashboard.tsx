@@ -6,6 +6,7 @@ import {
   Activity,
   ArrowLeft,
   ArrowUpRight,
+  Award,
   Castle,
   DoorOpen,
   FileCode2,
@@ -36,6 +37,7 @@ import CodeForgeDrawer from "./code-forge-drawer";
 import KingdomActivityDrawer from "./kingdom-activity-drawer";
 import KingdomHeadquartersDrawer from "./kingdom-headquarters-drawer";
 import KnowledgeAcademyDrawer from "./knowledge-academy-drawer";
+import AchievementsDrawer from "./achievements-drawer";
 
 const RepositoryCityScene = dynamic(
   () => import("@/world/RepositoryCityScene"),
@@ -109,6 +111,7 @@ export default function CityDashboard({
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [headquartersOpen, setHeadquartersOpen] = useState(false);
   const [knowledgeOpen, setKnowledgeOpen] = useState(false);
+  const [achievementsOpen, setAchievementsOpen] = useState(false);
   const [runtimeDevices, setRuntimeDevices] = useState<RuntimeDeviceRecord[]>([]);
   const [runtimeLoading, setRuntimeLoading] = useState(false);
   const [runtimeError, setRuntimeError] = useState("");
@@ -586,11 +589,12 @@ export default function CityDashboard({
     setSettingsOpen(false);
     setHeadquartersOpen(false);
     setKnowledgeOpen(false);
+    setAchievementsOpen(false);
     setCommandCentreOpen(false);
     setHudPanel(null);
   };
 
-  const openDrawer = (panel: "missions" | "agents" | "checks" | "deployments" | "codeForge" | "activity" | "providers" | "runtime" | "settings" | "command" | "headquarters" | "knowledge") => {
+  const openDrawer = (panel: "missions" | "agents" | "checks" | "deployments" | "codeForge" | "activity" | "providers" | "runtime" | "settings" | "command" | "headquarters" | "knowledge" | "achievements") => {
     const isOpen = panel === "missions" ? missionsOpen
       : panel === "agents" ? agentsOpen
       : panel === "checks" ? checksOpen
@@ -602,6 +606,7 @@ export default function CityDashboard({
       : panel === "settings" ? settingsOpen
       : panel === "headquarters" ? headquartersOpen
       : panel === "knowledge" ? knowledgeOpen
+      : panel === "achievements" ? achievementsOpen
       : commandCentreOpen;
     closeAllDrawers();
     const next = !isOpen;
@@ -616,6 +621,7 @@ export default function CityDashboard({
     else if (panel === "settings") setSettingsOpen(next);
     else if (panel === "headquarters") setHeadquartersOpen(next);
     else if (panel === "knowledge") setKnowledgeOpen(next);
+    else if (panel === "achievements") setAchievementsOpen(next);
     else setCommandCentreOpen(next);
   };
 
@@ -928,6 +934,7 @@ export default function CityDashboard({
         </aside>
 
         <KnowledgeAcademyDrawer open={knowledgeOpen} city={city} onClose={() => setKnowledgeOpen(false)} />
+        <AchievementsDrawer open={achievementsOpen} onClose={() => setAchievementsOpen(false)} repositoryName={city.fullName} fileCount={city.fileCount} directoryCount={city.directoryCount} missionCount={missions.length} completedMissions={missions.filter((mission) => mission.status === "completed").length} configuredAgents={configuredWorkerCount} totalAgents={agents.length} successfulChecks={successfulCheckCount} connectedProviders={providers.filter((provider) => provider.configured && provider.enabled).length} />
         <CodeForgeDrawer open={codeForgeOpen} repositoryId={repositoryId || ""} onClose={() => setCodeForgeOpen(false)} />
         <KingdomActivityDrawer open={activityOpen} repositoryId={repositoryId || ""} onClose={() => setActivityOpen(false)} />
 
@@ -1287,6 +1294,9 @@ export default function CityDashboard({
           </button>
           <button type="button" className={knowledgeOpen ? "active" : ""} onClick={() => openDrawer("knowledge")} aria-expanded={knowledgeOpen}>
             <BookOpen size={17}/><span>Knowledge Academy</span>
+          </button>
+          <button type="button" className={achievementsOpen ? "active" : ""} onClick={() => openDrawer("achievements")} aria-expanded={achievementsOpen}>
+            <Award size={17}/><span>Achievements</span>
           </button>
           <button type="button" className={deploymentsOpen ? "active" : ""} onClick={() => openDrawer("deployments")} aria-expanded={deploymentsOpen}>
             <GitBranch size={17} /><span>Deployment Dock</span>
