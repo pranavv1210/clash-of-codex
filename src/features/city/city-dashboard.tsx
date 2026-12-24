@@ -618,6 +618,68 @@ export default function CityDashboard({
           </div>
         </section>
 
+
+        {worldSelection && (
+          <aside className="city-building-inspector" role="dialog" aria-label="Building information">
+            <div className="city-building-inspector-head">
+              <span className="city-building-inspector-icon"><Building2 size={19}/></span>
+              <div>
+                <small>{worldSelection.kind === "district" ? "KINGDOM DISTRICT" : "REPOSITORY BUILDING"}</small>
+                <h2>{worldSelection.kind === "district" ? worldSelection.name : (selectedFile?.path.split("/").pop() || "File details")}</h2>
+              </div>
+              <button type="button" className="city-building-inspector-close" onClick={() => setWorldSelection(null)} aria-label="Close building details"><X size={17}/></button>
+            </div>
+            {worldSelection.kind === "district" ? (
+              <>
+                <p className="city-building-inspector-description">This district is mapped from a real directory in the connected repository.</p>
+                <div className="city-building-inspector-stats">
+                  <div><strong>{selectedDistrict?.files.toLocaleString() || "0"}</strong><span>Files</span></div>
+                  <div><strong>{selectedDistrict ? formatBytes(selectedDistrict.bytes) : "—"}</strong><span>Footprint</span></div>
+                  <div><strong>{selectedDistrict?.kinds?.length || "0"}</strong><span>File types</span></div>
+                </div>
+                <div className="city-building-inspector-section-head"><strong>INSIDE THIS DISTRICT</strong><span>{selectedDistrictFiles.length} preview files</span></div>
+                <div className="city-building-inspector-files">
+                  {selectedDistrictFiles.map((file) => (
+                    <button type="button" key={file.path} onClick={() => setWorldSelection({ kind: "file", path: file.path, district: worldSelection.name })}>
+                      <FileCode size={14}/>
+                      <span>{file.path.split("/").pop()}<small>{file.extension || "file"} · {formatBytes(file.size)}</small></span>
+                      <ChevronRight size={14}/>
+                    </button>
+                  ))}
+                  {selectedDistrictFiles.length === 0 && <p>No file paths were returned for this district.</p>}
+                </div>
+                <button className="city-building-inspector-primary" type="button" onClick={() => { openFilesForDistrict(worldSelection.name); setWorldSelection(null); }}>Open district explorer <ArrowUpRight size={14}/></button>
+              </>
+            ) : (
+              <>
+                <p className="city-building-inspector-path">{worldSelection.path}</p>
+                <div className="city-building-inspector-stats">
+                  <div><strong>{selectedFile ? formatBytes(selectedFile.size) : "—"}</strong><span>File size</span></div>
+                  <div><strong>{selectedFile?.extension || "—"}</strong><span>Type</span></div>
+                  <div><strong>{worldSelection.district}</strong><span>District</span></div>
+                </div>
+                <button className="city-building-inspector-primary" type="button" onClick={() => { openFile(worldSelection.path, worldSelection.district); setWorldSelection(null); }}>Open in file explorer <ArrowUpRight size={14}/></button>
+                <a className="city-building-inspector-secondary" href={"https://github.com/" + city.fullName + "/blob/" + city.scannedCommit + "/" + worldSelection.path.split("/").map(encodeURIComponent).join("/")} target="_blank" rel="noreferrer">View on GitHub <ArrowUpRight size={13}/></a>
+              </>
+            )}
+          </aside>
+        )}
+
+        {cloudRevealVisible && (
+          <div className={"city-cloud-reveal" + (worldSceneReady ? " is-clearing" : "")} role="status" aria-live="polite">
+            <div className="city-cloud-reveal-sky"/>
+            <div className="city-cloud city-cloud-left"><i/><i/><i/></div>
+            <div className="city-cloud city-cloud-right"><i/><i/><i/></div>
+            <div className="city-cloud city-cloud-back"><i/><i/><i/></div>
+            <div className="city-cloud-reveal-card">
+              <span><Cloud size={16}/> KINGDOM GENERATION</span>
+              <strong>{worldSceneReady ? "Your kingdom is ready" : "The clouds are gathering…"}</strong>
+              <p>{city.directoryCount.toLocaleString()} districts · {city.fileCount.toLocaleString()} repository files</p>
+              <div className="city-cloud-loader"><i/></div>
+            </div>
+          </div>
+        )}
+
         <aside
           id="city-district-drawer"
           className={`city-drawer city-drawer-districts ${hudPanel === "districts" ? "is-open" : ""}`}
