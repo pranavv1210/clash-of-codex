@@ -21,7 +21,7 @@ export function districtIslandPosition(index: number, total: number): [number, n
   if (index === 0) return [0, 0, 0];
   const ringCount = Math.max(1, total - 1);
   const angle = ((index - 1) / ringCount) * Math.PI * 2 - Math.PI / 2;
-  const radius = total <= 7 ? 30 : total <= 9 ? 34 : 40;
+  const radius = total <= 7 ? 24 : total <= 9 ? 28 : 34;
   return [Math.cos(angle) * radius, 0, Math.sin(angle) * radius];
 }
 

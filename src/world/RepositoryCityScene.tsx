@@ -7,7 +7,6 @@ import * as THREE from "three";
 import type { RepositoryCity } from "@/lib/github";
 import { Building } from "./buildings/BuildingFactory";
 import type { Archetype } from "./buildings/model";
-import { Island } from "./islands/Island";
 import type { IslandTheme } from "./islands/model";
 import { IslandLife } from "./islands/IslandLife";
 import { Lighting } from "./lighting/Lighting";
@@ -111,12 +110,7 @@ function DistrictIsland({
 
   return (
     <group position={position}>
-      <Island
-        seed={city.fullName + ":" + district.name + ":" + city.scannedCommit + ":terrain"}
-        size={size}
-        theme={themeFor(district.name)}
-        tier={quality}
-      >
+      <group position={[0, 0.28, 0]}>
         {layout.map(({ file, index: fileIndex, x, z }) => (
           <group key={file.path} position={[x, 0, z]}>
             <FileBuilding
@@ -144,7 +138,11 @@ function DistrictIsland({
             quality={quality}
           />
         </group>
-      </Island>
+      </group>
+      <mesh position={[0, 0.16, 0]}>
+        <cylinderGeometry args={[islandRadius * 0.72, islandRadius * 0.72, 0.12, 28]} />
+        <meshStandardMaterial color={worldPalette.paving} roughness={0.94} />
+      </mesh>
       <Html position={[0, size === "HQ" ? 16 : 13.5, 0]} center distanceFactor={44}>
         <button
           className={"repo-city-label " + (index === 0 ? "repo-city-label-main" : "")}
@@ -165,16 +163,16 @@ function DistrictIsland({
 
 function CityConduit({ from, to }: { from: [number, number, number]; to: [number, number, number] }) {
   const curve = useMemo(() => {
-    const start = new THREE.Vector3(from[0], 0.8, from[2]);
-    const end = new THREE.Vector3(to[0], 0.8, to[2]);
-    const control = new THREE.Vector3((start.x + end.x) / 2, 2.3, (start.z + end.z) / 2);
+    const start = new THREE.Vector3(from[0], 0.38, from[2]);
+    const end = new THREE.Vector3(to[0], 0.38, to[2]);
+    const control = new THREE.Vector3((start.x + end.x) / 2, 0.43, (start.z + end.z) / 2);
     return new THREE.QuadraticBezierCurve3(start, control, end);
   }, [from, to]);
 
   return (
-    <mesh>
-      <tubeGeometry args={[curve, 28, 0.12, 6, false]} />
-      <meshStandardMaterial color={worldPalette.cyan} emissive={worldPalette.cyan} emissiveIntensity={0.55} transparent opacity={0.52} roughness={0.3} />
+    <mesh scale={[1, 0.16, 1]} receiveShadow>
+      <tubeGeometry args={[curve, 36, 0.86, 8, false]} />
+      <meshStandardMaterial color={worldPalette.paving} roughness={0.96} metalness={0.02} />
     </mesh>
   );
 }
@@ -201,14 +199,33 @@ function RepositoryWorld({
     <>
       <Sky night={false} quality={quality} />
       <Lighting night={false} tier={quality} />
-      <mesh position={[0, -9.7, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <circleGeometry args={[110, 128]} />
-        <meshStandardMaterial color={worldPalette.water} roughness={0.28} metalness={0.22} transparent opacity={0.12} />
+      <mesh position={[0, -7.2, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <circleGeometry args={[86, 128]} />
+        <meshStandardMaterial color={worldPalette.water} roughness={0.32} metalness={0.12} />
       </mesh>
-      <mesh position={[0, -14, 0]} receiveShadow>
-        <cylinderGeometry args={[120, 136, 8, 96]} />
+      <mesh position={[0, -3.3, 0]} receiveShadow>
+        <cylinderGeometry args={[49, 53, 7, 128]} />
         <meshStandardMaterial color={worldPalette.rockDark} roughness={0.98} />
       </mesh>
+      <mesh position={[0, 0.23, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <circleGeometry args={[49, 128]} />
+        <meshStandardMaterial color={worldPalette.grass} roughness={1} />
+      </mesh>
+      <mesh position={[0, -0.03, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <ringGeometry args={[47.8, 49.1, 128]} />
+        <meshStandardMaterial color={worldPalette.rockLight} roughness={0.96} />
+      </mesh>
+      <mesh position={[0, 0.255, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[48.4, 48.85, 128]} />
+        <meshStandardMaterial color={worldPalette.grass} roughness={1} />
+      </mesh>
+      <group position={[0, 0.04, 0]}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
+          <circleGeometry args={[47.8, 128]} />
+          <meshBasicMaterial color={worldPalette.grass} transparent opacity={0.015} />
+        </mesh>
+      </group>
+
       {conduits.map((position, index) => (
         <CityConduit key={index} from={[0, 0, 0]} to={position} />
       ))}
@@ -288,7 +305,7 @@ export default function RepositoryCityScene({
     return () => window.removeEventListener("resize", updateProfile);
   }, []);
 
-  const ringRadius = city.districts.length > 9 ? 40 : city.districts.length > 7 ? 34 : 30;
+  const ringRadius = city.districts.length > 9 ? 34 : city.districts.length > 7 ? 28 : 24;
   const cameraDistance = profile.touch
     ? Math.max(132, ringRadius * 3.55)
     : Math.max(104, ringRadius * 3.1);
