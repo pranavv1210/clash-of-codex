@@ -78,6 +78,7 @@ export default function CityDashboard({
   const [missionsOpen, setMissionsOpen] = useState(false);
   const [missions, setMissions] = useState<MissionRecord[]>([]);
   const [missionDraft, setMissionDraft] = useState("");
+  const [missionPriority, setMissionPriority] = useState<"low" | "normal" | "high" | "critical">("normal");
   const [missionLoading, setMissionLoading] = useState(false);
   const [missionSaving, setMissionSaving] = useState(false);
   const [planningMissionId, setPlanningMissionId] = useState("");
@@ -220,7 +221,7 @@ export default function CityDashboard({
       const response = await fetch("/api/city/" + repositoryId + "/missions", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-csrf-token": document.cookie.match(/(?:^|; )coc_csrf=([^;]+)/)?.[1] || "" },
-        body: JSON.stringify({ description: missionDraft.trim() }),
+        body: JSON.stringify({ description: missionDraft.trim(), priority: missionPriority, executionMode: "cloud" }),
       });
       const data = (await response.json()) as { mission?: MissionRecord; error?: string };
       if (!response.ok) throw new Error(data.error || "Could not create mission.");
@@ -750,6 +751,14 @@ export default function CityDashboard({
           <form className="city-mission-create city-command-create" onSubmit={createMission}>
             <label htmlFor="city-command-centre-input">What should the Architect plan?</label>
             <textarea id="city-command-centre-input" value={missionDraft} onChange={(event) => setMissionDraft(event.target.value)} placeholder="Describe the software outcome you want…" rows={4} maxLength={10000}/>
+            <div className="city-mission-create-options">
+              <label>Priority
+                <select value={missionPriority} onChange={(event) => setMissionPriority(event.target.value as "low" | "normal" | "high" | "critical")}>
+                  <option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option><option value="critical">Critical</option>
+                </select>
+              </label>
+              <div><span>Execution mode</span><strong>Cloud · available</strong><small>Local runner pairing is supported; local command execution is not enabled yet.</small></div>
+            </div>
             <button type="submit" disabled={!missionDraft.trim() || missionSaving}><Send size={14}/>{missionSaving ? "Saving mission…" : "Issue command"}</button>
           </form>
           {missionError && <p className="city-mission-error" role="alert">{missionError}</p>}

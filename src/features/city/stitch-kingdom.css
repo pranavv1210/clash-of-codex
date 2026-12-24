@@ -209,3 +209,12 @@
  .city-experience .city-codeforge-files{display:grid;grid-auto-columns:minmax(145px,1fr);grid-auto-flow:column;grid-template-rows:1fr;overflow-x:auto;overflow-y:hidden}
  .city-experience .city-activity-timeline{max-height:40svh}
 }
+
+/* Mission composer controls in Stitch parchment style. */
+.city-experience .city-mission-create-options{display:grid;grid-template-columns:minmax(110px,.75fr) minmax(0,1.25fr);gap:8px;margin:9px 0 3px}
+.city-experience .city-mission-create-options>label,.city-experience .city-mission-create-options>div{display:flex;min-width:0;flex-direction:column;gap:5px;color:var(--coc-muted-ink);font-size:9px;font-weight:900}
+.city-experience .city-mission-create-options select{width:100%;min-height:34px;padding:6px 8px;border:2px solid rgba(117,71,45,.35);border-radius:8px;background:var(--coc-cream);color:var(--coc-ink);font:800 10px var(--font-manrope),sans-serif}
+.city-experience .city-mission-create-options>div{padding:7px 9px;border:1px solid rgba(117,71,45,.2);border-radius:8px;background:rgba(255,248,232,.6)}
+.city-experience .city-mission-create-options>div strong{color:var(--coc-emerald);font:900 10px var(--font-manrope),sans-serif}
+.city-experience .city-mission-create-options>div small{color:var(--coc-wood-panel);font-size:8px;font-weight:600;line-height:1.4}
+@media(max-width:420px){.city-experience .city-mission-create-options{grid-template-columns:1fr}}
