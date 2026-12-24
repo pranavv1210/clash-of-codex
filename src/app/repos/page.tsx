@@ -53,7 +53,7 @@ export default async function Repos() {
         <div className="page-head">
           <span className="label">Repository access</span>
           <h1>Choose your codebase</h1>
-          <p>The repository becomes an archipelago in Phase 3.</p>
+          <p>Your GitHub codebase becomes a living, explorable kingdom.</p>
         </div>
         {message ? (
           <div className="ui-panel ui-state ui-error">

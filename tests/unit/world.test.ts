@@ -8,6 +8,7 @@ import {
 } from "../../src/world/buildings/model";
 import { createCliffGeometry } from "../../src/world/islands/cliffGeometry";
 import { showroomComposition } from "../../src/world/composition";
+import { workerHomePosition, workerWorkPosition } from "../../src/world/repository-city-model";
 describe("procedural world", () => {
   it("keeps all archetypes inside the pad with rim clearance", () => {
     const archetypes: Archetype[] = [
@@ -95,6 +96,17 @@ describe("procedural world", () => {
     expect(a.index?.count).toBeGreaterThan(1000);
     a.dispose();
     b.dispose();
+  });
+  it("places worker homes outside their workstations with stable walk routes", () => {
+    const homes = Array.from({ length: 6 }, (_, index) => workerHomePosition(index, 6));
+    const work = Array.from({ length: 6 }, (_, index) => workerWorkPosition(index, 6));
+    for (let index = 0; index < homes.length; index++) {
+      const distance = Math.hypot(homes[index][0] - work[index][0], homes[index][2] - work[index][2]);
+      expect(distance).toBeGreaterThan(5);
+      expect(distance).toBeLessThan(7);
+      expect(homes[index].every(Number.isFinite)).toBe(true);
+      expect(work[index].every(Number.isFinite)).toBe(true);
+    }
   });
   it("keeps every building finite and bounded", () => {
     for (const kind of [

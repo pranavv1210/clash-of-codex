@@ -8,7 +8,6 @@ import type { RepositoryCity } from "@/lib/github";
 import { Building } from "./buildings/BuildingFactory";
 import { KingdomLandmarks, KINGDOM_BUILDING_LAYOUT, type KingdomBuildingId } from "./KingdomLandmarks";
 import type { Archetype } from "./buildings/model";
-import type { IslandTheme } from "./islands/model";
 import { IslandLife } from "./islands/IslandLife";
 import { Lighting } from "./lighting/Lighting";
 import { Nature } from "./nature/Nature";
@@ -22,6 +21,8 @@ import {
   districtIslandSize,
   filesForDistrict,
   layoutDistrictFiles,
+  workerHomePosition,
+  workerWorkPosition,
 } from "./repository-city-model";
 
 type District = RepositoryCity["districts"][number];
@@ -40,15 +41,6 @@ function archetypeFor(file: CityFile, index: number, isHeadquarters: boolean): A
   if (["py", "ipynb"].includes(ext)) return index % 3 === 0 ? "control" : "dev";
   if (["go", "rs", "c", "cpp", "java", "kt"].includes(ext)) return "control";
   return index % 5 === 0 ? "comms" : "dev";
-}
-
-function themeFor(name: string): IslandTheme {
-  const key = name.toLowerCase();
-  if (["src", "app", "pages", "components", "lib"].some((v) => key === v || key.startsWith(v + "/"))) return "tech";
-  if (["docs", "readme", "wiki"].some((v) => key.includes(v))) return "garden";
-  if (["test", "spec", "qa", "__tests__"].some((v) => key.includes(v))) return "stone";
-  if (["public", "assets", "static"].some((v) => key.includes(v))) return "paved";
-  return "grass";
 }
 
 function FileBuilding({
@@ -146,7 +138,7 @@ function DistrictIsland({
         <cylinderGeometry args={[islandRadius * 0.72, islandRadius * 0.72, 0.12, 28]} />
         <meshStandardMaterial color={worldPalette.paving} roughness={0.94} />
       </mesh>
-      <Html position={[0, size === "HQ" ? 16 : 13.5, 0]} center distanceFactor={44}>
+      <Html position={[0, size === "HQ" ? 18.5 : 15.3, 0]} center>
         <button
           className={"repo-city-label " + (index === 0 ? "repo-city-label-main" : "")}
           type="button"
@@ -187,6 +179,7 @@ function RepositoryWorld({
   quality,
   agents,
   onAgent,
+  onReady,
   onBuilding,
 }: {
   city: RepositoryCity;
@@ -195,9 +188,14 @@ function RepositoryWorld({
   quality: QualityTier;
   agents: WorldAgent[];
   onAgent: (id: string) => void;
+  onReady: () => void;
   onBuilding: (id: KingdomBuildingId) => void;
 }) {
   const districts = city.districts;
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(onReady);
+    return () => window.cancelAnimationFrame(frame);
+  }, [onReady]);
   const positions = useMemo(
     () => districts.map((_, index) => districtIslandPosition(index, districts.length)),
     [districts],
@@ -208,29 +206,29 @@ function RepositoryWorld({
     <>
       <Sky night={false} quality={quality} />
       <Lighting night={false} tier={quality} />
-      <mesh position={[0, -7.2, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <circleGeometry args={[86, 128]} />
+      <mesh position={[0, -6.7, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <circleGeometry args={[68, 128]} />
         <meshStandardMaterial color={worldPalette.water} roughness={0.32} metalness={0.12} />
       </mesh>
       <mesh position={[0, -3.3, 0]} receiveShadow>
-        <cylinderGeometry args={[49, 53, 7, 128]} />
+        <cylinderGeometry args={[41, 44, 7, 128]} />
         <meshStandardMaterial color={worldPalette.rockDark} roughness={0.98} />
       </mesh>
       <mesh position={[0, 0.23, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <circleGeometry args={[49, 128]} />
+        <circleGeometry args={[41, 128]} />
         <meshStandardMaterial color={worldPalette.grass} roughness={1} />
       </mesh>
       <mesh position={[0, -0.03, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <ringGeometry args={[47.8, 49.1, 128]} />
+        <ringGeometry args={[39.8, 41.1, 128]} />
         <meshStandardMaterial color={worldPalette.rockLight} roughness={0.96} />
       </mesh>
       <mesh position={[0, 0.255, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[48.4, 48.85, 128]} />
+        <ringGeometry args={[40.4, 40.85, 128]} />
         <meshStandardMaterial color={worldPalette.grass} roughness={1} />
       </mesh>
       <group position={[0, 0.04, 0]}>
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
-          <circleGeometry args={[47.8, 128]} />
+          <circleGeometry args={[39.8, 128]} />
           <meshBasicMaterial color={worldPalette.grass} transparent opacity={0.015} />
         </mesh>
       </group>
@@ -251,19 +249,76 @@ function RepositoryWorld({
           quality={quality}
         />
       ))}
-      {agents.filter((agent) => agent.enabled).map((agent, index) => {
-        const angle = (index / Math.max(agents.length, 1)) * Math.PI * 2 - Math.PI / 2;
-        const point: [number, number, number] = [Math.cos(angle) * 15, 0.5, Math.sin(angle) * 15];
-        const role = ({ architect: "Architect", builder: "Builder", researcher: "Researcher", tester: "Tester", reviewer: "Reviewer", devops: "DevOps" } as Record<string, CrewRole>)[agent.role];
+      {agents.filter((agent) => agent.enabled).map((agent, index, enabledAgents) => {
+        const role = ({
+          architect: "Architect",
+          builder: "Builder",
+          engineer: "Engineer",
+          researcher: "Researcher",
+          tester: "Tester",
+          reviewer: "Reviewer",
+          devops: "DevOps",
+        } as Record<string, CrewRole>)[agent.role.toLowerCase()];
         if (!role) return null;
-        return <CrewStandIn key={agent.id} role={role} name={agent.display_name} position={point} activityStatus={agent.activity_status} missionTitle={agent.current_mission_title} onSelect={() => onAgent(agent.id)} />;
+        const home = workerHomePosition(index, enabledAgents.length);
+        const work = workerWorkPosition(index, enabledAgents.length);
+        const active = agent.activity_status === "working";
+        const siteArchetype: Archetype = ({
+          Architect: "control",
+          Builder: "workshop",
+          Engineer: "dev",
+          Researcher: "library",
+          Tester: "test",
+          Reviewer: "studio",
+          DevOps: "data",
+        } as Record<CrewRole, Archetype>)[role];
+        const workerHome: [number, number, number] = [home[0], home[1], home[2] + 0.95];
+        const workerDesk: [number, number, number] = [work[0], work[1], work[2] + 1.15];
+        const angle = Math.atan2(home[0], home[2]);
+        return (
+          <group key={agent.id}>
+            <group
+              position={home}
+              rotation={[0, -angle, 0]}
+              scale={0.39}
+              onClick={(event) => { event.stopPropagation(); onAgent(agent.id); }}
+              onPointerOver={() => { document.body.style.cursor = "pointer"; }}
+              onPointerOut={() => { document.body.style.cursor = "auto"; }}
+            >
+              <Building archetype="home" seed={city.fullName + ":worker-home:" + agent.id} />
+            </group>
+            <group
+              position={work}
+              rotation={[0, -angle, 0]}
+              scale={0.34}
+              onClick={(event) => { event.stopPropagation(); onAgent(agent.id); }}
+              onPointerOver={() => { document.body.style.cursor = "pointer"; }}
+              onPointerOut={() => { document.body.style.cursor = "auto"; }}
+            >
+              <Building
+                archetype={siteArchetype}
+                seed={city.fullName + ":worker-station:" + agent.id}
+                activity={active ? "active" : "idle"}
+              />
+            </group>
+            <CrewStandIn
+              role={role}
+              name={agent.display_name}
+              position={workerHome}
+              workPosition={workerDesk}
+              activityStatus={agent.activity_status || "available"}
+              missionTitle={agent.current_mission_title}
+              onSelect={() => onAgent(agent.id)}
+            />
+          </group>
+        );
       })}
             {districts.length === 0 && (
         <Html center position={[0, 6, 0]}>
           <div className="repo-city-empty">No source files found in this repository snapshot.</div>
         </Html>
       )}
-      <Html position={[0, 22, 0]} center distanceFactor={58}>
+      <Html position={[0, 22, 0]} center>
         <div className="repo-city-world-title">
           <span>{city.fullName}</span>
           <small>{city.fileCount.toLocaleString()} indexed files · {city.districts.length} districts</small>
@@ -277,8 +332,8 @@ function RepositoryWorld({
         enableDamping
         dampingFactor={0.075}
         target={[0, 1.5, 0]}
-        minDistance={quality === "low" ? 34 : 24}
-        maxDistance={quality === "low" ? 168 : 150}
+        minDistance={quality === "low" ? 38 : 34}
+        maxDistance={quality === "low" ? 128 : 118}
         minPolarAngle={0.16}
         maxPolarAngle={Math.PI / 2.12}
         rotateSpeed={quality === "low" ? 0.52 : 0.62}
@@ -295,6 +350,7 @@ export default function RepositoryCityScene({
   onFile,
   agents = [],
   onAgent = () => undefined,
+  onReady = () => undefined,
   onBuilding = () => undefined,
 }: {
   city: RepositoryCity;
@@ -302,6 +358,7 @@ export default function RepositoryCityScene({
   onFile: (path: string, district: string) => void;
   agents?: WorldAgent[];
   onAgent?: (id: string) => void;
+  onReady?: () => void;
   onBuilding?: (id: KingdomBuildingId) => void;
 }) {
   const [profile, setProfile] = useState<RenderProfile>({
@@ -329,10 +386,10 @@ export default function RepositoryCityScene({
     return () => window.removeEventListener("resize", updateProfile);
   }, []);
 
-  const ringRadius = city.districts.length > 9 ? 34 : city.districts.length > 7 ? 28 : 24;
+  const ringRadius = city.districts.length > 9 ? 28 : city.districts.length > 7 ? 24 : 20;
   const cameraDistance = profile.touch
-    ? Math.max(132, ringRadius * 3.55)
-    : Math.max(104, ringRadius * 3.1);
+    ? Math.max(98, ringRadius * 3.0)
+    : Math.max(88, ringRadius * 2.75);
   const cameraPosition: [number, number, number] = [
     cameraDistance * 0.55,
     cameraDistance * 0.63,
@@ -345,7 +402,7 @@ export default function RepositoryCityScene({
       dpr={profile.dpr}
       camera={{
         position: cameraPosition,
-        fov: profile.touch ? 49 : 44,
+        fov: profile.touch ? 48 : 43,
         near: 0.1,
         far: 280,
       }}
@@ -367,6 +424,7 @@ export default function RepositoryCityScene({
           quality={profile.tier}
           agents={agents}
           onAgent={onAgent}
+          onReady={onReady}
           onBuilding={onBuilding}
         />
       </Suspense>

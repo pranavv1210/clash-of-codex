@@ -190,3 +190,61 @@ export async function repositoryCityFor(
   );
   return city satisfies RepositoryCity;
 }
+
+export type PullRequestFile = {
+  filename: string;
+  status: string;
+  additions: number;
+  deletions: number;
+  changes: number;
+  patch: string | null;
+  blob_url: string;
+};
+
+export async function pullRequestFilesFor(
+  userId: string,
+  repositoryId: string,
+  pullRequestNumber: number,
+) {
+  const { rows: repositories } = await userQuery<{
+    owner: string;
+    name: string;
+  }>(
+    userId,
+    "select owner,name from repositories where id=$1",
+    [repositoryId],
+  );
+  if (!repositories[0]) throw new Error("Repository not found.");
+
+  const { rows: accounts } = await db().query<{
+    access_token_encrypted: string;
+  }>(
+    "select access_token_encrypted from github_accounts where user_id=$1",
+    [userId],
+  );
+  if (!accounts[0]) throw new Error("Reconnect your GitHub account.");
+  const secret = process.env.SESSION_SECRET;
+  if (!secret || secret.length < 32) {
+    throw new Error("GitHub credential decryption is unavailable.");
+  }
+
+  const api = new Octokit({
+    auth: decrypt(accounts[0].access_token_encrypted, secret),
+  });
+  const files = await api.paginate(api.rest.pulls.listFiles, {
+    owner: repositories[0].owner,
+    repo: repositories[0].name,
+    pull_number: pullRequestNumber,
+    per_page: 100,
+  });
+
+  return files.map((file) => ({
+    filename: file.filename,
+    status: file.status,
+    additions: file.additions,
+    deletions: file.deletions,
+    changes: file.changes,
+    patch: file.patch || null,
+    blob_url: file.blob_url,
+  })) satisfies PullRequestFile[];
+}

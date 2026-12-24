@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Lock, GitBranch, RotateCcw, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
+import { Lock, GitBranch, RotateCcw, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Castle, ArrowRight, } from "lucide-react";
 import {
   Badge,
   EmptyState,
@@ -122,9 +122,13 @@ export default function RepoPicker({ initial }: { initial: Repo[] }) {
     <>
     {busy && <CityGenerationLoader repositoryName={busyRepo} />}
     <section className="repo-picker-shell" aria-label="Choose a GitHub repository">
-      <div className="repo-picker-summary repo-picker-summary-compact">
-        <div><h2>Your repositories</h2><span className="repo-picker-subtitle">Choose a codebase to build its city.</span></div>
-        <span className="repo-picker-count-inline">{initial.length.toLocaleString()} available</span>
+      <div className="repo-picker-summary">
+        <div>
+          <span className="repo-picker-eyebrow">STEP 2 OF 3 · CHOOSE YOUR REALM</span>
+          <h2>Select a Repository Kingdom</h2>
+          <p>Choose the GitHub codebase that will become your living software kingdom.</p>
+        </div>
+        <div className="repo-picker-count"><strong>{initial.length.toLocaleString()}</strong><span>connected repositories</span></div>
       </div>
       <div className="repo-filter-panel" aria-label="Repository search and filters">
         <div className="repo-search-field">
@@ -162,28 +166,24 @@ export default function RepoPicker({ initial }: { initial: Repo[] }) {
               onMouseEnter={() => setActive(i)}
               onClick={() => choose(repo)}
             >
-              <div>
-                <div className="repo-name">
-                  {repo.private && <Lock size={13} />} {repo.fullName}{" "}
-                  <Badge>{repo.private ? "Private" : "Public"}</Badge>
+              <div className="repo-card-art" data-private={repo.private}>
+                <span className="repo-card-visibility">{repo.private ? "PRIVATE REALM" : "PUBLIC REALM"}</span>
+                <span className="repo-card-sigil"><Castle size={40}/></span>
+                <span className="repo-card-art-label">GITHUB REPOSITORY</span>
+              </div>
+              <div className="repo-card-body">
+                <div className="repo-card-head">
+                  <span className="repo-name">{repo.name}</span>
+                  <code>{repo.defaultBranch}</code>
                 </div>
-                <p className="repo-desc">
-                  {repo.description || "No description provided."}
-                </p>
+                <div className="repo-owner">@{repo.owner} · {repo.language || "Language not reported"}</div>
+                <p className="repo-desc">{repo.description || "No repository description was provided by GitHub."}</p>
                 <div className="repo-meta">
-                  <span>
-                    <span className="lang-dot" />
-                    {repo.language || "Unknown"}
-                  </span>
-                  <span>
-                    <GitBranch size={11} /> {repo.defaultBranch}
-                  </span>
-                  <span>
-                    {repo.pushedAt
-                      ? new Date(repo.pushedAt).toLocaleDateString()
-                      : "No pushes"}
-                  </span>
+                  <span><span className="lang-dot"/>{repo.language || "Unknown language"}</span>
+                  <span><GitBranch size={12}/>{repo.defaultBranch}</span>
+                  <span>{repo.pushedAt ? "Updated " + new Date(repo.pushedAt).toLocaleDateString() : "Push date unavailable"}</span>
                 </div>
+                <span className="repo-select-label">{busyRepo === repo.fullName ? "Opening kingdom…" : "Select Kingdom"} <ArrowRight size={15}/></span>
               </div>
             </button>
           ))}

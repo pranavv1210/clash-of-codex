@@ -28,6 +28,12 @@ import {
   Star,
   X,
   Users,
+  PanelLeftOpen,
+  PanelLeftClose,
+  Building2,
+  FileCode,
+  ChevronRight,
+  Cloud,
 } from "lucide-react";
 import type { RepositoryCity } from "@/lib/github";
 import { districtForPath } from "@/world/repository-city-model";
@@ -50,6 +56,7 @@ const RepositoryCityScene = dynamic(
 );
 
 type HudPanel = "districts" | "intel" | null;
+type WorldSelection = { kind: "district"; name: string } | { kind: "file"; path: string; district: string } | null;
 type MissionPlan = { summary: string; steps: Array<{ title: string; description: string; role: string }>; affectedFiles: string[]; risks: string[]; approvalRequired: boolean };
 type MissionRecord = { id: string; title: string; description: string; status: string; priority: string; execution_mode: string; created_at: string; plan?: MissionPlan | null; execution_branch?: string | null; pull_request_url?: string | null; pull_request_number?: number | null };
 type MissionCheckState = { summary: { state: string; total: number; completed: number; failures: number; pending: number }; checks: Array<{ id: number; name: string; status: string; conclusion: string | null; url: string | null }> };
@@ -133,6 +140,10 @@ export default function CityDashboard({
   const [providerModels, setProviderModels] = useState<Record<string, ProviderModel[]>>({});
   const [providerModelsLoading, setProviderModelsLoading] = useState("");
   const fileSearchRef = useRef<HTMLInputElement>(null);
+  const [navExpanded, setNavExpanded] = useState(false);
+  const [worldSelection, setWorldSelection] = useState<WorldSelection>(null);
+  const [worldSceneReady, setWorldSceneReady] = useState(false);
+  const [cloudRevealVisible, setCloudRevealVisible] = useState(true);
 
   const files = useMemo(() => {
     if (!city) return [];
@@ -149,6 +160,32 @@ export default function CityDashboard({
   const maxFiles = city
     ? Math.max(1, ...city.districts.map((district) => district.files))
     : 1;
+
+  useEffect(() => {
+    setWorldSceneReady(false);
+    setCloudRevealVisible(true);
+    setWorldSelection(null);
+    setNavExpanded(false);
+  }, [city?.id]);
+
+  const markWorldReady = useCallback(() => setWorldSceneReady(true), []);
+  useEffect(() => {
+    if (!worldSceneReady) return;
+    const timer = window.setTimeout(() => setCloudRevealVisible(false), 2200);
+    return () => window.clearTimeout(timer);
+  }, [worldSceneReady]);
+
+  const selectedDistrict = worldSelection?.kind === "district"
+    ? city?.districts.find((district) => district.name === worldSelection.name) || null
+    : worldSelection?.kind === "file"
+      ? city?.districts.find((district) => district.name === worldSelection.district) || null
+      : null;
+  const selectedFile = worldSelection?.kind === "file"
+    ? city?.files.find((file) => file.path === worldSelection.path) || null
+    : null;
+  const selectedDistrictFiles = selectedDistrict && city
+    ? city.files.filter((file) => districtForPath(file.path) === selectedDistrict.name).slice(0, 8)
+    : [];
 
   useEffect(() => {
     if (tab === "files") fileSearchRef.current?.focus();
@@ -635,11 +672,13 @@ export default function CityDashboard({
   const showWorld = () => {
     setTab("overview");
     setHudPanel(null);
+    setWorldSelection(null);
   };
 
   const showFiles = () => {
     setTab("files");
     setHudPanel(null);
+    setWorldSelection(null);
   };
 
   const openFilesForDistrict = (district: string) => {
@@ -647,6 +686,7 @@ export default function CityDashboard({
     setQuery("");
     setTab("files");
     setHudPanel(null);
+    setWorldSelection(null);
   };
 
   const openFile = (path: string, district: string) => {
@@ -654,6 +694,7 @@ export default function CityDashboard({
     setQuery(path);
     setTab("files");
     setHudPanel(null);
+    setWorldSelection(null);
   };
 
   return (
@@ -678,7 +719,7 @@ export default function CityDashboard({
         </button>
       </header>
 
-      <div className="city-page city-immersive">
+      <div className={"city-page city-immersive" + (navExpanded ? " nav-expanded" : "")}>
         <div className="city-scene-heading">
           <a href="/repos" className="city-scene-back" aria-label="Back to repositories" title="All repositories">
             <ArrowLeft size={15} />
@@ -748,7 +789,16 @@ export default function CityDashboard({
         <section className="city-world-panel city-world-fullscreen" aria-label="Interactive repository city">
           <div className="city-world">
             <div className="city-three-world">
-              <RepositoryCityScene city={city} onDistrict={openFilesForDistrict} onFile={openFile} agents={agents} onAgent={(id) => { setSelectedAgentId(id); openDrawer("agents"); }} onBuilding={(id) => { const panels = { keep: "headquarters", barracks: "agents", forge: "codeForge", arena: "checks", dock: "deployments", vault: "providers", board: "missions" } as const; if (id === "academy") { closeAllDrawers(); setHudPanel("intel"); } else openDrawer(panels[id]); }} />
+              <RepositoryCityScene
+                key={city.id}
+                city={city}
+                onDistrict={(name) => { setWorldSelection({ kind: "district", name }); setHudPanel(null); }}
+                onFile={(path, district) => { setWorldSelection({ kind: "file", path, district }); setHudPanel(null); }}
+                agents={agents}
+                onAgent={(id) => { setWorldSelection(null); setSelectedAgentId(id); openDrawer("agents"); }}
+                onBuilding={(id) => { const panels = { keep: "headquarters", barracks: "agents", forge: "codeForge", arena: "checks", dock: "deployments", vault: "providers", board: "missions" } as const; if (id === "academy") { closeAllDrawers(); setHudPanel("intel"); } else openDrawer(panels[id]); }}
+                onReady={markWorldReady}
+              />
             </div>
             <div className="city-world-caption">
               <span><Sparkles size={12} /> EXPLORE YOUR CODEBASE</span>
@@ -756,6 +806,68 @@ export default function CityDashboard({
             </div>
           </div>
         </section>
+
+
+        {worldSelection && (
+          <aside className="city-building-inspector" role="dialog" aria-label="Building information">
+            <div className="city-building-inspector-head">
+              <span className="city-building-inspector-icon"><Building2 size={19}/></span>
+              <div>
+                <small>{worldSelection.kind === "district" ? "KINGDOM DISTRICT" : "REPOSITORY BUILDING"}</small>
+                <h2>{worldSelection.kind === "district" ? worldSelection.name : (selectedFile?.path.split("/").pop() || "File details")}</h2>
+              </div>
+              <button type="button" className="city-building-inspector-close" onClick={() => setWorldSelection(null)} aria-label="Close building details"><X size={17}/></button>
+            </div>
+            {worldSelection.kind === "district" ? (
+              <>
+                <p className="city-building-inspector-description">This district is mapped from a real directory in the connected repository.</p>
+                <div className="city-building-inspector-stats">
+                  <div><strong>{selectedDistrict?.files.toLocaleString() || "0"}</strong><span>Files</span></div>
+                  <div><strong>{selectedDistrict ? formatBytes(selectedDistrict.bytes) : "—"}</strong><span>Footprint</span></div>
+                  <div><strong>{selectedDistrict?.kinds?.length || "0"}</strong><span>File types</span></div>
+                </div>
+                <div className="city-building-inspector-section-head"><strong>INSIDE THIS DISTRICT</strong><span>{selectedDistrictFiles.length} preview files</span></div>
+                <div className="city-building-inspector-files">
+                  {selectedDistrictFiles.map((file) => (
+                    <button type="button" key={file.path} onClick={() => setWorldSelection({ kind: "file", path: file.path, district: worldSelection.name })}>
+                      <FileCode size={14}/>
+                      <span>{file.path.split("/").pop()}<small>{file.extension || "file"} · {formatBytes(file.size)}</small></span>
+                      <ChevronRight size={14}/>
+                    </button>
+                  ))}
+                  {selectedDistrictFiles.length === 0 && <p>No file paths were returned for this district.</p>}
+                </div>
+                <button className="city-building-inspector-primary" type="button" onClick={() => { openFilesForDistrict(worldSelection.name); setWorldSelection(null); }}>Open district explorer <ArrowUpRight size={14}/></button>
+              </>
+            ) : (
+              <>
+                <p className="city-building-inspector-path">{worldSelection.path}</p>
+                <div className="city-building-inspector-stats">
+                  <div><strong>{selectedFile ? formatBytes(selectedFile.size) : "—"}</strong><span>File size</span></div>
+                  <div><strong>{selectedFile?.extension || "—"}</strong><span>Type</span></div>
+                  <div><strong>{worldSelection.district}</strong><span>District</span></div>
+                </div>
+                <button className="city-building-inspector-primary" type="button" onClick={() => { openFile(worldSelection.path, worldSelection.district); setWorldSelection(null); }}>Open in file explorer <ArrowUpRight size={14}/></button>
+                <a className="city-building-inspector-secondary" href={"https://github.com/" + city.fullName + "/blob/" + city.scannedCommit + "/" + worldSelection.path.split("/").map(encodeURIComponent).join("/")} target="_blank" rel="noreferrer">View on GitHub <ArrowUpRight size={13}/></a>
+              </>
+            )}
+          </aside>
+        )}
+
+        {cloudRevealVisible && (
+          <div className={"city-cloud-reveal" + (worldSceneReady ? " is-clearing" : "")} role="status" aria-live="polite">
+            <div className="city-cloud-reveal-sky"/>
+            <div className="city-cloud city-cloud-left"><i/><i/><i/></div>
+            <div className="city-cloud city-cloud-right"><i/><i/><i/></div>
+            <div className="city-cloud city-cloud-back"><i/><i/><i/></div>
+            <div className="city-cloud-reveal-card">
+              <span><Cloud size={16}/> KINGDOM GENERATION</span>
+              <strong>{worldSceneReady ? "Your kingdom is ready" : "The clouds are gathering…"}</strong>
+              <p>{city.directoryCount.toLocaleString()} districts · {city.fileCount.toLocaleString()} repository files</p>
+              <div className="city-cloud-loader"><i/></div>
+            </div>
+          </div>
+        )}
 
         <aside
           id="city-district-drawer"
@@ -1282,9 +1394,9 @@ export default function CityDashboard({
           {missionError && <p role="alert">{missionError}</p>}
         </form>
 
-        <nav className="city-world-nav" aria-label="Kingdom navigation">
-          <span className="city-world-nav-label">YOUR KINGDOM</span>
-          <button type="button" className={tab === "overview" && !hudPanel ? "active" : ""} onClick={showWorld} aria-current={tab === "overview" && !hudPanel ? "page" : undefined}>
+        <nav className={"city-world-nav" + (navExpanded ? " is-expanded" : " is-collapsed")} aria-label="Kingdom navigation">
+          <button className="city-nav-toggle" type="button" onClick={() => setNavExpanded((value) => !value)} aria-label={navExpanded ? "Collapse kingdom menu" : "Expand kingdom menu"} title={navExpanded ? "Collapse menu" : "Expand menu"}>{navExpanded ? <PanelLeftClose size={18}/> : <PanelLeftOpen size={18}/>}<span>{navExpanded ? "MINIMIZE" : "MENU"}</span></button><span className="city-world-nav-label">YOUR KINGDOM</span>
+          <button type="button" title="Kingdom world" aria-label="Kingdom world" className={tab === "overview" && !hudPanel ? "active" : ""} onClick={showWorld} aria-current={tab === "overview" && !hudPanel ? "page" : undefined}>
             <Castle size={17} /><span>Kingdom</span>
           </button>
           <button type="button" className={missionsOpen ? "active" : ""} onClick={() => openDrawer("missions")} aria-expanded={missionsOpen}>
@@ -1323,10 +1435,10 @@ export default function CityDashboard({
           <button type="button" className={hudPanel === "districts" ? "active" : ""} onClick={() => togglePanel("districts")} aria-expanded={hudPanel === "districts"}>
             <Map size={17} /><span>Districts</span>
           </button>
-          <button type="button" className={hudPanel === "intel" ? "active" : ""} onClick={() => togglePanel("intel")} aria-expanded={hudPanel === "intel"}>
+          <button type="button" title="Repository insights" aria-label="Repository insights" className={hudPanel === "intel" ? "active" : ""} onClick={() => togglePanel("intel")} aria-expanded={hudPanel === "intel"}>
             <Activity size={17} /><span>Insights</span>
           </button>
-          <button type="button" className={tab === "files" ? "active" : ""} onClick={tab === "files" ? showWorld : showFiles} aria-pressed={tab === "files"}>
+          <button type="button" title="File explorer" aria-label="File explorer" className={tab === "files" ? "active" : ""} onClick={tab === "files" ? showWorld : showFiles} aria-pressed={tab === "files"}>
             <FolderOpen size={17} /><span>File explorer</span>
           </button>
         </nav>

@@ -1,89 +1,180 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useState } from "react";
-import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
-import { ArrowRight, ArrowUpRight, Building2, Castle, Code2, Github, Layers3, LockKeyhole, Network, Search, ShieldCheck, Workflow, BrainCircuit, ChevronRight } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  ArrowRight, ArrowUpRight, Blocks, CheckCircle2, Code2,
+  Github, GitBranch, Layers3, LockKeyhole, Search, ShieldCheck,
+  Sparkles, Workflow,
+} from "lucide-react";
+import type { PerfSample } from "@/world/perf/PerfMonitor";
+import type { QualityTier } from "@/world/quality/tiers";
+import type { CameraPreset } from "@/world/camera/CityCamera";
+import "./splash-screen.css";
 
-const districts = {
-  core: { label: "Core Systems", path: "src/engine/", title: "Core Systems District", desc: "High-authority citadel spires and fortified terraces for runtime engines, state orchestration, and procedural world builders.", stack: "TypeScript · Three.js", building: "cityBuilder.ts" },
-  interface: { label: "Interface", path: "src/app/", title: "Interface District", desc: "Glass-fronted towers, connected walkways, and bright interaction hubs representing routes, screens, and reusable UI components.", stack: "React · Next.js", building: "page.tsx" },
-  data: { label: "Data Systems", path: "src/lib/", title: "Data Systems District", desc: "Deep infrastructure vaults and storage towers representing persistence, API clients, data models, and secure service boundaries.", stack: "PostgreSQL · Octokit", building: "github.ts" },
-  quality: { label: "Quality / Testing", path: "tests/", title: "Quality District", desc: "Precision observatories and fortified test labs for validation, accessibility checks, integration suites, and reliable releases.", stack: "Vitest · Playwright", building: "city.test.ts" },
-};
+const WorldScene = dynamic(() => import("@/world/ShowroomScene"), {
+  ssr: false,
+  loading: () => <div className="cc-world-loading"><span className="cc-loading-mark"/>Preparing your kingdom…</div>,
+});
 
-const citySceneAlt = [
-  "A colourful fantasy-tech kingdom with a central codex keep",
-  "A forested engineering district with workshops and stone paths",
-  "A fortified knowledge and testing district in a living kingdom",
+const districts = [
+  { key: "core", label: "Core Systems", path: "src/engine/", title: "Core Systems District", stack: "TypeScript · Three.js", building: "cityBuilder.ts", description: "The command heart of your repository. Foundational services, orchestration, and the systems that keep every product moving." },
+  { key: "interface", label: "Interface", path: "src/app/", title: "Interface District", stack: "Next.js · React", building: "page.tsx", description: "A lively interface quarter where routes, components, and user experiences become connected buildings and walkable streets." },
+  { key: "data", label: "Data Systems", path: "src/lib/", title: "Data Systems District", stack: "PostgreSQL · APIs", building: "database.ts", description: "The knowledge quarter: persistence, integrations, data pipelines, and the infrastructure behind every feature." },
+  { key: "quality", label: "Quality / Testing", path: "tests/", title: "Quality & Testing District", stack: "Vitest · Playwright", building: "mission.spec.ts", description: "A fortified testing arena where checks, reviews, and quality gates protect every change before it ships." },
 ] as const;
 
-function CityArtwork({ wide = false, scene = 0 }: { wide?: boolean; scene?: 0 | 1 | 2 }) {
-  return <div className={`cc-city-art ${wide ? "cc-city-art-wide" : ""} cc-city-scene-${scene}`} aria-label={citySceneAlt[scene]} role="img">
-    <div className="cc-art-halo"/><div className="cc-art-orbit orbit-a"/><div className="cc-art-orbit orbit-b"/>
-    <div className="cc-art-island">
-      <div className="cc-road road-one"/><div className="cc-road road-two"/><div className="cc-road road-three"/>
-      <div className="cc-building tower tower-one"><i/><i/><i/><b/></div>
-      <div className="cc-building tower tower-two"><i/><i/><i/><b/></div>
-      <div className="cc-building tower tower-three"><i/><i/><b/></div>
-      <div className="cc-building block block-one"><i/><i/><b/></div>
-      <div className="cc-building block block-two"><i/><i/><b/></div>
-      <div className="cc-building block block-three"><i/><b/></div>
-      <div className="cc-building citadel"><i/><i/><i/><i/><b/></div>
-      <div className="cc-bridge"/><div className="cc-tree tree-one"/><div className="cc-tree tree-two"/><div className="cc-tree tree-three"/>
-    </div>
-    <div className="cc-art-label"><span className="cc-live-dot"/> <code>src/engine/cityBuilder.ts</code><span>KINGDOM OVERVIEW · REPOSITORY WORLD</span></div>
-  </div>;
+function Reveal({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return <div className={"cc-reveal " + className}>{children}</div>;
 }
 
 export default function LandingExperience() {
-  const reduceMotion = useReducedMotion();
-  const { scrollYProgress } = useScroll();
-  const scrollScale = useSpring(scrollYProgress, { stiffness: 110, damping: 28, restDelta: 0.001 });
-  const reveal = {
-    initial: { opacity: 0, y: reduceMotion ? 0 : 30, filter: reduceMotion ? "blur(0px)" : "blur(7px)" },
-    whileInView: { opacity: 1, y: 0, filter: "blur(0px)" },
-    viewport: { once: true, amount: 0.16 },
-    transition: { duration: reduceMotion ? 0 : 0.72, ease: [0.22, 1, 0.36, 1] as const },
-  };
-  const [district, setDistrict] = useState<keyof typeof districts>("core");
-  const d = districts[district];
-  return <div className="cc-landing">
-    <motion.div className="cc-scroll-progress" style={{ scaleX: reduceMotion ? 0 : scrollScale }} aria-hidden="true" />
-    <header className="cc-nav">
-      <a className="cc-brand" href="#top"><span className="cc-brand-mark"><Castle size={18}/></span><span>Clash of Codex</span></a>
-      <nav aria-label="Primary navigation"><a href="#product">Product</a><a href="#how-it-works">How It Works</a><a href="#districts">Architecture</a><a href="#intelligence">Intelligence</a></nav>
-      <div className="cc-nav-actions"><a className="cc-nav-github" href="https://github.com/pranavv1210/clash-of-codex" target="_blank" rel="noreferrer"><Code2 size={16}/> GitHub</a><Link className="cc-button cc-button-primary cc-button-small" href="/auth/github">Sign In <ArrowUpRight size={15}/></Link></div>
-    </header>
-    <main id="top">
-      <section id="product" className="cc-hero">
+  const [district, setDistrict] = useState<(typeof districts)[number]["key"]>("core");
+  const [ready, setReady] = useState(false);
+  const [quality, setQuality] = useState<QualityTier>("medium");
+  const [perf, setPerf] = useState<PerfSample | null>(null);
+  const selectedDistrict = useMemo(() => districts.find((item) => item.key === district) || districts[0], [district]);
+
+  useEffect(() => {
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    const narrow = window.innerWidth < 760;
+    setQuality(coarse || narrow ? "low" : "medium");
+  }, []);
+
+  useEffect(() => {
+    const nodes = Array.from(document.querySelectorAll<HTMLElement>(".cc-reveal"));
+    if (!("IntersectionObserver" in window)) {
+      nodes.forEach((node) => node.classList.add("is-visible"));
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.14, rootMargin: "0px 0px -48px 0px" });
+    nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, []);
+
+  const handlePerf = (sample: PerfSample) => setPerf(sample);
+  const handleReady = () => setReady(true);
+  const camera: CameraPreset = "far";
+
+  return (
+    <main className="cc-landing">
+      <header className="cc-nav">
+        <Link href="/" className="cc-brand" aria-label="Clash of Codex home">
+          <span className="cc-brand-mark"><ShieldCheck size={19}/></span>
+          <span>Clash of Codex</span>
+        </Link>
+        <nav aria-label="Main navigation">
+          <a href="#product">Product</a>
+          <a href="#how-it-works">How It Works</a>
+          <a href="#architecture">Architecture</a>
+          <a href="#intelligence">Intelligence</a>
+        </nav>
+        <div className="cc-nav-actions">
+          <a className="cc-nav-github" href="https://github.com/pranavv1210/clash-of-codex" target="_blank" rel="noreferrer"><Code2 size={15}/> GitHub</a>
+          <Link href="/auth/github" className="cc-button cc-button-primary cc-button-small">Sign In <ArrowUpRight size={15}/></Link>
+        </div>
+      </header>
+
+      <section className="cc-hero" id="product">
         <div className="cc-hero-copy">
-          <div className="cc-kicker"><span/> GitHub Repository <ArrowRight size={13}/> 3D Civilization</div>
+          <span className="cc-kicker"><i/> GitHub Repository <ArrowRight size={13}/> 3D Civilization</span>
           <h1>Your Codebase.<br/>Your World.<br/><em>Your Empire.</em></h1>
           <p>Transform your GitHub repositories into living, explorable 3D cities. Discover your architecture, explore your codebase, and experience engineering in a completely new way.</p>
-          <div className="cc-hero-actions"><Link href="/auth/github" className="cc-button cc-button-primary">Enter Your World <ArrowRight size={17}/></Link><a href="#how-it-works" className="cc-button cc-button-glass">Explore the Experience <ChevronRight size={16}/></a></div>
-          <div className="cc-capabilities"><div><Building2/><span>Repository Districts</span></div><div><Layers3/><span>Technology Buildings</span></div><div><Network/><span>Real-Time Exploration</span></div><div><BrainCircuit/><span>Engineering Intelligence</span></div></div>
+          <div className="cc-hero-actions">
+            <Link href="/auth/github" className="cc-button cc-button-primary">Enter Your World <ArrowRight size={17}/></Link>
+            <a href="#how-it-works" className="cc-button cc-button-glass">Explore the Experience <ArrowRight size={16}/></a>
+          </div>
+          <div className="cc-capabilities">
+            <div><Blocks/> Repository Districts</div>
+            <div><Layers3/> Technology Buildings</div>
+            <div><Workflow/> Real-Time Exploration</div>
+            <div><Sparkles/> Engineering Intelligence</div>
+          </div>
         </div>
-        <div className="cc-hero-visual"><CityArtwork scene={0}/><div className="cc-visual-caption"><span className="cc-live-dot"/> <span>YOUR REPOSITORY, REIMAGINED</span><span className="cc-caption-mono">LIVE WORLD PREVIEW</span></div></div>
+        <div className="cc-hero-visual">
+          <div className="cc-city-art cc-city-art-live" data-ready={ready}>
+            <WorldScene seed="clash-of-codex-showcase" night={false} tier={quality} preset={camera} wireframe={false} onPerf={handlePerf} onReady={handleReady}/>
+            <div className="cc-art-vignette"/>
+            <div className="cc-art-label"><span className="cc-live-dot"/><code>src/engine/cityBuilder.ts</code><span>KINGDOM OVERVIEW · REPOSITORY WORLD</span></div>
+            {!ready && <div className="cc-world-status"><span className="cc-loading-mark"/> Summoning the kingdom…</div>}
+          </div>
+          <div className="cc-visual-caption"><span className="cc-live-dot"/> YOUR REPOSITORY, REIMAGINED <span className="cc-caption-mono">{perf ? perf.fps + " FPS · LIVE WORLD PREVIEW" : "LIVE WORLD PREVIEW"}</span></div>
+        </div>
       </section>
-      <motion.section id="how-it-works" className="cc-section cc-transform" {...reveal}>
-        <div className="cc-section-intro"><span className="cc-section-kicker">TRANSFORMATION PIPELINE</span><h2>From directory tree<br/>to living architecture</h2><p>Every world is generated directly from your repository structure. Nothing is fabricated—folders shape terrain and districts, while source files determine building archetypes.</p></div>
+
+      <section className="cc-section cc-transform" id="how-it-works">
+        <Reveal className="cc-section-intro">
+          <span className="cc-section-kicker">TRANSFORMATION PIPELINE</span>
+          <h2>From directory tree<br/>to living architecture</h2>
+          <p>Every world is generated directly from your repository structure. Nothing is fabricated—folders shape terrain and districts, while source files determine building archetypes.</p>
+        </Reveal>
         <div className="cc-steps">
-          <article><div className="cc-step-icon"><span>01</span><Github/></div><div><h3>Connect &amp; Validate Repository</h3><p>Authenticate with GitHub OAuth and select any public or private repository you have access to.</p></div><code>GitHub REST / GraphQL</code></article>
-          <article><div className="cc-step-icon"><span>02</span><Layers3/></div><div><h3>Classify Districts &amp; Archetypes</h3><p>Directories map to specialized districts while file extensions and roles select distinct building silhouettes.</p></div><code>src/ → Districts</code></article>
-          <article><div className="cc-step-icon"><span>03</span><Search/></div><div><h3>Explore &amp; Inspect in 3D</h3><p>Navigate smooth isometric terrain, focus districts, search via Cmd+K, and open any file directly on GitHub.</p></div><code>Interactive Three.js</code></article>
+          <Reveal><article><div className="cc-step-icon"><span>01</span><Github/></div><div><h3>Connect &amp; Validate Repository</h3><p>Authenticate with GitHub OAuth and select any public or private repository you have access to.</p></div><code>GitHub REST / GraphQL</code></article></Reveal>
+          <Reveal><article><div className="cc-step-icon"><span>02</span><Layers3/></div><div><h3>Classify Districts &amp; Archetypes</h3><p>Directories map to specialized districts while file extensions and roles select distinct building silhouettes.</p></div><code>src/ → Districts</code></article></Reveal>
+          <Reveal><article><div className="cc-step-icon"><span>03</span><Search/></div><div><h3>Explore &amp; Inspect in 3D</h3><p>Navigate smooth isometric terrain, focus districts, search via Cmd+K, and open any file directly on GitHub.</p></div><code>Interactive Three.js</code></article></Reveal>
         </div>
-      </motion.section>
-      <motion.section id="districts" className="cc-section cc-districts" {...reveal}>
-        <div className="cc-section-heading"><div><span className="cc-section-kicker">DISTRICT ARCHITECTURE</span><h2>Every directory has a distinct<br/>architectural identity</h2></div><div className="cc-district-tabs" role="tablist" aria-label="District architecture examples">{Object.entries(districts).map(([key,item])=><button key={key} type="button" role="tab" aria-selected={district===key} className={district===key?"active":""} onClick={()=>setDistrict(key as keyof typeof districts)}>{item.label}</button>)}</div></div>
-        <div className="cc-district-showcase"><div className="cc-district-image"><CityArtwork wide scene={1}/><div className="cc-image-corner-tag"><span className="cc-live-dot"/> WORLD ARCHITECTURE / PREVIEW</div></div><article className="cc-district-card"><div className="cc-district-meta"><code>{d.path}</code><span>DISTRICT ARCHETYPE</span></div><h3>{d.title}</h3><p>{d.desc}</p><div className="cc-district-data"><div><span>Primary Stack</span><code>{d.stack}</code></div><div><span>Representative Building</span><code>{d.building}</code></div></div><div className="cc-tabs-foot">SELECT A DISTRICT TO EXPLORE ITS IDENTITY</div></article></div>
-      </motion.section>
-      <motion.section id="intelligence" className="cc-section cc-intelligence" {...reveal}>
-        <div className="cc-intel-art"><CityArtwork wide scene={2}/><div className="cc-intel-overlay"><div><span className="cc-live-dot"/> SYSTEMS ONLINE</div><code>REPO → WORLD → INSIGHT</code></div></div>
-        <div className="cc-intel-copy"><span className="cc-section-kicker cc-violet">REPOSITORY INTELLIGENCE</span><h2>Contextual developer tools, never permanent clutter</h2><p>Panels appear only when you select a district or building. Inspect blob SHAs, jump between directories with Cmd+K, and trace repository activity without losing your place in the world.</p><ul><li><Search/> Global search and command palette</li><li><Workflow/> Context-aware file and district inspection</li><li><ShieldCheck/> Secure, user-scoped GitHub access</li></ul><Link href="/auth/github" className="cc-button cc-button-primary">Connect your GitHub <ArrowRight size={16}/></Link></div>
-      </motion.section>
-      <motion.section id="github" className="cc-final-cta" {...reveal}><div className="cc-final-emblem"><Castle size={22}/></div><span className="cc-section-kicker">YOUR CODE IS A WORLD WAITING TO BE EXPLORED</span><h2>Ready to build your empire?</h2><p>Connect GitHub. Choose your repository. Step into your city.</p><Link href="/auth/github" className="cc-button cc-button-primary">Enter Your World <ArrowRight size={17}/></Link><div className="cc-security-note"><LockKeyhole size={14}/> Scoped access · Secure OAuth · Your repositories stay yours</div></motion.section>
+      </section>
+
+      <section className="cc-section cc-district-section" id="architecture">
+        <Reveal className="cc-section-heading">
+          <div><span className="cc-section-kicker">DISTRICT ARCHITECTURE</span><h2>Every directory has a distinct<br/>architectural identity</h2></div>
+          <div className="cc-district-tabs" role="tablist" aria-label="Repository district examples">
+            {districts.map((item) => <button key={item.key} type="button" role="tab" aria-selected={district === item.key} className={district === item.key ? "active" : ""} onClick={() => setDistrict(item.key)}>{item.label}</button>)}
+          </div>
+        </Reveal>
+        <div className="cc-district-showcase">
+          <Reveal className="cc-district-image">
+            <div className="cc-district-scene" role="img" aria-label={selectedDistrict.title + " fantasy district artwork"}/>
+            <div className="cc-image-corner-tag"><span className="cc-live-dot"/><code>{selectedDistrict.path}</code><span>LIVE DISTRICT PREVIEW</span></div>
+          </Reveal>
+          <Reveal className="cc-district-card">
+            <div className="cc-district-meta"><code>{selectedDistrict.path}</code><span>DISTRICT ARCHETYPE</span></div>
+            <h3>{selectedDistrict.title}</h3>
+            <p>{selectedDistrict.description}</p>
+            <div className="cc-district-data">
+              <div><span>Primary Stack</span><code>{selectedDistrict.stack}</code></div>
+              <div><span>Representative Building</span><code>{selectedDistrict.building}</code></div>
+            </div>
+            <div className="cc-tabs-foot">SELECT A DISTRICT TO EXPLORE ITS IDENTITY</div>
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="cc-section cc-intelligence" id="intelligence">
+        <Reveal className="cc-intel-art">
+          <div className="cc-intel-world" role="img" aria-label="Night-time aerial view of a living technology kingdom"/>
+          <div className="cc-intel-overlay"><div><span className="cc-live-dot"/><code>REPOSITORY → WORLD → INSIGHT</code></div><span>ENGINEERING INTELLIGENCE</span></div>
+        </Reveal>
+        <Reveal className="cc-intel-copy">
+          <span className="cc-section-kicker">REPOSITORY INTELLIGENCE</span>
+          <h2>Contextual developer tools, never permanent clutter</h2>
+          <p>Panels appear only when you select a district or building. Inspect blob SHAs, jump between directories with Cmd+K, and trace repository activity without losing your place in the world.</p>
+          <ul>
+            <li><Search/> Global search and command palette</li>
+            <li><GitBranch/> Context-aware file and district inspection</li>
+            <li><LockKeyhole/> Secure, user-scoped GitHub access</li>
+          </ul>
+          <Link href="/auth/github" className="cc-button cc-button-primary">Connect your GitHub <ArrowRight size={17}/></Link>
+        </Reveal>
+      </section>
+
+      <section className="cc-final-cta">
+        <span className="cc-final-emblem"><ShieldCheck size={24}/></span>
+        <span className="cc-section-kicker">YOUR KINGDOM IS WAITING</span>
+        <h2>Stop staring at folders.<br/>Start exploring your empire.</h2>
+        <p>Your code already has a world. It&apos;s time to see it.</p>
+        <Link href="/auth/github" className="cc-button cc-button-primary">Establish Your Kingdom <ArrowRight size={17}/></Link>
+        <span className="cc-security-note"><CheckCircle2 size={14}/> Secure GitHub OAuth · Your repositories stay yours</span>
+      </section>
+      <footer className="cc-footer"><span>© {new Date().getFullYear()} CLASH OF CODEX · THE STARTUP CITY</span><span>BUILT FOR THE NEXT GENERATION OF SOFTWARE ENGINEERING</span><Link href="/privacy"><LockKeyhole size={13}/> Privacy &amp; Security</Link></footer>
     </main>
-    <footer className="cc-footer"><a className="cc-brand" href="#top"><span className="cc-brand-mark"><Castle size={16}/></span><span>Clash of Codex</span></a><span>YOUR CODEBASE. YOUR WORLD. YOUR EMPIRE.</span><Link href="/privacy">Privacy &amp; Security <ArrowUpRight size={14}/></Link></footer>
-  </div>;
+  );
 }
