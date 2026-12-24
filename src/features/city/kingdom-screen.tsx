@@ -348,7 +348,7 @@ export default function KingdomScreen({ city, screen, initialError = "" }: { cit
   );
 
   return (
-    <main className="ks-shell">
+    <main className="ks-shell" data-screen={screen}>
       <header className="ks-topbar">
         <Link href={"/city/" + city.id} className="ks-brand"><span className="ks-brand-mark"><Castle size={20}/></span><span>CLASH <b>OF CODEX</b></span></Link>
         <div className="ks-kingdom-chip"><span className="ks-online-dot"/><span>{city.fullName}</span><small>{city.defaultBranch}</small></div>
