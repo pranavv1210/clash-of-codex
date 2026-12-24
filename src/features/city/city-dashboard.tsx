@@ -365,7 +365,7 @@ export default function CityDashboard({
     }
   };
 
-  const localRunnerCommand = runtimePairingCode
+  const localRunnerCommand = runtimePairingCode && typeof window !== "undefined"
     ? "node scripts/coc-runner.mjs pair --server " + window.location.origin + " --code " + runtimePairingCode
     : "";
 

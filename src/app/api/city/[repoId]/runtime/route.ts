@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { currentUser } from "@/lib/session";
 import { userQuery } from "@/lib/db";
-import { requireCsrf } from "@/lib/security";
+import { clientIp, rateLimit, requireCsrf } from "@/lib/security";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -47,6 +47,8 @@ export async function POST(req: NextRequest, context: { params: Promise<{ repoId
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
   const { repoId } = await context.params;
+  const limited = await rateLimit("runtime:pair:create:" + user.id + ":" + clientIp(req), 12, 60);
+  if (limited) return limited;
   const parsed = schema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Enter a device name." }, { status: 400 });
   try {
@@ -62,7 +64,6 @@ export async function POST(req: NextRequest, context: { params: Promise<{ repoId
       pairingCode: code,
       expiresAt,
       expiresInSeconds: 300,
-      command: "node scripts/coc-runner.mjs pair --server https://clash-of-codex.vercel.app --code " + code
     }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Could not create a pairing code. Apply the latest database migrations." }, { status: 503 });
