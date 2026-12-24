@@ -186,3 +186,10 @@
 @media(max-width:900px){.repo-picker-shell .repo-list{grid-template-columns:repeat(2,minmax(0,1fr))}.repo-picker-shell .repo-filter-panel{grid-template-columns:minmax(0,1fr) auto auto}.repo-picker-shell .repo-filter-reset{grid-column:1/-1;justify-self:end}}
 @media(max-width:620px){.shell:has(.repo-picker-shell) .page{width:calc(100% - 24px);padding:17px 0 34px}.repo-picker-summary{align-items:flex-start;flex-direction:column;padding:15px}.repo-picker-count{width:100%}.repo-picker-shell .repo-filter-panel{grid-template-columns:1fr 1fr;gap:8px;padding:9px}.repo-picker-shell .repo-search-field{grid-column:1/-1}.repo-picker-shell .repo-filter-panel .repo-filter-field{display:flex;align-items:center;justify-content:space-between}.repo-picker-shell .repo-filter-panel .ui-input{min-width:0;max-width:62%;height:40px}.repo-picker-shell .repo-filter-reset{grid-column:1/-1;width:100%;justify-self:stretch}.repo-picker-shell .repo-list{grid-template-columns:1fr;gap:12px}.repo-picker-shell .repo-card-art{height:138px}.repo-picker-shell .repo-card-body{padding:11px}.repo-picker-shell .repo-desc{min-height:0}.repo-picker-shell .repo-pagination{align-items:flex-start;flex-direction:column}.repo-picker-shell .repo-pagination-controls{max-width:100%;overflow:auto}}
 @media(prefers-reduced-motion:reduce){.repo-picker-shell .repo-row,.repo-picker-shell .repo-card-sigil{transition:none}}
+
+/* Stitch art direction: repository cards feel like individual kingdom portals. */
+.repo-picker-shell .repo-card-art{background-image:linear-gradient(180deg,rgba(19,37,54,.08),rgba(18,38,48,.12) 46%,rgba(20,43,38,.76)),url("/stitch/kingdom-castle.webp");background-position:center 43%;background-size:cover}
+.repo-picker-shell .repo-card-art[data-private=true]{background-position:65% 48%;filter:saturate(.82)}
+.repo-picker-shell .repo-card-art:before{opacity:.28}
+.repo-picker-shell .repo-card-art:after{background-color:rgba(36,57,84,.22)}
+.repo-picker-shell .repo-card-sigil{backdrop-filter:blur(5px)}
