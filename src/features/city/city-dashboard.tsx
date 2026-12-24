@@ -44,7 +44,7 @@ const RepositoryCityScene = dynamic(
 type HudPanel = "districts" | "intel" | null;
 type MissionPlan = { summary: string; steps: Array<{ title: string; description: string; role: string }>; affectedFiles: string[]; risks: string[]; approvalRequired: boolean };
 type MissionRecord = { id: string; title: string; description: string; status: string; priority: string; execution_mode: string; created_at: string; plan?: MissionPlan | null; execution_branch?: string | null; pull_request_url?: string | null; pull_request_number?: number | null };
-type AgentRecord = { id: string; role: string; display_name: string; description: string; enabled: boolean; model_id: string | null; provider_connection_id: string | null; provider_name: string | null; provider_type: string | null; configuration_status: string };
+type AgentRecord = { id: string; role: string; display_name: string; description: string; enabled: boolean; model_id: string | null; provider_connection_id: string | null; provider_name: string | null; provider_type: string | null; configuration_status: string; activity_status?: string; current_mission_title?: string | null };
 type ProviderRecord = { id: string; provider_type: string; name: string; api_base_url: string; enabled: boolean; configured: boolean };
 type ProviderModel = { id: string; name: string };
 
@@ -658,8 +658,8 @@ export default function CityDashboard({
               <article key={agent.id} className={"city-agent-card role-" + agent.role + (selectedAgentId === agent.id ? " is-selected" : "")}>
                 <button className="city-agent-select" type="button" onClick={() => setSelectedAgentId(agent.id)}>
                   <span className="city-agent-avatar" aria-hidden="true"><i/>{agent.display_name.slice(0,1)}</span>
-                  <span className="city-agent-identity"><strong>{agent.display_name}</strong><small>{agent.description}</small></span>
-                  <span className={"city-agent-config " + agent.configuration_status}>{agent.enabled ? agent.configuration_status.replaceAll("_"," ") : "disabled"}</span>
+                  <span className="city-agent-identity"><strong>{agent.display_name}</strong><small>{agent.activity_status === "working" && agent.current_mission_title ? "Working on: " + agent.current_mission_title : agent.description}</small></span>
+                  <span className={"city-agent-config " + (agent.activity_status || agent.configuration_status)}>{agent.enabled ? (agent.activity_status === "working" ? "working" : agent.configuration_status.replaceAll("_"," ")) : "disabled"}</span>
                 </button>
                 <div className="city-agent-assignment">
                   <label>AI provider</label>

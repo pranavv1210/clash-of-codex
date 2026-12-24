@@ -494,3 +494,12 @@
 .city-experience .city-mission-execute-action:disabled { opacity:.55; cursor:wait; }
 .city-experience .city-mission-pr-link { background:var(--coc-emerald-soft); color:var(--coc-deep-grass); border-color:var(--coc-forest); }
 .city-experience .city-mission-status.status-pr_open { color:var(--coc-blue-deep); border-color:var(--coc-blue-deep); background:var(--coc-sky-light); }
+
+.repo-city-worker-state { display:block; width:7px; height:7px; border-radius:50%; background:var(--coc-wood-mid); box-shadow:0 0 0 2px rgba(52,40,31,.12); }
+.repo-city-worker-state.state-working { background:var(--coc-emerald); box-shadow:0 0 0 2px rgba(53,185,108,.18),0 0 10px rgba(53,185,108,.65); }
+.repo-city-worker-state.state-needs_setup { background:var(--coc-gold); }
+.repo-city-worker-state.state-disabled { background:var(--coc-alert); }
+.repo-city-worker-label small { max-width:120px; overflow:hidden; text-overflow:ellipsis; color:var(--coc-muted-ink); font:7px var(--font-manrope),sans-serif; }
+.city-experience .city-agent-config.working { color:var(--coc-blue-deep); border-color:var(--coc-blue-deep); background:var(--coc-sky-light); animation:coc-worker-pulse 1.6s ease-in-out infinite; }
+@keyframes coc-worker-pulse { 0%,100% { box-shadow:0 0 0 0 rgba(56,109,187,0); } 50% { box-shadow:0 0 0 3px rgba(56,109,187,.14); } }
+@media(prefers-reduced-motion:reduce) { .city-experience .city-agent-config.working { animation:none; } }
