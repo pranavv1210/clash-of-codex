@@ -132,9 +132,7 @@ export default function LandingExperience() {
         </Reveal>
         <div className="cc-district-showcase">
           <Reveal className="cc-district-image">
-            <div className="cc-district-scene">
-              <WorldScene seed={"district-" + district} night={false} tier="low" preset="mid" wireframe={false} onPerf={() => undefined} onReady={() => undefined}/>
-            </div>
+            <div className="cc-district-scene" role="img" aria-label={selectedDistrict.title + " fantasy district artwork"}/>
             <div className="cc-image-corner-tag"><span className="cc-live-dot"/><code>{selectedDistrict.path}</code><span>LIVE DISTRICT PREVIEW</span></div>
           </Reveal>
           <Reveal className="cc-district-card">
@@ -152,9 +150,7 @@ export default function LandingExperience() {
 
       <section className="cc-section cc-intelligence" id="intelligence">
         <Reveal className="cc-intel-art">
-          <div className="cc-intel-world">
-            <WorldScene seed="codex-intelligence-network" night={true} tier="low" preset="close" wireframe={false} onPerf={() => undefined} onReady={() => undefined}/>
-          </div>
+          <div className="cc-intel-world" role="img" aria-label="Night-time aerial view of a living technology kingdom"/>
           <div className="cc-intel-overlay"><div><span className="cc-live-dot"/><code>REPOSITORY → WORLD → INSIGHT</code></div><span>ENGINEERING INTELLIGENCE</span></div>
         </Reveal>
         <Reveal className="cc-intel-copy">
