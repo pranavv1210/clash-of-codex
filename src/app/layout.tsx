@@ -1,18 +1,23 @@
 import type { Metadata } from "next";
-import { Manrope, JetBrains_Mono } from "next/font/google";
+import { JetBrains_Mono, Lilita_One, Nunito_Sans } from "next/font/google";
 import "@/styles/globals.css";
 import "@/styles/landing.css";
 
-const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
+const lilita = Lilita_One({ weight: "400", subsets: ["latin"], variable: "--font-lilita", display: "swap" });
+const nunito = Nunito_Sans({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains-mono", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Clash of Codex — Your Codebase. Your World. Your Empire.",
-  description: "Transform your GitHub repositories into living, explorable 3D cities.",
+  title: "Clash of Codex — Build Your Kingdom. Command Your AI Army.",
+  description: "A living software-engineering kingdom where GitHub repositories become worlds and AI agents become your workforce.",
   applicationName: "Clash of Codex",
   icons: { icon: "/favicon.svg", shortcut: "/favicon.svg", apple: "/favicon.svg" },
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <html lang="en" className={`${manrope.variable} ${jetbrains.variable}`}><body>{children}</body></html>;
+  return (
+    <html lang="en" className={`${lilita.variable} ${nunito.variable} ${jetbrains.variable}`}>
+      <body>{children}</body>
+    </html>
+  );
 }

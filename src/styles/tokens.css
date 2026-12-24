@@ -21,3 +21,29 @@
   --city-building-label: var(--text-2); --city-track: var(--border);
   --city-gradient-end: var(--blue); --city-notice-text: var(--amber);
 }
+
+/* Stitch game-first visual system. Legacy aliases remain available to existing screens. */
+:root {
+  --coc-forest: #357A38;
+  --coc-grass: #75B94B;
+  --coc-deep-grass: #24572D;
+  --coc-royal-navy: #243954;
+  --coc-dark-panel: #26364B;
+  --coc-parchment: #FFF0CB;
+  --coc-cream: #FFF8E8;
+  --coc-warm-wood: #9A6035;
+  --coc-wood-panel: #75472D;
+  --coc-gold: #F5B934;
+  --coc-gold-border: #E6AE3F;
+  --coc-sky: #56B5E9;
+  --coc-emerald: #35B96C;
+  --coc-alert: #D94A3A;
+  --coc-purple: #8856C7;
+  --coc-ink: #34281F;
+  --coc-muted-ink: #5A4636;
+  --coc-code: #182332;
+  --coc-outline: #34281F;
+  --coc-panel-shadow: 0 5px 0 rgba(52,40,31,.92), 0 16px 36px rgba(23,35,46,.24);
+  --coc-panel-enter: 240ms cubic-bezier(.22,1.2,.36,1);
+  --coc-panel-exit: 160ms ease-in;
+}

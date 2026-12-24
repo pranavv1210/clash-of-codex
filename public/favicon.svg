@@ -1,3 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#243347"/><stop offset="1" stop-color="#0B1018"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#F0D69C"/><stop offset="1" stop-color="#DDBB76"/></linearGradient></defs>
-<rect width="64" height="64" rx="16" fill="url(#bg)"/><path d="M11 50V24l9 6V18l12 8 12-8v12l9-6v26H11Z" fill="url(#gold)" stroke="#F3F0E8" stroke-width="1.2" stroke-linejoin="round"/><path d="M24 50V37h16v13M29 42h6" fill="none" stroke="#111927" stroke-width="3" stroke-linecap="round"/><path d="M8 53h48" stroke="#79B8E8" stroke-width="2" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="shield" x1="10" y1="7" x2="53" y2="60" gradientUnits="userSpaceOnUse"><stop stop-color="#3D628D"/><stop offset="1" stop-color="#243954"/></linearGradient>
+    <linearGradient id="gold" x1="15" y1="9" x2="49" y2="56" gradientUnits="userSpaceOnUse"><stop stop-color="#FFE39A"/><stop offset="1" stop-color="#F5B934"/></linearGradient>
+  </defs>
+  <path d="M32 3.5 57 13v18.8c0 14.8-10.4 23.7-25 29.2C17.4 55.5 7 46.6 7 31.8V13L32 3.5Z" fill="#34281F"/>
+  <path d="M32 6.5 54 14.8v16.9c0 12.8-8.7 21.3-22 26.5C18.7 53 10 44.5 10 31.7V14.8l22-8.3Z" fill="url(#shield)" stroke="url(#gold)" stroke-width="2"/>
+  <path d="M17 20.5c5.1-2.3 10.1-1.7 15 1.2 4.9-2.9 9.9-3.5 15-1.2v22.7c-5.1-2.3-10.1-1.7-15 1.2-4.9-2.9-9.9-3.5-15-1.2V20.5Z" fill="#FFF8E8" stroke="#34281F" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M32 22v22.3M21 27l7 2M21 33l7 2M43 27l-7 2M43 33l-7 2" stroke="#9A6035" stroke-width="2" stroke-linecap="round"/>
+  <path d="m32 11 2 4.5 4.5 2-4.5 2-2 4.5-2-4.5-4.5-2 4.5-2 2-4.5Z" fill="url(#gold)" stroke="#34281F" stroke-width="1"/>
+</svg>
