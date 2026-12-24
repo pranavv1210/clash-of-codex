@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight, ArrowUpRight, Blocks, BookOpen, CheckCircle2, Code2,
-  Database, Github, GitBranch, Layers3, LockKeyhole, Search, ShieldCheck,
-  Sparkles, Terminal, Workflow, Zap,
+  Github, GitBranch, Layers3, LockKeyhole, Search, ShieldCheck,
+  Sparkles, Workflow,
 } from "lucide-react";
 import type { PerfSample } from "@/world/perf/PerfMonitor";
 import type { QualityTier } from "@/world/quality/tiers";
