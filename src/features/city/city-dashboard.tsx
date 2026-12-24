@@ -567,6 +567,7 @@ export default function CityDashboard({
                 <p>{mission.description}</p>
                 <footer><span>{mission.priority.toUpperCase()}</span><span>{mission.execution_mode.toUpperCase()}</span><time dateTime={mission.created_at}>{new Date(mission.created_at).toLocaleString()}</time></footer>
                 {mission.plan ? (
+                  <>
                   <section className="city-mission-plan">
                     <strong>Architect plan</strong>
                     <p>{mission.plan.summary}</p>
@@ -585,6 +586,7 @@ export default function CityDashboard({
                       <GitBranch size={13}/>{executingMissionId === mission.id ? "Builder is preparing a branch…" : "Approve & implement"}
                     </button>
                   )}
+                  </>
                 ) : (
                   <button className="city-mission-plan-action" type="button" onClick={() => void planMission(mission.id)} disabled={Boolean(planningMissionId) || mission.status !== "queued"}>
                     <Sparkles size={13}/>{planningMissionId === mission.id ? "Architect is analysing…" : "Plan with Architect"}
