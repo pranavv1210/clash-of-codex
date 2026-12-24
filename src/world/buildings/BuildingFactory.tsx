@@ -144,18 +144,20 @@ function CornerStone({ x, z, height }: { x: number; z: number; height: number })
 }
 
 function Door({ width, wallHeight, depth }: { width: number; wallHeight: number; depth: number }) {
+  const doorWidth = Math.max(0.58, Math.min(0.92, width * 0.2));
+  const doorHeight = Math.max(1.35, Math.min(1.8, wallHeight * 0.28));
   return (
     <group position={[0, 0.46, depth / 2 + 0.035]}>
       <mesh position={[0, 0.86, 0]}>
-        <boxGeometry args={[0.82, 1.68, 0.12]} />
+        <boxGeometry args={[doorWidth, doorHeight, 0.12]} />
         <meshStandardMaterial color={worldPalette.wood} roughness={0.92} />
       </mesh>
-      <mesh position={[0, 1.66, 0]}>
-        <sphereGeometry args={[0.41, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2]} />
+      <mesh position={[0, doorHeight, 0]}>
+        <sphereGeometry args={[doorWidth / 2, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2]} />
         <meshStandardMaterial color={worldPalette.wood} roughness={0.92} />
       </mesh>
       <mesh position={[0, 0.84, 0.072]}>
-        <boxGeometry args={[0.06, 1.45, 0.025]} />
+        <boxGeometry args={[0.06, doorHeight * 0.86, 0.025]} />
         <meshStandardMaterial color={worldPalette.amber} metalness={0.5} roughness={0.4} />
       </mesh>
       <mesh position={[0.25, 0.9, 0.1]}>
@@ -240,7 +242,7 @@ function CastleKeep({ width, depth, wallHeight, banner }: { width: number; depth
         </mesh>
         <mesh position={[0.36, 0.96, 0]} rotation={[0, 0, -0.04]}>
           <planeGeometry args={[0.75, 0.48]} />
-          <meshStandardMaterial color={worldPalette.alert || worldPalette.brick} side={THREE.DoubleSide} roughness={0.7} />
+          <meshStandardMaterial color={worldPalette.brick} side={THREE.DoubleSide} roughness={0.7} />
         </mesh>
       </group>
     </group>
