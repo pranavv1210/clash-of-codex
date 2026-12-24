@@ -388,3 +388,22 @@
  .city-experience .city-cloud-reveal,.city-experience .city-cloud-reveal-card,.city-experience .city-cloud,.city-experience .city-cloud-loader i{animation-duration:.01ms!important;animation-iteration-count:1!important}
  .city-experience .city-building-inspector,.city-experience .city-world-nav{transition:none!important}
 }
+
+/* Keep the compact rail navigable on short screens and keyboard accessible. */
+.city-experience .city-world-nav{max-height:calc(100svh - 112px);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(245,185,52,.35) transparent}
+.city-experience .city-world-nav::-webkit-scrollbar{width:4px}
+.city-experience .city-world-nav::-webkit-scrollbar-thumb{border-radius:99px;background:rgba(245,185,52,.35)}
+.city-experience .city-nav-toggle:focus-visible,
+.city-experience .city-world-nav>a:focus-visible,
+.city-experience .city-world-nav>button:focus-visible{outline:3px solid var(--coc-gold-light);outline-offset:2px}
+@media(min-width:761px){
+ .city-experience .city-world-nav.is-expanded{max-height:calc(100svh - 112px)}
+ .city-experience .city-page.nav-expanded .city-building-inspector{right:16px}
+}
+@media(max-width:760px){
+ .city-experience .city-world-nav{max-height:62px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;justify-content:flex-start}
+ .city-experience .city-world-nav::-webkit-scrollbar{display:none}
+ .city-experience .city-world-nav>a,.city-experience .city-world-nav>button:not(.city-nav-toggle){flex:0 0 45px}
+ .city-experience .city-world-nav>a span,.city-experience .city-world-nav>button:not(.city-nav-toggle) span{display:none!important}
+ .city-experience .city-nav-toggle{flex:0 0 36px}
+}
