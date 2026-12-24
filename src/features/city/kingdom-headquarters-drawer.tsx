@@ -1,7 +1,6 @@
 "use client";
 
 import { ArrowRight, Castle, GitBranch, Monitor, RefreshCw, ScrollText, ShieldCheck, Sparkles, Users, Workflow } from "lucide-react";
-import type { RepositoryCity } from "@/lib/github";
 
 type AgentSummary = { enabled: boolean; configuration_status: string; activity_status?: string | null };
 type MissionSummary = { status: string; plan?: { approvalRequired?: boolean } | null };
@@ -14,7 +13,7 @@ export default function KingdomHeadquartersDrawer({
   open, city, agents, missions, providers, runtimeDevices, scanning, onClose, onOpen, onRescan,
 }: {
   open: boolean;
-  city: RepositoryCity;
+  city: { fullName: string; defaultBranch: string; visibility: string; scannedAt: string; fileCount: number; directoryCount: number; districts: unknown[] };
   agents: AgentSummary[];
   missions: MissionSummary[];
   providers: ProviderSummary[];
@@ -28,7 +27,7 @@ export default function KingdomHeadquartersDrawer({
   const workingAgents = agents.filter((agent) => agent.activity_status === "working").length;
   const openMissions = missions.filter((mission) => !["completed", "failed", "cancelled"].includes(mission.status)).length;
   const approvalMissions = missions.filter((mission) => mission.status === "awaiting_approval" || (mission.status === "planned" && mission.plan?.approvalRequired)).length;
-  const configuredProviders = providers.filter((provider) => provider.configured && provider.enabled).length;
+  const configuredProviders = providers.filter((provider) => provider.configured).length;
   const onlineDevices = runtimeDevices.filter((device) => device.online && !device.revoked_at).length;
 
   return (
