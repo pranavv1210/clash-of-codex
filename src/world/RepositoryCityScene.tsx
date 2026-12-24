@@ -21,6 +21,8 @@ import {
   districtIslandSize,
   filesForDistrict,
   layoutDistrictFiles,
+  workerHomePosition,
+  workerWorkPosition,
 } from "./repository-city-model";
 
 type District = RepositoryCity["districts"][number];
@@ -186,6 +188,7 @@ function RepositoryWorld({
   quality,
   agents,
   onAgent,
+  onReady,
 }: {
   city: RepositoryCity;
   onDistrict: (name: string) => void;
@@ -193,8 +196,13 @@ function RepositoryWorld({
   quality: QualityTier;
   agents: WorldAgent[];
   onAgent: (id: string) => void;
+  onReady: () => void;
 }) {
   const districts = city.districts;
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(onReady);
+    return () => window.cancelAnimationFrame(frame);
+  }, [onReady]);
   const positions = useMemo(
     () => districts.map((_, index) => districtIslandPosition(index, districts.length)),
     [districts],
@@ -315,8 +323,8 @@ function RepositoryWorld({
         enableDamping
         dampingFactor={0.075}
         target={[0, 1.5, 0]}
-        minDistance={quality === "low" ? 34 : 24}
-        maxDistance={quality === "low" ? 168 : 150}
+        minDistance={quality === "low" ? 38 : 34}
+        maxDistance={quality === "low" ? 128 : 118}
         minPolarAngle={0.16}
         maxPolarAngle={Math.PI / 2.12}
         rotateSpeed={quality === "low" ? 0.52 : 0.62}
@@ -333,12 +341,14 @@ export default function RepositoryCityScene({
   onFile,
   agents = [],
   onAgent = () => undefined,
+  onReady = () => undefined,
 }: {
   city: RepositoryCity;
   onDistrict: (name: string) => void;
   onFile: (path: string, district: string) => void;
   agents?: WorldAgent[];
   onAgent?: (id: string) => void;
+  onReady?: () => void;
 }) {
   const [profile, setProfile] = useState<RenderProfile>({
     tier: "medium",
@@ -365,10 +375,10 @@ export default function RepositoryCityScene({
     return () => window.removeEventListener("resize", updateProfile);
   }, []);
 
-  const ringRadius = city.districts.length > 9 ? 34 : city.districts.length > 7 ? 28 : 24;
+  const ringRadius = city.districts.length > 9 ? 28 : city.districts.length > 7 ? 24 : 20;
   const cameraDistance = profile.touch
-    ? Math.max(132, ringRadius * 3.55)
-    : Math.max(104, ringRadius * 3.1);
+    ? Math.max(98, ringRadius * 3.0)
+    : Math.max(88, ringRadius * 2.75);
   const cameraPosition: [number, number, number] = [
     cameraDistance * 0.55,
     cameraDistance * 0.63,
@@ -381,7 +391,7 @@ export default function RepositoryCityScene({
       dpr={profile.dpr}
       camera={{
         position: cameraPosition,
-        fov: profile.touch ? 49 : 44,
+        fov: profile.touch ? 48 : 43,
         near: 0.1,
         far: 280,
       }}
@@ -403,6 +413,7 @@ export default function RepositoryCityScene({
           quality={profile.tier}
           agents={agents}
           onAgent={onAgent}
+          onReady={onReady}
         />
       </Suspense>
     </Canvas>
