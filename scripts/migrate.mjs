@@ -12,6 +12,7 @@ try {
     "supabase/migrations/202612240001_kingdom_missions.sql",
     "supabase/migrations/202612240002_agents_providers.sql",
     "supabase/migrations/202612240003_mission_planning.sql",
+    "supabase/migrations/202612240004_mission_pull_requests.sql",
   ]) {
     await pool.query(readFileSync(migration, "utf8"));
     console.log(`Applied ${migration}.`);
