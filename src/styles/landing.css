@@ -114,7 +114,7 @@ html:has(.cc-landing){scroll-behavior:smooth;scroll-padding-top:72px}
 .cc-district-tabs button.active{color:#111927}
 .cc-district-showcase{min-height:460px}
 .cc-district-image{min-height:460px;background:#172b3d}
-.cc-district-scene{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#31556a,#162333 75%)}
+.cc-district-scene{position:absolute;inset:0;overflow:hidden;background:linear-gradient(180deg,rgba(17,32,48,.04),rgba(17,32,48,.32)),url("/stitch/kingdom-castle.webp") center 48%/cover no-repeat;transition:background-position .7s ease}
 .cc-district-scene canvas{pointer-events:none}
 .cc-image-corner-tag{z-index:2}
 .cc-district-card{background:#26364B;border-color:#4A5D73;color:#F3F0E8}
@@ -124,7 +124,7 @@ html:has(.cc-landing){scroll-behavior:smooth;scroll-padding-top:72px}
 .cc-district-data code{color:#9BD4F0}
 .cc-tabs-foot{color:#AAB8C8}
 .cc-intel-art{min-height:420px;background:#172b3d}
-.cc-intel-world{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#31556a,#162333 75%)}
+.cc-intel-world{position:absolute;inset:0;overflow:hidden;background:linear-gradient(180deg,rgba(10,20,35,.18),rgba(10,20,35,.62)),url("/stitch/kingdom-castle.webp") center 56%/cover no-repeat;filter:saturate(.82)}
 .cc-intel-world canvas{pointer-events:none}
 .cc-intel-overlay{z-index:2}
 .cc-final-cta{position:relative;overflow:hidden}
