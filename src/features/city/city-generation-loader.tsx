@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Building2, Castle, Clock3, Cloud, Sparkles } from "lucide-react";
 import "./city.css";
 import "./stitch-kingdom.css";
+import "./city-generation-loader.css";
 
 function formatElapsed(seconds: number) {
   const minutes = Math.floor(seconds / 60);
