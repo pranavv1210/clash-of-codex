@@ -14,6 +14,7 @@ import {
   GitBranch,
   GitFork,
   LockKeyhole,
+  BookOpen,
   Map,
   Monitor,
   RefreshCw,
@@ -34,6 +35,7 @@ import "./stitch-kingdom.css";
 import CodeForgeDrawer from "./code-forge-drawer";
 import KingdomActivityDrawer from "./kingdom-activity-drawer";
 import KingdomHeadquartersDrawer from "./kingdom-headquarters-drawer";
+import KnowledgeAcademyDrawer from "./knowledge-academy-drawer";
 
 const RepositoryCityScene = dynamic(
   () => import("@/world/RepositoryCityScene"),
@@ -106,6 +108,7 @@ export default function CityDashboard({
   const [providersOpen, setProvidersOpen] = useState(false);  const [runtimeOpen, setRuntimeOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [headquartersOpen, setHeadquartersOpen] = useState(false);
+  const [knowledgeOpen, setKnowledgeOpen] = useState(false);
   const [runtimeDevices, setRuntimeDevices] = useState<RuntimeDeviceRecord[]>([]);
   const [runtimeLoading, setRuntimeLoading] = useState(false);
   const [runtimeError, setRuntimeError] = useState("");
@@ -582,11 +585,12 @@ export default function CityDashboard({
     setRuntimeOpen(false);
     setSettingsOpen(false);
     setHeadquartersOpen(false);
+    setKnowledgeOpen(false);
     setCommandCentreOpen(false);
     setHudPanel(null);
   };
 
-  const openDrawer = (panel: "missions" | "agents" | "checks" | "deployments" | "codeForge" | "activity" | "providers" | "runtime" | "settings" | "command" | "headquarters") => {
+  const openDrawer = (panel: "missions" | "agents" | "checks" | "deployments" | "codeForge" | "activity" | "providers" | "runtime" | "settings" | "command" | "headquarters" | "knowledge") => {
     const isOpen = panel === "missions" ? missionsOpen
       : panel === "agents" ? agentsOpen
       : panel === "checks" ? checksOpen
@@ -597,6 +601,7 @@ export default function CityDashboard({
       : panel === "runtime" ? runtimeOpen
       : panel === "settings" ? settingsOpen
       : panel === "headquarters" ? headquartersOpen
+      : panel === "knowledge" ? knowledgeOpen
       : commandCentreOpen;
     closeAllDrawers();
     const next = !isOpen;
@@ -610,6 +615,7 @@ export default function CityDashboard({
     else if (panel === "runtime") setRuntimeOpen(next);
     else if (panel === "settings") setSettingsOpen(next);
     else if (panel === "headquarters") setHeadquartersOpen(next);
+    else if (panel === "knowledge") setKnowledgeOpen(next);
     else setCommandCentreOpen(next);
   };
 
@@ -921,6 +927,7 @@ export default function CityDashboard({
           <p className="city-mission-disclaimer">Only deployments recorded through GitHub are shown. Hosting providers that do not publish GitHub Deployment records will not appear here.</p>
         </aside>
 
+        <KnowledgeAcademyDrawer open={knowledgeOpen} city={city} onClose={() => setKnowledgeOpen(false)} />
         <CodeForgeDrawer open={codeForgeOpen} repositoryId={repositoryId || ""} onClose={() => setCodeForgeOpen(false)} />
         <KingdomActivityDrawer open={activityOpen} repositoryId={repositoryId || ""} onClose={() => setActivityOpen(false)} />
 
@@ -1277,6 +1284,9 @@ export default function CityDashboard({
           </button>
           <button type="button" className={checksOpen ? "active" : ""} onClick={() => openDrawer("checks")} aria-expanded={checksOpen}>
             <ShieldCheck size={17} /><span>Testing Arena</span>
+          </button>
+          <button type="button" className={knowledgeOpen ? "active" : ""} onClick={() => openDrawer("knowledge")} aria-expanded={knowledgeOpen}>
+            <BookOpen size={17}/><span>Knowledge Academy</span>
           </button>
           <button type="button" className={deploymentsOpen ? "active" : ""} onClick={() => openDrawer("deployments")} aria-expanded={deploymentsOpen}>
             <GitBranch size={17} /><span>Deployment Dock</span>
