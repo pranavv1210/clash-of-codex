@@ -44,7 +44,7 @@ export default function KingdomActivityDrawer({ open, repositoryId, onClose }: {
   return (
     <aside className={`city-drawer city-drawer-activity ${open ? "is-open" : ""}`} aria-hidden={!open}>
       <div className="city-drawer-head">
-        <div><span className="label">PERSISTED MISSION EVENT LOG</span><h2>Kingdom Activity</h2></div>
+        <div><span className="label">PERSISTED MISSION EVENT LOG</span><h2>Royal Dispatch &amp; Alerts</h2></div>
         <button className="city-drawer-close" type="button" onClick={onClose} aria-label="Close Kingdom Activity"><X size={16}/></button>
       </div>
       <p className="city-building-intro">A chronological record of events stored by the mission system. This feed refreshes while open.</p>
