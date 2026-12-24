@@ -68,6 +68,7 @@ export default function CityDashboard({
   const [tab, setTab] = useState<"overview" | "files">("overview");
   const [hudPanel, setHudPanel] = useState<HudPanel>(null);
   const [mobileNoticeVisible, setMobileNoticeVisible] = useState(true);
+  const [commandCentreOpen, setCommandCentreOpen] = useState(false);
   const [missionsOpen, setMissionsOpen] = useState(false);
   const [missions, setMissions] = useState<MissionRecord[]>([]);
   const [missionDraft, setMissionDraft] = useState("");
@@ -558,6 +559,42 @@ export default function CityDashboard({
           <div className="city-drawer-foot"><Activity size={13}/> Scanned {new Date(city.scannedAt).toLocaleString()} · {city.scannedCommit.slice(0, 7)}</div>
         </aside>
 
+        <aside className={`city-drawer city-drawer-command ${commandCentreOpen ? "is-open" : ""}`} aria-hidden={!commandCentreOpen}>
+          <div className="city-drawer-head">
+            <div><span className="label">STRATEGIC COMMAND</span><h2>Command Centre</h2></div>
+            <button className="city-drawer-close" type="button" onClick={() => setCommandCentreOpen(false)} aria-label="Close Command Centre"><X size={16}/></button>
+          </div>
+          <p className="city-command-intro">Issue a real engineering mission to your kingdom. Commands are saved as repository missions; Architect plans and execution states below come from your live mission records.</p>
+          <form className="city-mission-create city-command-create" onSubmit={createMission}>
+            <label htmlFor="city-command-centre-input">What should the Architect plan?</label>
+            <textarea id="city-command-centre-input" value={missionDraft} onChange={(event) => setMissionDraft(event.target.value)} placeholder="Describe the software outcome you want…" rows={4} maxLength={10000}/>
+            <button type="submit" disabled={!missionDraft.trim() || missionSaving}><Send size={14}/>{missionSaving ? "Saving mission…" : "Issue command"}</button>
+          </form>
+          {missionError && <p className="city-mission-error" role="alert">{missionError}</p>}
+          <div className="city-mission-list-head"><span>LIVE KINGDOM OPERATIONS</span><button type="button" onClick={() => void loadMissions()} disabled={missionLoading}>{missionLoading ? "Refreshing…" : "Refresh"}</button></div>
+          <div className="city-command-history">
+            {missions.map((mission) => (
+              <article className="city-command-entry" key={mission.id}>
+                <div className="city-command-entry-head">
+                  <span className="city-command-entry-marker"><Sparkles size={13}/></span>
+                  <div><strong>{mission.title}</strong><small>{new Date(mission.created_at).toLocaleString()} · {mission.execution_mode.toUpperCase()}</small></div>
+                  <span className={"city-mission-status status-" + mission.status}>{missionStatusLabel(mission.status)}</span>
+                </div>
+                <p>{mission.description}</p>
+                {mission.plan ? (
+                  <div className="city-command-plan"><b>ARCHITECT PLAN</b><span>{mission.plan.summary}</span><small>{mission.plan.steps.length} planned steps · {mission.plan.affectedFiles.length} affected files</small></div>
+                ) : mission.status === "queued" ? (
+                  <button className="city-mission-plan-action" type="button" onClick={() => void planMission(mission.id)} disabled={Boolean(planningMissionId)}><Sparkles size={13}/>{planningMissionId === mission.id ? "Architect is analysing…" : "Ask Architect to plan"}</button>
+                ) : null}
+                {mission.pull_request_url && <a className="city-mission-pr-link" href={mission.pull_request_url} target="_blank" rel="noreferrer"><GitBranch size={13}/> Pull request #{mission.pull_request_number || ""}<ArrowUpRight size={12}/></a>}
+              </article>
+            ))}
+            {!missionLoading && missions.length === 0 && <p className="city-mission-empty">No commands have been issued in this kingdom yet. Your first command will appear here after it is saved.</p>}
+            {missionLoading && missions.length === 0 && <p className="city-mission-empty">Loading persisted kingdom operations…</p>}
+          </div>
+          <p className="city-mission-disclaimer">This view reflects persisted missions and Architect plans. It does not invent chat messages, worker activity or execution progress.</p>
+        </aside>
+
         <aside className={`city-drawer city-drawer-missions ${missionsOpen ? "is-open" : ""}`} aria-hidden={!missionsOpen}>
           <div className="city-drawer-head">
             <div><span className="label">KINGDOM QUESTS</span><h2>Mission Board</h2></div>
@@ -730,7 +767,10 @@ export default function CityDashboard({
         <form className="city-command-composer" onSubmit={createMission}>
           <div className="city-command-composer-top">
             <span><Sparkles size={13}/> COMMAND YOUR KINGDOM</span>
-            <button type="button" onClick={() => setMissionsOpen(true)}><ScrollText size={13}/> Mission Board ({missions.length})</button>
+            <div className="city-command-actions">
+              <button type="button" onClick={() => { setCommandCentreOpen(true); setMissionsOpen(false); setAgentsOpen(false); setProvidersOpen(false); setHudPanel(null); }}><Sparkles size={13}/> Command Centre</button>
+              <button type="button" onClick={() => setMissionsOpen(true)}><ScrollText size={13}/> Mission Board ({missions.length})</button>
+            </div>
           </div>
           <div className="city-command-composer-input">
             <input value={missionDraft} onChange={(event) => setMissionDraft(event.target.value)} placeholder="Tell your kingdom what to build…" aria-label="Describe a software mission" maxLength={10000}/>
