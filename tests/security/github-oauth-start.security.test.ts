@@ -17,7 +17,7 @@ vi.mock("@/lib/security", () => ({
   ...mocks,
 }));
 
-import { GET } from "@/app/api/auth/github/start/route";
+import { GET } from "../../src/app/api/auth/github/start/route";
 
 describe("GitHub OAuth initiation security", () => {
   beforeEach(() => {
