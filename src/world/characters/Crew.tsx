@@ -62,7 +62,7 @@ export function CrewStandIn({
     <group ref={root} position={position} scale={0.78} onClick={(event) => { event.stopPropagation(); onSelect?.(); }} onPointerOver={() => { document.body.style.cursor = "pointer"; }} onPointerOut={() => { document.body.style.cursor = "auto"; }}>
       <mesh position={[0, 0.16, 0]} receiveShadow rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[0.43, 20]} />
-        <meshBasicMaterial color={worldPalette.amber} transparent opacity={0.18} depthWrite={false} />
+        <meshBasicMaterial color={activityStatus === "working" ? worldPalette.success : activityStatus === "needs_setup" ? worldPalette.amber : worldPalette.glass} transparent opacity={0.22} depthWrite={false} />
       </mesh>
       <mesh position={[0, 0.65, 0]} castShadow>
         <capsuleGeometry args={[0.2, 0.58, 6, 10]} />
@@ -76,6 +76,30 @@ export function CrewStandIn({
         <boxGeometry args={[0.22, 0.055, 0.035]} />
         <meshStandardMaterial color={worldPalette.rockDark} roughness={0.8} />
       </mesh>
+      <group position={[0, 1.22, 0.205]}>
+        {[-0.082, 0.082].map((x) => (
+          <group key={x} position={[x, 0.025, 0]}>
+            <mesh><sphereGeometry args={[0.052, 10, 8]} /><meshStandardMaterial color={worldPalette.white} roughness={0.4} /></mesh>
+            <mesh position={[0, 0, 0.039]}><sphereGeometry args={[0.026, 10, 8]} /><meshStandardMaterial color={worldPalette.rockDark} roughness={0.25} /></mesh>
+            <mesh position={[-0.008, 0.012, 0.06]}><sphereGeometry args={[0.009, 8, 6]} /><meshBasicMaterial color={worldPalette.white} /></mesh>
+          </group>
+        ))}
+        <mesh position={[0, -0.1, 0.015]} scale={[0.065, 0.022, 0.018]}>
+          <sphereGeometry args={[1, 10, 8]} /><meshStandardMaterial color={worldPalette.wood} />
+        </mesh>
+      </group>
+      {[-1, 1].map((side) => (
+        <group key={side} position={[side * 0.23, 0.8, 0]} rotation={[0, 0, side * -0.28]}>
+          <mesh castShadow><capsuleGeometry args={[0.075, 0.34, 4, 8]} /><meshStandardMaterial color={color} roughness={0.76} /></mesh>
+          <mesh position={[0, -0.22, 0.025]}><sphereGeometry args={[0.085, 8, 8]} /><meshStandardMaterial color={worldPalette.rockLight} roughness={0.8} /></mesh>
+        </group>
+      ))}
+      {[-1, 1].map((side) => (
+        <group key={side} position={[side * 0.105, 0.21, 0.02]}>
+          <mesh castShadow><capsuleGeometry args={[0.075, 0.2, 4, 8]} /><meshStandardMaterial color={worldPalette.rockDark} roughness={0.86} /></mesh>
+          <mesh position={[0, -0.13, 0.065]} castShadow><boxGeometry args={[0.18, 0.11, 0.26]} /><meshStandardMaterial color={worldPalette.wood} roughness={0.82} /></mesh>
+        </group>
+      ))}
       {role === "Architect" && (
         <group position={[0, 1.46, 0]}>
           <mesh><coneGeometry args={[0.3, 0.48, 5]} /><meshStandardMaterial color={worldPalette.glass} roughness={0.72} /></mesh>
