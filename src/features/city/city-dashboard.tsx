@@ -44,6 +44,7 @@ const RepositoryCityScene = dynamic(
 type HudPanel = "districts" | "intel" | null;
 type MissionPlan = { summary: string; steps: Array<{ title: string; description: string; role: string }>; affectedFiles: string[]; risks: string[]; approvalRequired: boolean };
 type MissionRecord = { id: string; title: string; description: string; status: string; priority: string; execution_mode: string; created_at: string; plan?: MissionPlan | null; execution_branch?: string | null; pull_request_url?: string | null; pull_request_number?: number | null };
+type MissionCheckState = { summary: { state: string; total: number; completed: number; failures: number; pending: number }; checks: Array<{ id: number; name: string; status: string; conclusion: string | null; url: string | null }> };
 type AgentRecord = { id: string; role: string; display_name: string; description: string; enabled: boolean; model_id: string | null; provider_connection_id: string | null; provider_name: string | null; provider_type: string | null; configuration_status: string; activity_status?: string; current_mission_title?: string | null };
 type ProviderRecord = { id: string; provider_type: string; name: string; api_base_url: string; enabled: boolean; configured: boolean };
 type ProviderModel = { id: string; name: string };
@@ -77,6 +78,7 @@ export default function CityDashboard({
   const [planningMissionId, setPlanningMissionId] = useState("");
   const [executingMissionId, setExecutingMissionId] = useState("");
   const [missionError, setMissionError] = useState("");
+  const [missionChecks, setMissionChecks] = useState<Record<string, MissionCheckState>>({});
   const [agentsOpen, setAgentsOpen] = useState(false);
   const [agents, setAgents] = useState<AgentRecord[]>([]);
   const [agentsLoading, setAgentsLoading] = useState(false);
@@ -189,6 +191,38 @@ export default function CityDashboard({
       setExecutingMissionId("");
     }
   };
+
+
+  const loadMissionChecks = useCallback(async (missionId: string) => {
+    if (!repositoryId) return;
+    try {
+      const response = await fetch("/api/city/" + repositoryId + "/missions/" + missionId + "/checks", { cache: "no-store" });
+      const data = (await response.json()) as MissionCheckState & { error?: string };
+      if (!response.ok) throw new Error(data.error || "GitHub checks are unavailable.");
+      setMissionChecks((current) => ({ ...current, [missionId]: data }));
+    } catch (cause) {
+      setMissionError(cause instanceof Error ? cause.message : "GitHub checks are unavailable.");
+    }
+  }, [repositoryId]);
+
+  const pullRequestMissionIds = missions.filter((mission) => Boolean(mission.pull_request_url)).map((mission) => mission.id).join(",");
+  useEffect(() => {
+    if (!repositoryId || !pullRequestMissionIds) return;
+    let active = true;
+    const refresh = async () => {
+      const ids = pullRequestMissionIds.split(",");
+      await Promise.all(ids.map(async (missionId) => {
+        try {
+          const response = await fetch("/api/city/" + repositoryId + "/missions/" + missionId + "/checks", { cache: "no-store" });
+          const data = (await response.json()) as MissionCheckState;
+          if (response.ok && active) setMissionChecks((current) => ({ ...current, [missionId]: data }));
+        } catch { /* Keep the last verified result while GitHub is unavailable. */ }
+      }));
+    };
+    void refresh();
+    const timer = window.setInterval(() => void refresh(), 20000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [repositoryId, pullRequestMissionIds]);
 
   const missionStatusLabel = (status: string) => status.replaceAll("_", " ").toUpperCase();
 
@@ -588,6 +622,14 @@ export default function CityDashboard({
                   <button className="city-mission-plan-action" type="button" onClick={() => void planMission(mission.id)} disabled={Boolean(planningMissionId)}><Sparkles size={13}/>{planningMissionId === mission.id ? "Architect is analysing…" : "Ask Architect to plan"}</button>
                 ) : null}
                 {mission.pull_request_url && <a className="city-mission-pr-link" href={mission.pull_request_url} target="_blank" rel="noreferrer"><GitBranch size={13}/> Pull request #{mission.pull_request_number || ""}<ArrowUpRight size={12}/></a>}
+                {mission.pull_request_url && missionChecks[mission.id] && (
+                  <div className={"city-ci-summary state-" + missionChecks[mission.id].summary.state}>
+                    <span>GITHUB CI</span>
+                    <strong>{missionChecks[mission.id].summary.state.toUpperCase()}</strong>
+                    <small>{missionChecks[mission.id].summary.completed}/{missionChecks[mission.id].summary.total} complete · {missionChecks[mission.id].summary.failures} failed · {missionChecks[mission.id].summary.pending} pending</small>
+                    <button type="button" onClick={() => void loadMissionChecks(mission.id)}>Refresh checks</button>
+                  </div>
+                )}
               </article>
             ))}
             {!missionLoading && missions.length === 0 && <p className="city-mission-empty">No commands have been issued in this kingdom yet. Your first command will appear here after it is saved.</p>}
