@@ -5,11 +5,12 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { worldPalette } from "../palette";
 
-export type CrewRole = "Architect" | "Builder" | "Researcher" | "Tester" | "Reviewer" | "DevOps";
+export type CrewRole = "Architect" | "Builder" | "Engineer" | "Researcher" | "Tester" | "Reviewer" | "DevOps";
 
 const colors: Record<CrewRole, string> = {
   Architect: worldPalette.glass,
   Builder: worldPalette.brick,
+  Engineer: worldPalette.brick,
   Researcher: worldPalette.studio,
   Tester: worldPalette.success,
   Reviewer: worldPalette.rockDark,
@@ -19,12 +20,12 @@ const colors: Record<CrewRole, string> = {
 export function CrewStandIn({
   role,
   position,
-  name,
+  name = role,
   onSelect,
 }: {
   role: CrewRole;
   position: [number, number, number];
-  name: string;
+  name?: string;
   onSelect?: () => void;
 }) {
   const root = useRef<THREE.Group>(null);
