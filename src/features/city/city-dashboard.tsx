@@ -45,7 +45,7 @@ type HudPanel = "districts" | "intel" | null;
 type MissionPlan = { summary: string; steps: Array<{ title: string; description: string; role: string }>; affectedFiles: string[]; risks: string[]; approvalRequired: boolean };
 type MissionRecord = { id: string; title: string; description: string; status: string; priority: string; execution_mode: string; created_at: string; plan?: MissionPlan | null; execution_branch?: string | null; pull_request_url?: string | null; pull_request_number?: number | null };
 type MissionCheckState = { summary: { state: string; total: number; completed: number; failures: number; pending: number }; checks: Array<{ id: number; name: string; status: string; conclusion: string | null; url: string | null }> };
-type AgentRecord = { id: string; role: string; display_name: string; description: string; enabled: boolean; model_id: string | null; provider_connection_id: string | null; provider_name: string | null; provider_type: string | null; configuration_status: string; activity_status?: string; current_mission_title?: string | null };
+type AgentRecord = { id: string; role: string; display_name: string; description: string; enabled: boolean; model_id: string | null; provider_connection_id: string | null; provider_name: string | null; provider_type: string | null; configuration_status: string; activity_status?: "working" | "available" | "needs_setup" | "disabled"; current_mission_title?: string | null };
 type ProviderRecord = { id: string; provider_type: string; name: string; api_base_url: string; enabled: boolean; configured: boolean };
 type ProviderModel = { id: string; name: string };
 
