@@ -419,3 +419,10 @@
  .city-experience .city-mission-list { max-height:30svh; }
 }
 @media(prefers-reduced-motion:reduce) { .city-experience .city-command-composer-input button { transition:none; } }
+
+/* In-world worker nameplates are selectable, data-backed actors. */
+.repo-city-worker-label { display:flex; flex-direction:column; align-items:center; gap:2px; min-width:72px; padding:5px 9px; border:2px solid var(--coc-outline); border-radius:999px; background:var(--coc-cream); color:var(--coc-ink); box-shadow:0 3px 0 var(--coc-outline),0 8px 18px rgba(23,35,46,.18); cursor:pointer; white-space:nowrap; transition:transform 150ms ease,box-shadow 150ms ease; }
+.repo-city-worker-label strong { font:800 9px var(--font-manrope),sans-serif; }
+.repo-city-worker-label span { color:var(--coc-wood-panel); font:700 7px var(--font-jetbrains-mono),monospace; text-transform:uppercase; letter-spacing:.04em; }
+.repo-city-worker-label:hover { transform:translateY(-2px); box-shadow:0 4px 0 var(--coc-outline),0 12px 20px rgba(23,35,46,.22); }
+@media(prefers-reduced-motion:reduce) { .repo-city-worker-label { transition:none; } }

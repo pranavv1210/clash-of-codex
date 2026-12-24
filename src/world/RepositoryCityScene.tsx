@@ -13,6 +13,7 @@ import { Lighting } from "./lighting/Lighting";
 import { Nature } from "./nature/Nature";
 import { Airship, CargoDrone } from "./vehicles/Vehicles";
 import { Sky } from "./sky/Sky";
+import { CrewStandIn, type CrewRole } from "./characters/Crew";
 import { worldPalette } from "./palette";
 import { selectRenderProfile, type QualityTier, type RenderProfile } from "./quality/tiers";
 import {
@@ -24,6 +25,7 @@ import {
 
 type District = RepositoryCity["districts"][number];
 type CityFile = RepositoryCity["files"][number];
+type WorldAgent = { id: string; role: string; display_name: string; enabled: boolean; configuration_status: string };
 
 function archetypeFor(file: CityFile, index: number, isHeadquarters: boolean): Archetype {
   if (isHeadquarters && index === 0) return "hq";
@@ -182,11 +184,15 @@ function RepositoryWorld({
   onDistrict,
   onFile,
   quality,
+  agents,
+  onAgent,
 }: {
   city: RepositoryCity;
   onDistrict: (name: string) => void;
   onFile: (path: string, district: string) => void;
   quality: QualityTier;
+  agents: WorldAgent[];
+  onAgent: (id: string) => void;
 }) {
   const districts = city.districts;
   const positions = useMemo(
@@ -240,7 +246,14 @@ function RepositoryWorld({
           quality={quality}
         />
       ))}
-      {districts.length === 0 && (
+      {agents.map((agent, index) => {
+        const angle = (index / Math.max(agents.length, 1)) * Math.PI * 2 - Math.PI / 2;
+        const point: [number, number, number] = [Math.cos(angle) * 15, 0.5, Math.sin(angle) * 15];
+        const role = ({ architect: "Architect", builder: "Builder", researcher: "Researcher", tester: "Tester", reviewer: "Reviewer", devops: "DevOps" } as Record<string, CrewRole>)[agent.role];
+        if (!role) return null;
+        return <CrewStandIn key={agent.id} role={role} name={agent.display_name} position={point} onSelect={() => onAgent(agent.id)} />;
+      })}
+            {districts.length === 0 && (
         <Html center position={[0, 6, 0]}>
           <div className="repo-city-empty">No source files found in this repository snapshot.</div>
         </Html>
@@ -275,10 +288,14 @@ export default function RepositoryCityScene({
   city,
   onDistrict,
   onFile,
+  agents = [],
+  onAgent = () => undefined,
 }: {
   city: RepositoryCity;
   onDistrict: (name: string) => void;
   onFile: (path: string, district: string) => void;
+  agents?: WorldAgent[];
+  onAgent?: (id: string) => void;
 }) {
   const [profile, setProfile] = useState<RenderProfile>({
     tier: "medium",
@@ -341,6 +358,8 @@ export default function RepositoryCityScene({
           onDistrict={onDistrict}
           onFile={onFile}
           quality={profile.tier}
+          agents={agents}
+          onAgent={onAgent}
         />
       </Suspense>
     </Canvas>
