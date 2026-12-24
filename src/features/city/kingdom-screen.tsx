@@ -23,6 +23,15 @@ type MissionPlan = {
   risks: string[];
   approvalRequired: boolean;
 };
+type ForgeFile = {
+  filename: string;
+  status: string;
+  additions: number;
+  deletions: number;
+  changes: number;
+  patch: string | null;
+  blob_url: string;
+};
 type Mission = {
   id: string; title: string; description: string; status: string; priority: string;
   execution_mode: string; created_at: string; plan?: MissionPlan | null;
@@ -165,6 +174,12 @@ export default function KingdomScreen({ city, screen, initialError = "" }: { cit
   const [missionFilter, setMissionFilter] = useState("active");
   const [search, setSearch] = useState("");
   const [showMissionComposer, setShowMissionComposer] = useState(false);
+  const [forgeMissionId, setForgeMissionId] = useState("");
+  const [forgeFiles, setForgeFiles] = useState<ForgeFile[]>([]);
+  const [forgeSelectedPath, setForgeSelectedPath] = useState("");
+  const [forgeLoading, setForgeLoading] = useState(false);
+  const [forgeMessage, setForgeMessage] = useState("");
+  const [forgePullRequestUrl, setForgePullRequestUrl] = useState("");
 
   const repoId = city?.id || "";
   const base = "/api/city/" + repoId;
@@ -217,6 +232,56 @@ export default function KingdomScreen({ city, screen, initialError = "" }: { cit
     const interval = window.setInterval(() => void load(true), screen === "missions" || screen === "overview" || screen === "notifications" ? 10000 : screen === "agents" ? 15000 : 30000);
     return () => window.clearInterval(interval);
   }, [load, screen]);
+
+  const forgeMissions = useMemo(
+    () => missions.filter((mission) => mission.plan || mission.execution_branch || mission.pull_request_number),
+    [missions],
+  );
+
+  useEffect(() => {
+    if (screen !== "forge") return;
+    if (!forgeMissions.length) {
+      setForgeMissionId("");
+      setForgeFiles([]);
+      setForgeSelectedPath("");
+      setForgePullRequestUrl("");
+      setForgeMessage("");
+      return;
+    }
+    if (!forgeMissions.some((mission) => mission.id === forgeMissionId)) {
+      setForgeMissionId(forgeMissions[0].id);
+    }
+  }, [screen, forgeMissions, forgeMissionId]);
+
+  useEffect(() => {
+    if (screen !== "forge" || !forgeMissionId) return;
+    const controller = new AbortController();
+    const selected = missions.find((mission) => mission.id === forgeMissionId);
+    setForgeLoading(true);
+    setForgeMessage("");
+    setForgeFiles([]);
+    setForgeSelectedPath("");
+    setForgePullRequestUrl(selected?.pull_request_url || "");
+    void fetch(base + "/forge?missionId=" + encodeURIComponent(forgeMissionId), {
+      cache: "no-store",
+      signal: controller.signal,
+    })
+      .then(responseJson<{ files: ForgeFile[]; message: string | null; mission: Mission }>)
+      .then((data) => {
+        setForgeFiles(data.files || []);
+        setForgeMessage(data.message || "");
+        setForgePullRequestUrl(data.mission.pull_request_url || "");
+        setForgeSelectedPath(data.files[0]?.filename || "");
+      })
+      .catch((cause: unknown) => {
+        if (cause instanceof Error && cause.name === "AbortError") return;
+        setForgeMessage(cause instanceof Error ? cause.message : "The pull request diff could not be loaded.");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setForgeLoading(false);
+      });
+    return () => controller.abort();
+  }, [base, forgeMissionId, missions, screen]);
 
   const createMission = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -322,6 +387,8 @@ export default function KingdomScreen({ city, screen, initialError = "" }: { cit
   const successfulRuns = checks.filter((run) => run.conclusion === "success").length;
   const runningRuns = checks.filter((run) => ["in_progress", "queued"].includes(run.status)).length;
   const approvals = missions.filter((mission) => mission.plan?.approvalRequired && !["completed", "failed", "cancelled"].includes(mission.status));
+  const selectedForgeMission = forgeMissions.find((mission) => mission.id === forgeMissionId) || null;
+  const selectedForgeFile = forgeFiles.find((file) => file.filename === forgeSelectedPath) || null;
   const info = SCREENS[screen];
   const ScreenIcon = info.icon;
 
@@ -458,15 +525,94 @@ export default function KingdomScreen({ city, screen, initialError = "" }: { cit
           )}
 
           {!loading && screen === "forge" && (
-            <>
-              <div className="ks-forge-banner"><span className="ks-forge-mark"><Hammer size={23}/></span><div><strong>Repository workspace</strong><p>Source paths link to the exact scanned GitHub commit. The Forge displays actual mission plans and execution references; it does not invent a diff or pretend a local editor is connected.</p></div></div>
-              <Section title="Latest engineering plans" detail="Plans returned from saved missions">
-                {missions.filter((m) => m.plan).length ? <div className="ks-card-grid">{missions.filter((m) => m.plan).slice(0,8).map((mission) => <article className="ks-plan-card" key={mission.id}><div className="ks-card-top"><span className="ks-priority">{label(mission.priority)}</span><Status value={mission.status}/></div><h3>{mission.title}</h3><p>{mission.plan?.summary}</p><strong>{mission.plan?.steps.length} planned steps</strong><div className="ks-file-pills">{mission.plan?.affectedFiles.map((file) => <a key={file} href={githubUrl(file)} target="_blank" rel="noreferrer"><FileCode2 size={12}/>{file}</a>)}</div>{mission.pull_request_url && <a className="ks-inline-link" href={mission.pull_request_url} target="_blank" rel="noreferrer">Open builder pull request <ArrowUpRight size={13}/></a>}</article>)}</div> : <Empty title="The Forge is waiting for a plan" detail="Create a mission and ask the Architect to produce a plan. Only saved plans appear here."/>}
-              </Section>
-            </>
-          )}
-
-          {!loading && screen === "academy" && (
+            <div className="ks-forge-workspace">
+              <div className="ks-forge-workspace-head">
+                <div className="ks-forge-workspace-title">
+                  <span className="ks-forge-mark"><Hammer size={23}/></span>
+                  <div>
+                    <strong>The Code Forge</strong>
+                    <p>
+                      {selectedForgeMission?.execution_branch
+                        ? "Branch: " + selectedForgeMission.execution_branch
+                        : selectedForgeMission?.title || "No Builder branch recorded"}
+                      {" · "}
+                      {selectedForgeMission?.pull_request_number
+                        ? "Pull request #" + selectedForgeMission.pull_request_number
+                        : "Pull request not opened"}
+                    </p>
+                  </div>
+                </div>
+                {forgePullRequestUrl && <a className="ks-inline-link" href={forgePullRequestUrl} target="_blank" rel="noreferrer">Open pull request <ArrowUpRight size={14}/></a>}
+              </div>
+              {forgeMissions.length > 0 && (
+                <label className="ks-forge-mission-select">
+                  <span>MISSION</span>
+                  <select value={forgeMissionId} onChange={(event) => setForgeMissionId(event.target.value)}>
+                    {forgeMissions.map((mission) => <option key={mission.id} value={mission.id}>{mission.title}</option>)}
+                  </select>
+                </label>
+              )}
+              {selectedForgeMission ? (
+                <div className="ks-forge-layout">
+                  <aside className="ks-forge-files">
+                    <div className="ks-forge-files-head">
+                      <strong>Changed Files</strong>
+                      <span>{forgeLoading ? "…" : forgeFiles.length}</span>
+                    </div>
+                    {forgeFiles.length ? (
+                      <div className="ks-forge-file-list">
+                        {forgeFiles.map((file) => (
+                          <button type="button" key={file.filename} className={forgeSelectedPath === file.filename ? "active" : ""} onClick={() => setForgeSelectedPath(file.filename)}>
+                            <span className={"ks-forge-file-status " + (file.status === "added" ? "added" : file.status === "removed" ? "removed" : "modified")}>{file.status === "added" ? "A" : file.status === "removed" ? "D" : "M"}</span>
+                            <span>{file.filename}</span>
+                            <small>+{file.additions} −{file.deletions}</small>
+                          </button>
+                        ))}
+                      </div>
+                    ) : (
+                      <Empty
+                        title={forgeLoading ? "Fetching GitHub changes" : "No changed files yet"}
+                        detail={forgeMessage || "When the Builder opens a pull request, its changed files will appear here."}
+                      />
+                    )}
+                    {selectedForgeMission.plan && (
+                      <div className="ks-forge-plan-note">
+                        <strong>Architect plan</strong>
+                        <p>{selectedForgeMission.plan.summary}</p>
+                        <small>{selectedForgeMission.plan.affectedFiles.length} expected file paths · {selectedForgeMission.plan.steps.length} steps</small>
+                      </div>
+                    )}
+                  </aside>
+                  <section className="ks-forge-diff">
+                    <div className="ks-forge-diff-head">
+                      <span><FileCode2 size={14}/>{selectedForgeFile?.filename || "Select a changed file"}</span>
+                      {selectedForgeFile && <b>+{selectedForgeFile.additions} <i>−{selectedForgeFile.deletions}</i></b>}
+                    </div>
+                    {forgeLoading ? (
+                      <div className="ks-forge-diff-loading"><span className="ks-loading-spinner"/><span>Fetching the current pull request diff from GitHub…</span></div>
+                    ) : selectedForgeFile?.patch ? (
+                      <pre className="ks-forge-patch" aria-label={"Diff for " + selectedForgeFile.filename}>
+                        {selectedForgeFile.patch.split("\n").map((line, index) => (
+                          <span key={index} className={line.startsWith("+") && !line.startsWith("+++") ? "addition" : line.startsWith("-") && !line.startsWith("---") ? "deletion" : line.startsWith("@@") ? "hunk" : ""}>{line || " "}</span>
+                        ))}
+                      </pre>
+                    ) : selectedForgeFile ? (
+                      <Empty title="GitHub did not return a text patch" detail="This file may be binary or the diff is larger than GitHub exposes inline."/>
+                    ) : (
+                      <Empty
+                        title={forgeMessage || "The Forge is ready"}
+                        detail={selectedForgeMission.pull_request_number
+                          ? "Select a changed file to inspect its real GitHub patch."
+                          : "The Architect plan is shown on the left. Dispatch the Builder from the Mission Board to create a real branch and pull request; the diff will appear here when available."}
+                      />
+                    )}
+                  </section>
+                </div>
+              ) : (
+                <Empty title="The Forge is waiting for a mission" detail="Create a mission, ask the Architect to plan it, and dispatch the Builder. The Code Forge will show the actual pull request changes here."/>
+              )}
+            </div>
+          )}          {!loading && screen === "academy" && (
             <Section title="Indexed knowledge scrolls" detail={"Documentation paths found in the latest scan · " + availableDocs.length + " files"}>
               {availableDocs.length ? <div className="ks-doc-list">{availableDocs.map((file) => <a key={file.path} href={githubUrl(file.path)} target="_blank" rel="noreferrer"><span className="ks-doc-icon"><BookOpen size={18}/></span><span><strong>{file.path}</strong><small>{file.extension} · {file.size.toLocaleString()} bytes · opens at scanned commit</small></span><ArrowUpRight size={15}/></a>)}</div> : <Empty title="No documentation files were indexed" detail="The current repository scan did not include Markdown, MDX, reStructuredText, or text documentation files."/>}
             </Section>
