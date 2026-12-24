@@ -20,6 +20,7 @@ import {
   Search,
   Send,
   ScrollText,
+  Settings2,
   ShieldCheck,
   Sparkles,
   Star,
