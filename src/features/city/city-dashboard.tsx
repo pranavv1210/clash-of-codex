@@ -949,21 +949,19 @@ export default function CityDashboard({
           <button type="button" className={tab === "overview" && !hudPanel ? "active" : ""} onClick={showWorld} aria-current={tab === "overview" && !hudPanel ? "page" : undefined}>
             <Castle size={17} /><span>Kingdom</span>
           </button>
-          <button type="button" className={missionsOpen ? "active" : ""} onClick={() => setMissionsOpen((open) => !open)} aria-expanded={missionsOpen}>
-            <ScrollText size={17} /><span>Missions</span>
-          </button>
-          <button type="button" className={agentsOpen ? "active" : ""} onClick={() => setAgentsOpen((open) => !open)} aria-expanded={agentsOpen}>
-            <Users size={17} /><span>Agents</span>
-          </button>
-          <button type="button" className={checksOpen ? "active" : ""} onClick={() => { setChecksOpen((open) => !open); setDeploymentsOpen(false); setMissionsOpen(false); setAgentsOpen(false); setProvidersOpen(false); setCommandCentreOpen(false); setHudPanel(null); }} aria-expanded={checksOpen}>
-            <ShieldCheck size={17} /><span>Testing Arena</span>
-          </button>
-          <button type="button" className={deploymentsOpen ? "active" : ""} onClick={() => { setDeploymentsOpen((open) => !open); setChecksOpen(false); setMissionsOpen(false); setAgentsOpen(false); setProvidersOpen(false); setCommandCentreOpen(false); setHudPanel(null); }} aria-expanded={deploymentsOpen}>
-            <GitBranch size={17} /><span>Deployment Dock</span>
-          </button>
-          <button type="button" className={providersOpen ? "active" : ""} onClick={() => { setProvidersOpen((open) => !open); setAgentsOpen(false); }} aria-expanded={providersOpen}>
-            <ShieldCheck size={17} /><span>Resource Vault</span>
-          </button>
+          <a href={`/city/${city.id}/products`}><Folder size={17}/><span>Products</span></a>
+          <a href={`/city/${city.id}/missions`}><ScrollText size={17}/><span>Missions</span></a>
+          <a href={`/city/${city.id}/agents`}><Users size={17}/><span>Agents</span></a>
+          <a href={`/city/${city.id}/forge`}><Sparkles size={17}/><span>Code Forge</span></a>
+          <a href={`/city/${city.id}/academy`}><FileCode2 size={17}/><span>Knowledge</span></a>
+          <a href={`/city/${city.id}/testing`}><ShieldCheck size={17}/><span>Testing Arena</span></a>
+          <a href={`/city/${city.id}/deployments`}><GitBranch size={17}/><span>Deployment Dock</span></a>
+          <a href={`/city/${city.id}/resources`}><LockKeyhole size={17}/><span>Resource Vault</span></a>
+          <a href={`/city/${city.id}/gate`}><DoorOpen size={17}/><span>Kingdom Gate</span></a>
+          <a href={`/city/${city.id}/approvals`}><ScrollText size={17}/><span>Approvals</span></a>
+          <a href={`/city/${city.id}/achievements`}><Star size={17}/><span>Achievements</span></a>
+          <a href={`/city/${city.id}/notifications`}><Activity size={17}/><span>Dispatch</span></a>
+          <a href={`/city/${city.id}/settings`}><RefreshCw size={17}/><span>Settings</span></a>
           <button type="button" className={hudPanel === "districts" ? "active" : ""} onClick={() => togglePanel("districts")} aria-expanded={hudPanel === "districts"}>
             <Map size={17} /><span>Districts</span>
           </button>
