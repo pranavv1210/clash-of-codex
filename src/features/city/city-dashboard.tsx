@@ -80,6 +80,7 @@ export default function CityDashboard({
   const [missions, setMissions] = useState<MissionRecord[]>([]);
   const [missionDraft, setMissionDraft] = useState("");
   const [missionPriority, setMissionPriority] = useState<"low" | "normal" | "high" | "critical">("normal");
+  const [missionFilter, setMissionFilter] = useState<"all" | "active" | "approval" | "completed" | "failed">("all");
   const [missionLoading, setMissionLoading] = useState(false);
   const [missionSaving, setMissionSaving] = useState(false);
   const [planningMissionId, setPlanningMissionId] = useState("");
@@ -553,6 +554,20 @@ export default function CityDashboard({
   const configuredWorkerCount = agents.filter((agent) => agent.enabled && agent.configuration_status === "available").length;
   const selectedAgentProfile = agents.find((agent) => agent.id === selectedAgentId) || agents[0] || null;
   const openMissionCount = missions.filter((mission) => !["completed", "failed", "cancelled"].includes(mission.status)).length;
+  const missionFilterCounts = {
+    all: missions.length,
+    active: missions.filter((mission) => ["queued", "planning", "planned", "running", "executing"].includes(mission.status)).length,
+    approval: missions.filter((mission) => mission.status === "awaiting_approval").length,
+    completed: missions.filter((mission) => mission.status === "completed").length,
+    failed: missions.filter((mission) => ["failed", "error"].includes(mission.status)).length,
+  };
+  const filteredMissions = missions.filter((mission) => {
+    if (missionFilter === "all") return true;
+    if (missionFilter === "active") return ["queued", "planning", "planned", "running", "executing"].includes(mission.status);
+    if (missionFilter === "approval") return mission.status === "awaiting_approval";
+    if (missionFilter === "completed") return mission.status === "completed";
+    return ["failed", "error"].includes(mission.status);
+  });
 
   const closeAllDrawers = () => {
     setMissionsOpen(false);
@@ -808,7 +823,7 @@ export default function CityDashboard({
           {missionError && <p className="city-mission-error" role="alert">{missionError}</p>}
           <div className="city-mission-list-head"><span>LIVE KINGDOM OPERATIONS</span><button type="button" onClick={() => void loadMissions()} disabled={missionLoading}>{missionLoading ? "Refreshing…" : "Refresh"}</button></div>
           <div className="city-command-history">
-            {missions.map((mission) => (
+            {filteredMissions.map((mission) => (
               <article className="city-command-entry" key={mission.id}>
                 <div className="city-command-entry-head">
                   <span className="city-command-entry-marker"><Sparkles size={13}/></span>
@@ -923,6 +938,19 @@ export default function CityDashboard({
             <button type="submit" disabled={!missionDraft.trim() || missionSaving}><Send size={14}/>{missionSaving ? "Saving…" : "Create mission"}</button>
           </form>
           <div className="city-mission-list-head"><span>RECENT MISSIONS</span><button type="button" onClick={() => void loadMissions()} disabled={missionLoading}>{missionLoading ? "Refreshing…" : "Refresh"}</button></div>
+          <div className="city-mission-filters" role="group" aria-label="Filter missions">
+            {([
+              ["all", "All"],
+              ["active", "Active"],
+              ["approval", "Needs approval"],
+              ["completed", "Completed"],
+              ["failed", "Failed"],
+            ] as const).map(([value, label]) => (
+              <button key={value} type="button" className={missionFilter === value ? "active" : ""} aria-pressed={missionFilter === value} onClick={() => setMissionFilter(value)}>
+                <span>{label}</span><b>{missionFilterCounts[value]}</b>
+              </button>
+            ))}
+          </div>
           {missionError && <p className="city-mission-error" role="alert">{missionError}</p>}
           <div className="city-mission-list">
             {missions.map((mission) => (
@@ -959,6 +987,7 @@ export default function CityDashboard({
               </article>
             ))}
             {!missionLoading && missions.length === 0 && !missionError && <p className="city-mission-empty">No missions yet. Create your first kingdom quest above.</p>}
+            {!missionLoading && missions.length > 0 && filteredMissions.length === 0 && <p className="city-mission-empty">No {missionFilter === "approval" ? "approval-required" : missionFilter} missions are currently recorded for this kingdom.</p>}
             {missionLoading && missions.length === 0 && <p className="city-mission-empty">Loading missions from your kingdom…</p>}
           </div>
           <p className="city-mission-disclaimer">Missions are saved to this repository. Planning uses your configured Architect; code execution requires an authorized runtime and explicit approval.</p>

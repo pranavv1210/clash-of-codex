@@ -252,3 +252,11 @@
 .city-experience .city-agent-detail-grid span{color:var(--coc-wood-panel);font:900 7px var(--font-manrope),sans-serif;text-transform:uppercase;letter-spacing:.04em}
 .city-experience .city-agent-detail-grid strong{overflow-wrap:anywhere;color:var(--coc-ink);font:700 9px var(--font-jetbrains-mono),monospace}
 @media(max-width:440px){.city-experience .city-agent-detail-grid{grid-template-columns:1fr}}
+
+/* Mission Board quest filters, counts are derived from persisted mission states. */
+.city-experience .city-mission-filters{display:flex;gap:5px;overflow-x:auto;padding:3px 1px 9px;scrollbar-width:thin}
+.city-experience .city-mission-filters button{display:inline-flex;flex:none;align-items:center;gap:7px;padding:6px 8px;border:1px solid rgba(117,71,45,.28);border-bottom-width:3px;border-radius:9px;background:rgba(255,248,232,.75);color:var(--coc-muted-ink);font:800 9px var(--font-manrope),sans-serif;white-space:nowrap}
+.city-experience .city-mission-filters button b{min-width:17px;padding:2px 4px;border-radius:6px;background:rgba(117,71,45,.12);color:var(--coc-wood-panel);font:900 8px var(--font-jetbrains-mono),monospace;text-align:center}
+.city-experience .city-mission-filters button.active{border-color:var(--coc-outline);background:linear-gradient(180deg,var(--coc-gold-light),var(--coc-gold));color:var(--coc-ink);box-shadow:0 2px 0 var(--coc-outline)}
+.city-experience .city-mission-filters button.active b{background:var(--coc-cream);color:var(--coc-ink)}
+.city-experience .city-mission-filters button:focus-visible{outline:3px solid var(--coc-sky);outline-offset:2px}
