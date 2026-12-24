@@ -147,7 +147,7 @@ function DistrictIsland({
         <cylinderGeometry args={[islandRadius * 0.72, islandRadius * 0.72, 0.12, 28]} />
         <meshStandardMaterial color={worldPalette.paving} roughness={0.94} />
       </mesh>
-      <Html position={[0, size === "HQ" ? 18.5 : 15.3, 0]} center distanceFactor={88}>
+      <Html position={[0, size === "HQ" ? 18.5 : 15.3, 0]} center>
         <button
           className={"repo-city-label " + (index === 0 ? "repo-city-label-main" : "")}
           type="button"
@@ -309,7 +309,7 @@ function RepositoryWorld({
           <div className="repo-city-empty">No source files found in this repository snapshot.</div>
         </Html>
       )}
-      <Html position={[0, 22, 0]} center distanceFactor={92}>
+      <Html position={[0, 22, 0]} center>
         <div className="repo-city-world-title">
           <span>{city.fullName}</span>
           <small>{city.fileCount.toLocaleString()} indexed files · {city.districts.length} districts</small>
