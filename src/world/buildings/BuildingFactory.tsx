@@ -5,7 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { buildingSpec, type Archetype } from "./model";
 import { createRng } from "../rng";
-import { energyColor, worldPalette } from "../palette";
+import { worldPalette } from "../palette";
 
 export type BuildingActivity = "idle" | "active" | "completed";
 
