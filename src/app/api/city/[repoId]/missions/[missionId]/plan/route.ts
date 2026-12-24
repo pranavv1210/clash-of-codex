@@ -177,7 +177,7 @@ export async function POST(req: NextRequest, context: { params: Promise<{ repoId
     }));
     const contextFiles = files.filter((file): file is RepoFile => Boolean(file));
     const totalChars = contextFiles.reduce((sum, file) => sum + file.content.length, 0);
-    if (!contextFiles.length) return NextResponse.json({ error: "No readable source or project files were found on the selected repository branch." }, { status: 422 });
+    if (!contextFiles.length) throw new Error("No readable source or project files were found on the selected repository branch.");
     if (totalChars > 65000) throw new Error("Repository context exceeded the safe planning limit.");
 
     const plan = await generatePlan(provider, decrypt(provider.api_key_encrypted, secret), repo.full_name, mission.description, contextFiles);
@@ -204,7 +204,7 @@ export async function POST(req: NextRequest, context: { params: Promise<{ repoId
         [user.id, missionId, JSON.stringify({ message })]
       );
     } catch { /* preserve the original failure */ }
-    const status = /provider|architect|model/i.test(message) ? 409 : /timed out/i.test(message) ? 504 : 502;
+    const status = /No readable source/i.test(message) ? 422 : /provider|architect|model/i.test(message) ? 409 : /timed out/i.test(message) ? 504 : 502;
     return NextResponse.json({ error: message }, { status });
   }
 }
