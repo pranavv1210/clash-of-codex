@@ -58,7 +58,7 @@ type ScreenInfo = { title: string; eyebrow: string; description: string; icon: t
 
 const SCREENS: Record<Screen, ScreenInfo> = {
   overview: { title: "The Codex Keep", eyebrow: "KINGDOM OVERVIEW", description: "A living overview of this repository, its architecture, and the engineering work recorded so far.", icon: Castle },
-  missions: { title: "Royal Mission Board", eyebrow: "QUESTS & ORDERS", description: "Create engineering missions, inspect Architect plans, and follow work as the backend reports it.", icon: ScrollText },
+  missions: { title: "Royal Mission Board", eyebrow: "QUESTS & ORDERS", description: "Track active engineering quests, queued orders, and completed deeds.", icon: ScrollText },
   agents: { title: "Agent Barracks", eyebrow: "YOUR ENGINEERING WORKERS", description: "Configure the specialist workers that can plan and carry out missions for this kingdom.", icon: Users },
   forge: { title: "The Code Forge", eyebrow: "ENGINEERING WORKSPACE", description: "Inspect approved plans, affected repository files, execution branches, and pull requests.", icon: Hammer },
   academy: { title: "Knowledge Academy", eyebrow: "REPOSITORY KNOWLEDGE", description: "Browse documentation that was actually indexed from the selected GitHub branch.", icon: BookOpen },
@@ -103,6 +103,17 @@ function time(value?: string | null) {
   if (!value) return "Time unavailable";
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? "Time unavailable" : date.toLocaleString();
+}
+function relativeTime(value?: string | null) {
+  if (!value) return "Time unavailable";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Time unavailable";
+  const seconds = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
+  if (seconds < 60) return "Just now";
+  if (seconds < 3600) return Math.floor(seconds / 60) + "m ago";
+  if (seconds < 86400) return Math.floor(seconds / 3600) + "h ago";
+  if (seconds < 604800) return Math.floor(seconds / 86400) + "d ago";
+  return date.toLocaleDateString();
 }
 function statusTone(value: string) {
   const v = value.toLowerCase();
@@ -151,8 +162,9 @@ export default function KingdomScreen({ city, screen, initialError = "" }: { cit
   const [providerName, setProviderName] = useState("");
   const [providerKey, setProviderKey] = useState("");
   const [providerUrl, setProviderUrl] = useState("");
-  const [missionFilter, setMissionFilter] = useState("all");
+  const [missionFilter, setMissionFilter] = useState("active");
   const [search, setSearch] = useState("");
+  const [showMissionComposer, setShowMissionComposer] = useState(false);
 
   const repoId = city?.id || "";
   const base = "/api/city/" + repoId;
@@ -217,6 +229,7 @@ export default function KingdomScreen({ city, screen, initialError = "" }: { cit
         body: JSON.stringify({ description: draft.trim(), priority, executionMode }),
       }));
       setDraft("");
+      setShowMissionComposer(false);
       await load(true);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Mission could not be created."); }
     finally { setSaving(false); }
@@ -291,11 +304,18 @@ export default function KingdomScreen({ city, screen, initialError = "" }: { cit
   };
 
   const availableDocs = useMemo(() => city?.files.filter((file) => /\.(md|mdx|rst|txt)$/i.test(file.path) || /(^|\/)(readme|changelog|contributing)(\.|$)/i.test(file.path)) || [], [city]);
-  const visibleMissions = useMemo(() => missions.filter((mission) => {
-    const matchesFilter = missionFilter === "all" || mission.status === missionFilter;
+  const missionGroups = useMemo(() => ({
+    active: missions.filter((mission) => ["planning", "running", "executing"].includes(mission.status)),
+    queued: missions.filter((mission) => ["queued", "planned"].includes(mission.status)),
+    completed: missions.filter((mission) => mission.status === "completed"),
+    failed: missions.filter((mission) => ["failed", "cancelled"].includes(mission.status)),
+    archived: missions.filter((mission) => mission.status === "archived"),
+  }), [missions]);
+  const visibleMissions = useMemo(() => {
+    const group = missionFilter === "all" ? missions : missionGroups[missionFilter as keyof typeof missionGroups] || [];
     const q = search.trim().toLowerCase();
-    return matchesFilter && (!q || (mission.title + " " + mission.description).toLowerCase().includes(q));
-  }), [missions, missionFilter, search]);
+    return group.filter((mission) => !q || (mission.title + " " + mission.description).toLowerCase().includes(q));
+  }, [missions, missionGroups, missionFilter, search]);
   const completedMissions = missions.filter((mission) => mission.status === "completed").length;
   const openMissions = missions.filter((mission) => !["completed", "failed", "cancelled"].includes(mission.status)).length;
   const failedRuns = checks.filter((run) => ["failure", "timed_out", "action_required"].includes(run.conclusion || "")).length;
@@ -356,7 +376,12 @@ export default function KingdomScreen({ city, screen, initialError = "" }: { cit
               <h1>{info.title}</h1>
               <p>{info.description}</p>
             </div>
-            <Link href={"/city/" + city.id} className="ks-return-world"><ArrowLeft size={15}/> Return to world</Link>
+            {screen === "missions" ? (
+              <div className="ks-heading-actions">
+                <ActionButton onClick={() => setShowMissionComposer(true)}><Plus size={15}/> Dispatch Mission</ActionButton>
+                <Link href={"/city/" + city.id} className="ks-return-world">Kingdom</Link>
+              </div>
+            ) : <Link href={"/city/" + city.id} className="ks-return-world"><ArrowLeft size={15}/> Return to world</Link>}
           </div>
 
           {error && <div className="ks-alert" role="alert"><AlertTriangle size={16}/><span>{error}</span><button type="button" onClick={() => setError("")} aria-label="Dismiss"><X size={15}/></button></div>}
@@ -393,20 +418,39 @@ export default function KingdomScreen({ city, screen, initialError = "" }: { cit
           )}
 
           {!loading && screen === "missions" && (
-            <>
-              <Section title="Dispatch a new mission" detail="Your order is saved to the kingdom database. Planning uses the Architect provider configured in Agent Barracks.">
-                <form className="ks-mission-form" onSubmit={createMission}>
-                  <label htmlFor="ks-mission-description">MISSION ORDER</label>
-                  <textarea id="ks-mission-description" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Describe the engineering task you want your workers to complete…" rows={3} maxLength={10000} required/>
-                  <div className="ks-form-bottom"><div><label htmlFor="ks-priority">Priority</label><select id="ks-priority" value={priority} onChange={(e) => setPriority(e.target.value)}><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option><option value="critical">Critical</option></select><label htmlFor="ks-mode">Execution</label><select id="ks-mode" value={executionMode} onChange={(e) => setExecutionMode(e.target.value)}><option value="cloud">Cloud</option><option value="local">Local</option></select></div><ActionButton type="submit" disabled={!draft.trim() || saving}>{saving ? "Saving order…" : <><Send size={15}/> Dispatch mission</>}</ActionButton></div>
-                </form>
-              </Section>
-              <Section title="Mission ledger" detail={missions.length + " records returned from the application database"} action={<div className="ks-filter-actions"><label className="ks-search"><Search size={14}/><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search missions"/></label><select value={missionFilter} onChange={(e) => setMissionFilter(e.target.value)} aria-label="Filter mission status"><option value="all">All statuses</option>{["queued","planning","planned","running","completed","failed","cancelled"].map((s) => <option key={s} value={s}>{label(s)}</option>)}</select></div>}>
-                {visibleMissions.length ? <div className="ks-card-grid">{visibleMissions.map(missionCard)}</div> : <Empty title="No matching missions" detail={missions.length ? "Try another filter or search phrase." : "No missions have been saved for this kingdom yet."}/>}
-              </Section>
-            </>
+            <section className="ks-mission-board">
+              <div className="ks-mission-board-toolbar">
+                <div className="ks-mission-tabs" role="tablist" aria-label="Mission status">
+                  {([
+                    ["active", "Active"],
+                    ["queued", "Queued"],
+                    ["completed", "Completed"],
+                    ["failed", "Failed"],
+                    ["archived", "Archived"],
+                  ] as const).map(([key, title]) => (
+                    <button key={key} type="button" role="tab" aria-selected={missionFilter === key} className={missionFilter === key ? "active" : ""} onClick={() => setMissionFilter(key)}>
+                      {title}<b>{missionGroups[key].length}</b>
+                    </button>
+                  ))}
+                </div>
+                <label className="ks-search"><Search size={14}/><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search mission orders" aria-label="Search mission orders"/></label>
+              </div>
+              {visibleMissions.length ? (
+                <div className="ks-mission-board-grid">{visibleMissions.map((mission) => (
+                  <article className="ks-board-mission-card" key={mission.id}>
+                    <div className="ks-board-mission-meta"><span className="ks-priority">{label(mission.priority)}</span><time>{relativeTime(mission.created_at)}</time></div>
+                    <div className="ks-board-mission-state"><Status value={mission.status}/></div>
+                    <button className="ks-board-mission-title" type="button" onClick={() => setSelectedMission(mission)}>{mission.title}</button>
+                    <p>{mission.description}</p>
+                    <div className="ks-board-mission-footer"><span><Zap size={13}/>{label(mission.execution_mode)} execution</span><span>{mission.plan ? mission.plan.steps.length + " planned steps" : "Awaiting Architect plan"}</span></div>
+                    <button className="ks-board-inspect" type="button" onClick={() => setSelectedMission(mission)}>Inspect Mission</button>
+                    {mission.pull_request_url && <a className="ks-inline-link" href={mission.pull_request_url} target="_blank" rel="noreferrer">Open pull request <ArrowUpRight size={13}/></a>}
+                  </article>
+                ))}</div>
+              ) : <Empty title={search ? "No matching mission orders" : "No missions in this chapter"} detail={search ? "Try another search phrase." : "Dispatch a new order to ask the Architect to plan real engineering work for this kingdom."}/>}
+              <div className="ks-mission-board-foot"><span>{visibleMissions.length} of {missionGroups[missionFilter as keyof typeof missionGroups]?.length ?? missions.length} orders shown</span><span>Mission records refresh every 10 seconds</span></div>
+            </section>
           )}
-
           {!loading && screen === "agents" && (
             <Section title="Specialist workers" detail="Profiles and readiness are read from the agent registry. A configured worker is not necessarily running.">
               {agents.length ? <div className="ks-agent-grid">{agents.map((agent) => <article className="ks-agent-card" key={agent.id}><div className="ks-agent-avatar"><Bot size={31}/></div><div className="ks-agent-main"><div className="ks-card-top"><span className="ks-agent-role">{label(agent.role)}</span><Status value={agent.activity_status || agent.configuration_status}/></div><h3>{agent.display_name}</h3><p>{agent.description}</p><div className="ks-agent-facts"><span>Provider <b>{agent.provider_name || "Not assigned"}</b></span><span>Model <code>{agent.model_id || "Not selected"}</code></span>{agent.current_mission_title && <span>Mission <b>{agent.current_mission_title}</b></span>}</div><div className="ks-card-actions"><ActionButton variant="secondary" onClick={() => setSelectedAgent(agent)}>Inspect worker</ActionButton><ActionButton variant={agent.enabled ? "quiet" : "primary"} onClick={() => void patchAgent(agent,{enabled:!agent.enabled})} disabled={busyAgent===agent.id}>{busyAgent===agent.id?"Saving…":agent.enabled?"Disable":"Enable"}</ActionButton></div></div></article>)}</div> : <Empty title="No worker profiles returned" detail="The Barracks endpoint did not return any worker records for this repository."/>}
@@ -510,6 +554,8 @@ export default function KingdomScreen({ city, screen, initialError = "" }: { cit
       </div>
 
       <nav className="ks-mobile-nav" aria-label="Mobile kingdom navigation">{NAV.filter((item) => ["overview","missions","agents","forge","testing","deployments"].includes(item.id)).map((item) => { const Icon=item.icon; return <Link key={item.id} href={"/city/"+city.id+(item.id==="overview"?"":"/"+item.id)} className={screen===item.id?"active":""}><Icon size={18}/><span>{item.label==="overview"?"Kingdom":item.label}</span></Link>; })}</nav>
+
+      {showMissionComposer && <div className="ks-modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setShowMissionComposer(false); }}><section className="ks-modal ks-mission-composer" role="dialog" aria-modal="true" aria-labelledby="ks-compose-title"><button type="button" className="ks-modal-close" onClick={() => setShowMissionComposer(false)} aria-label="Close mission composer"><X size={18}/></button><div className="ks-eyebrow"><ScrollText size={14}/> NEW ROYAL ORDER</div><h2 id="ks-compose-title">Issue a Royal Order</h2><p>The Architect will plan this engineering mission using the provider configured for its worker profile.</p><form className="ks-mission-form" onSubmit={createMission}><label htmlFor="ks-mission-description">NATURAL-LANGUAGE COMMAND</label><textarea id="ks-mission-description" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Describe what should change in this repository…" rows={4} maxLength={10000} required/><div className="ks-form-bottom"><div><label htmlFor="ks-priority">Priority</label><select id="ks-priority" value={priority} onChange={(e) => setPriority(e.target.value)}><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option><option value="critical">Critical</option></select><label htmlFor="ks-mode">Execution</label><select id="ks-mode" value={executionMode} onChange={(e) => setExecutionMode(e.target.value)}><option value="cloud">Cloud</option><option value="local">Local</option></select></div><ActionButton type="submit" disabled={!draft.trim() || saving}>{saving ? <><RefreshCw size={14} className="ks-spin"/> Saving order…</> : <><Send size={15}/> Dispatch mission</>}</ActionButton></div></form></section></div>}
 
       {selectedMission && <div className="ks-modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setSelectedMission(null); }}><section className="ks-modal" role="dialog" aria-modal="true" aria-labelledby="ks-modal-mission"><button type="button" className="ks-modal-close" onClick={() => setSelectedMission(null)} aria-label="Close mission"><X size={18}/></button><div className="ks-eyebrow"><ScrollText size={14}/> MISSION DETAIL</div><h2 id="ks-modal-mission">{selectedMission.title}</h2><p>{selectedMission.description}</p><div className="ks-card-top"><Status value={selectedMission.status}/><span className="ks-priority">{label(selectedMission.priority)} priority</span></div>{selectedMission.plan && <><h3>Architect&apos;s plan</h3><p>{selectedMission.plan.summary}</p><ol className="ks-plan-steps">{selectedMission.plan.steps.map((step,i)=><li key={i}><strong>{step.title}</strong><p>{step.description}</p><small>{label(step.role)}</small></li>)}</ol>{selectedMission.plan.affectedFiles.length>0 && <><h3>Affected repository files</h3><div className="ks-file-pills">{selectedMission.plan.affectedFiles.map((file)=><a key={file} href={githubUrl(file)} target="_blank" rel="noreferrer"><FileCode2 size={12}/>{file}</a>)}</div></>}{selectedMission.plan.risks.length>0 && <div className="ks-risk-box"><strong>Architect-identified risks</strong>{selectedMission.plan.risks.map((risk,i)=><p key={i}>{risk}</p>)}</div>}</>}{selectedMission.pull_request_url && <a className="ks-button primary" href={selectedMission.pull_request_url} target="_blank" rel="noreferrer">Open pull request <ArrowUpRight size={15}/></a>}<small>Created {time(selectedMission.created_at)} · {label(selectedMission.execution_mode)} execution</small></section></div>}
 
