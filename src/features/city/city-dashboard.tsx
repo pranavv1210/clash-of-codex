@@ -25,6 +25,12 @@ import {
   Star,
   X,
   Users,
+  PanelLeftOpen,
+  PanelLeftClose,
+  Building2,
+  FileCode,
+  ChevronRight,
+  Cloud,
 } from "lucide-react";
 import type { RepositoryCity } from "@/lib/github";
 import { districtForPath } from "@/world/repository-city-model";
@@ -42,6 +48,7 @@ const RepositoryCityScene = dynamic(
 );
 
 type HudPanel = "districts" | "intel" | null;
+type WorldSelection = { kind: "district"; name: string } | { kind: "file"; path: string; district: string } | null;
 type MissionPlan = { summary: string; steps: Array<{ title: string; description: string; role: string }>; affectedFiles: string[]; risks: string[]; approvalRequired: boolean };
 type MissionRecord = { id: string; title: string; description: string; status: string; priority: string; execution_mode: string; created_at: string; plan?: MissionPlan | null; execution_branch?: string | null; pull_request_url?: string | null; pull_request_number?: number | null };
 type MissionCheckState = { summary: { state: string; total: number; completed: number; failures: number; pending: number }; checks: Array<{ id: number; name: string; status: string; conclusion: string | null; url: string | null }> };
@@ -106,6 +113,10 @@ export default function CityDashboard({
   const [providerModels, setProviderModels] = useState<Record<string, ProviderModel[]>>({});
   const [providerModelsLoading, setProviderModelsLoading] = useState("");
   const fileSearchRef = useRef<HTMLInputElement>(null);
+  const [navExpanded, setNavExpanded] = useState(false);
+  const [worldSelection, setWorldSelection] = useState<WorldSelection>(null);
+  const [worldSceneReady, setWorldSceneReady] = useState(false);
+  const [cloudRevealVisible, setCloudRevealVisible] = useState(true);
 
   const files = useMemo(() => {
     if (!city) return [];
@@ -122,6 +133,25 @@ export default function CityDashboard({
   const maxFiles = city
     ? Math.max(1, ...city.districts.map((district) => district.files))
     : 1;
+
+  const markWorldReady = useCallback(() => setWorldSceneReady(true), []);
+  useEffect(() => {
+    if (!worldSceneReady) return;
+    const timer = window.setTimeout(() => setCloudRevealVisible(false), 2200);
+    return () => window.clearTimeout(timer);
+  }, [worldSceneReady]);
+
+  const selectedDistrict = worldSelection?.kind === "district"
+    ? city?.districts.find((district) => district.name === worldSelection.name) || null
+    : worldSelection?.kind === "file"
+      ? city?.districts.find((district) => district.name === worldSelection.district) || null
+      : null;
+  const selectedFile = worldSelection?.kind === "file"
+    ? city?.files.find((file) => file.path === worldSelection.path) || null
+    : null;
+  const selectedDistrictFiles = selectedDistrict && city
+    ? city.files.filter((file) => districtForPath(file.path) === selectedDistrict.name).slice(0, 8)
+    : [];
 
   useEffect(() => {
     if (tab === "files") fileSearchRef.current?.focus();
@@ -509,7 +539,7 @@ export default function CityDashboard({
         </span>
       </header>
 
-      <div className="city-page city-immersive">
+      <div className={"city-page city-immersive" + (navExpanded ? " nav-expanded" : "")}>
         <div className="city-scene-heading">
           <a href="/repos" className="city-scene-back" aria-label="Back to repositories" title="All repositories">
             <ArrowLeft size={15} />
@@ -579,7 +609,7 @@ export default function CityDashboard({
         <section className="city-world-panel city-world-fullscreen" aria-label="Interactive repository city">
           <div className="city-world">
             <div className="city-three-world">
-              <RepositoryCityScene city={city} onDistrict={openFilesForDistrict} onFile={openFile} agents={agents} onAgent={(id) => { setSelectedAgentId(id); setAgentsOpen(true); }} />
+              <RepositoryCityScene key={city.id} city={city} onDistrict={(name) => { setWorldSelection({ kind: "district", name }); setHudPanel(null); }} onFile={(path, district) => { setWorldSelection({ kind: "file", path, district }); setHudPanel(null); }} agents={agents} onAgent={(id) => { setSelectedAgentId(id); setAgentsOpen(true); }} onReady={markWorldReady} />
             </div>
             <div className="city-world-caption">
               <span><Sparkles size={12} /> EXPLORE YOUR CODEBASE</span>
@@ -944,8 +974,8 @@ export default function CityDashboard({
           {missionError && <p role="alert">{missionError}</p>}
         </form>
 
-        <nav className="city-world-nav" aria-label="Kingdom navigation">
-          <span className="city-world-nav-label">YOUR KINGDOM</span>
+        <nav className={"city-world-nav" + (navExpanded ? " is-expanded" : " is-collapsed")} aria-label="Kingdom navigation">
+          <button className="city-nav-toggle" type="button" onClick={() => setNavExpanded((value) => !value)} aria-label={navExpanded ? "Collapse kingdom menu" : "Expand kingdom menu"} title={navExpanded ? "Collapse menu" : "Expand menu"}>{navExpanded ? <PanelLeftClose size={18}/> : <PanelLeftOpen size={18}/>}<span>{navExpanded ? "MINIMIZE" : "MENU"}</span></button><span className="city-world-nav-label">YOUR KINGDOM</span>
           <button type="button" className={tab === "overview" && !hudPanel ? "active" : ""} onClick={showWorld} aria-current={tab === "overview" && !hudPanel ? "page" : undefined}>
             <Castle size={17} /><span>Kingdom</span>
           </button>
