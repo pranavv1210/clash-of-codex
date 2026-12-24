@@ -63,3 +63,22 @@
   --coc-alert-deep: #8F2D22;
   --coc-ink-muted: #6F5841;
 }
+
+
+/* Stitch chamber material variants. */
+:root{
+  --coc-wood-base:#87552F;
+  --coc-wood-deep:#5E3928;
+  --coc-rail-navy-mid:#263C58;
+  --coc-rail-navy-deep:#1D3049;
+  --coc-alert-outline:#7E2B21;
+  --coc-alert-ink:#79271F;
+  --coc-parchment-highlight:#FFF5D9;
+  --coc-parchment-low:#F0DFB9;
+  --coc-blue-ink:#285B92;
+  --coc-soft-green:#D7E9C3;
+  --coc-avatar-green-light:#DCEBC7;
+  --coc-avatar-green-mid:#9BC278;
+  --coc-dock-navy-highlight:#314F6F;
+  --coc-sky-panel:#D5EAF7;
+}
