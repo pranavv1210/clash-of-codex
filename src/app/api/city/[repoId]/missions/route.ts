@@ -19,7 +19,7 @@ export async function GET(_: NextRequest, context: { params: Promise<{ repoId: s
   try {
     const repo = await userQuery<{ id: string }>(user.id, "select id from repositories where id=$1", [repoId]);
     if (!repo.rows[0]) return NextResponse.json({ error: "Repository not found." }, { status: 404 });
-    const result = await userQuery(user.id, "select id,title,description,status,priority,execution_mode,created_at from missions where repository_id=$1 order by created_at desc limit 100", [repoId]);
+    const result = await userQuery(user.id, "select id,title,description,status,priority,execution_mode,created_at,plan from missions where repository_id=$1 order by created_at desc limit 100", [repoId]);
     return NextResponse.json({ missions: result.rows }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Mission board is unavailable." }, { status: 503 });

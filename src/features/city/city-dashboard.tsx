@@ -41,7 +41,8 @@ const RepositoryCityScene = dynamic(
 );
 
 type HudPanel = "districts" | "intel" | null;
-type MissionRecord = { id: string; title: string; description: string; status: string; priority: string; execution_mode: string; created_at: string };
+type MissionPlan = { summary: string; steps: Array<{ title: string; description: string; role: string }>; affectedFiles: string[]; risks: string[]; approvalRequired: boolean };
+type MissionRecord = { id: string; title: string; description: string; status: string; priority: string; execution_mode: string; created_at: string; plan?: MissionPlan | null };
 type AgentRecord = { id: string; role: string; display_name: string; description: string; enabled: boolean; model_id: string | null; provider_connection_id: string | null; provider_name: string | null; provider_type: string | null; configuration_status: string };
 type ProviderRecord = { id: string; provider_type: string; name: string; api_base_url: string; enabled: boolean; configured: boolean };
 type ProviderModel = { id: string; name: string };
@@ -71,6 +72,7 @@ export default function CityDashboard({
   const [missionDraft, setMissionDraft] = useState("");
   const [missionLoading, setMissionLoading] = useState(false);
   const [missionSaving, setMissionSaving] = useState(false);
+  const [planningMissionId, setPlanningMissionId] = useState("");
   const [missionError, setMissionError] = useState("");
   const [agentsOpen, setAgentsOpen] = useState(false);
   const [agents, setAgents] = useState<AgentRecord[]>([]);
@@ -158,6 +160,26 @@ export default function CityDashboard({
   };
 
   const missionStatusLabel = (status: string) => status.replaceAll("_", " ").toUpperCase();
+
+  const planMission = async (missionId: string) => {
+    if (!repositoryId || planningMissionId) return;
+    setPlanningMissionId(missionId);
+    setMissionError("");
+    try {
+      const response = await fetch("/api/city/" + repositoryId + "/missions/" + missionId + "/plan", {
+        method: "POST",
+        headers: { "x-csrf-token": document.cookie.match(/(?:^|; )coc_csrf=([^;]+)/)?.[1] || "" },
+      });
+      const data = (await response.json()) as { error?: string; plan?: MissionPlan };
+      if (!response.ok) throw new Error(data.error || "Architect could not plan this mission.");
+      await loadMissions();
+    } catch (cause) {
+      setMissionError(cause instanceof Error ? cause.message : "Architect could not plan this mission.");
+    } finally {
+      setPlanningMissionId("");
+    }
+  };
+
   const loadAgents = useCallback(async () => {
     if (!repositoryId) return;
     setAgentsLoading(true);
@@ -516,12 +538,26 @@ export default function CityDashboard({
                 <div><strong>{mission.title}</strong><span className={"city-mission-status status-" + mission.status}>{missionStatusLabel(mission.status)}</span></div>
                 <p>{mission.description}</p>
                 <footer><span>{mission.priority.toUpperCase()}</span><span>{mission.execution_mode.toUpperCase()}</span><time dateTime={mission.created_at}>{new Date(mission.created_at).toLocaleString()}</time></footer>
+                {mission.plan ? (
+                  <section className="city-mission-plan">
+                    <strong>Architect plan</strong>
+                    <p>{mission.plan.summary}</p>
+                    <ol>{mission.plan.steps.map((step, index) => <li key={index}><b>{step.title}</b><span>{step.description}</span><small>{step.role.toUpperCase()}</small></li>)}</ol>
+                    {mission.plan.affectedFiles.length > 0 && <div className="city-mission-files"><b>FILES TO REVIEW</b>{mission.plan.affectedFiles.map((path) => <code key={path}>{path}</code>)}</div>}
+                    {mission.plan.risks.length > 0 && <div className="city-mission-risks"><b>RISKS AND OPEN QUESTIONS</b>{mission.plan.risks.map((risk, index) => <span key={index}>{risk}</span>)}</div>}
+                    <span className="city-mission-approval">{mission.plan.approvalRequired ? "Approval required before implementation" : "No elevated approval flagged by Architect"}</span>
+                  </section>
+                ) : (
+                  <button className="city-mission-plan-action" type="button" onClick={() => void planMission(mission.id)} disabled={Boolean(planningMissionId) || mission.status !== "queued"}>
+                    <Sparkles size={13}/>{planningMissionId === mission.id ? "Architect is analysing…" : "Plan with Architect"}
+                  </button>
+                )}
               </article>
             ))}
             {!missionLoading && missions.length === 0 && !missionError && <p className="city-mission-empty">No missions yet. Create your first kingdom quest above.</p>}
             {missionLoading && missions.length === 0 && <p className="city-mission-empty">Loading missions from your kingdom…</p>}
           </div>
-          <p className="city-mission-disclaimer">Missions are saved to this repository. Execution stays queued until an AI provider and authorized runtime are connected.</p>
+          <p className="city-mission-disclaimer">Missions are saved to this repository. Planning uses your configured Architect; code execution requires an authorized runtime and explicit approval.</p>
         </aside>
 
         <aside className={`city-drawer city-drawer-agents ${agentsOpen ? "is-open" : ""}`} aria-hidden={!agentsOpen}>

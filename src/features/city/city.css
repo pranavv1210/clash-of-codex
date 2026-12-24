@@ -470,3 +470,21 @@
 .city-experience .city-provider-models span { color:var(--coc-deep-grass); font-size:9px; font-weight:900; }
 .city-experience .city-provider-models small { color:var(--coc-muted-ink); font:8px var(--font-jetbrains-mono),monospace; overflow-wrap:anywhere; }
 @media(max-width:760px) { .city-experience .city-drawer-agents,.city-experience .city-drawer-providers { left:10px!important; right:10px!important; bottom:174px; width:auto; top:auto; max-height:calc(100svh - 210px); } .city-experience .city-agent-list,.city-experience .city-provider-list { max-height:34svh; } .city-experience .city-provider-form { grid-template-columns:90px minmax(0,1fr); } }
+
+
+/* Architect mission plans are rendered from the provider response saved in the database. */
+.city-experience .city-mission-plan { display:flex; flex-direction:column; gap:7px; margin-top:10px; padding:10px; border:2px solid rgba(56,109,187,.22); border-radius:10px; background:rgba(86,181,233,.07); }
+.city-experience .city-mission-plan>strong { color:var(--coc-royal-navy); font:400 14px var(--font-lilita),sans-serif; }
+.city-experience .city-mission-plan>p { margin:0; color:var(--coc-ink); font-size:10px; line-height:1.5; }
+.city-experience .city-mission-plan ol { display:flex; flex-direction:column; gap:7px; margin:0; padding:0 0 0 22px; }
+.city-experience .city-mission-plan li { position:relative; padding-left:2px; color:var(--coc-wood-panel); }
+.city-experience .city-mission-plan li b { display:block; color:var(--coc-royal-navy); font-size:10px; }
+.city-experience .city-mission-plan li span { display:block; color:var(--coc-muted-ink); font-size:9px; line-height:1.45; }
+.city-experience .city-mission-plan li small { display:inline-block; margin-top:3px; color:var(--coc-blue-deep); font:800 7px var(--font-jetbrains-mono),monospace; }
+.city-experience .city-mission-files,.city-experience .city-mission-risks { display:flex; flex-direction:column; gap:4px; }
+.city-experience .city-mission-files>b,.city-experience .city-mission-risks>b { color:var(--coc-wood-panel); font:900 8px var(--font-manrope),sans-serif; letter-spacing:.06em; }
+.city-experience .city-mission-files code { overflow-wrap:anywhere; color:var(--coc-blue-deep); font:8px var(--font-jetbrains-mono),monospace; }
+.city-experience .city-mission-risks span { color:var(--coc-alert-deep); font-size:9px; line-height:1.45; }
+.city-experience .city-mission-approval { padding:6px 8px; border-radius:7px; background:var(--coc-parchment-deep); color:var(--coc-wood-panel); font-size:8px; font-weight:900; }
+.city-experience .city-mission-plan-action { display:inline-flex; min-height:32px; align-items:center; justify-content:center; gap:7px; align-self:flex-start; margin-top:8px; padding:0 10px; border:1px solid var(--coc-outline); border-radius:8px; background:var(--coc-royal-navy); color:var(--coc-cream); font:800 9px var(--font-manrope),sans-serif; box-shadow:0 2px 0 var(--coc-outline); cursor:pointer; }
+.city-experience .city-mission-plan-action:disabled { opacity:.55; cursor:wait; }
