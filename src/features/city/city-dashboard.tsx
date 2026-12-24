@@ -727,7 +727,7 @@ export default function CityDashboard({
         <section className="city-world-panel city-world-fullscreen" aria-label="Interactive repository city">
           <div className="city-world">
             <div className="city-three-world">
-              <RepositoryCityScene city={city} onDistrict={openFilesForDistrict} onFile={openFile} agents={agents} onAgent={(id) => { setSelectedAgentId(id); setAgentsOpen(true); }} />
+              <RepositoryCityScene city={city} onDistrict={openFilesForDistrict} onFile={openFile} agents={agents} onAgent={(id) => { setSelectedAgentId(id); openDrawer("agents"); }} onBuilding={(id) => { const panels = { keep: "settings", barracks: "agents", forge: "codeForge", arena: "checks", dock: "deployments", vault: "providers", board: "missions" } as const; if (id === "academy") { closeAllDrawers(); setHudPanel("intel"); } else openDrawer(panels[id]); }} />
             </div>
             <div className="city-world-caption">
               <span><Sparkles size={12} /> EXPLORE YOUR CODEBASE</span>

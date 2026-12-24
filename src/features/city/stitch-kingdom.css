@@ -260,3 +260,13 @@
 .city-experience .city-mission-filters button.active{border-color:var(--coc-outline);background:linear-gradient(180deg,var(--coc-gold-light),var(--coc-gold));color:var(--coc-ink);box-shadow:0 2px 0 var(--coc-outline)}
 .city-experience .city-mission-filters button.active b{background:var(--coc-cream);color:var(--coc-ink)}
 .city-experience .city-mission-filters button:focus-visible{outline:3px solid var(--coc-sky);outline-offset:2px}
+
+/* Clickable engineering landmarks in the central kingdom village. */
+.city-experience .repo-city-landmark-label{display:flex;min-width:116px;flex-direction:column;align-items:center;gap:3px;padding:7px 10px;border:2px solid var(--coc-outline);border-bottom-width:4px;border-radius:10px;background:rgba(36,57,84,.97);color:var(--coc-cream);box-shadow:0 4px 0 rgba(52,40,31,.75),0 10px 20px rgba(20,32,42,.2);white-space:nowrap;cursor:pointer;transition:transform 140ms ease,border-color 140ms ease,background 140ms ease}
+.city-experience .repo-city-landmark-label:hover{transform:translateY(-2px);border-color:var(--coc-gold);background:var(--coc-royal-navy)}
+.city-experience .repo-city-landmark-label strong{font:400 12px var(--font-lilita),sans-serif;color:var(--coc-cream);letter-spacing:.01em}
+.city-experience .repo-city-landmark-label span{color:var(--coc-gold-light);font:800 7px var(--font-manrope),sans-serif;letter-spacing:.055em;text-transform:uppercase}
+.city-experience .repo-city-landmark-label.is-active{border-color:var(--coc-emerald);box-shadow:0 4px 0 rgba(52,40,31,.75),0 0 18px rgba(53,185,108,.25)}
+.city-experience .repo-city-landmark-label.is-active span{color:var(--coc-emerald-soft)}
+@media(max-width:760px){.city-experience .repo-city-landmark-label{min-width:94px;padding:5px 7px}.city-experience .repo-city-landmark-label strong{font-size:10px}.city-experience .repo-city-landmark-label span{font-size:6px}}
+@media(prefers-reduced-motion:reduce){.city-experience .repo-city-landmark-label{transition:none}}

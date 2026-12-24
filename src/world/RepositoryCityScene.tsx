@@ -6,6 +6,7 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import type { RepositoryCity } from "@/lib/github";
 import { Building } from "./buildings/BuildingFactory";
+import { KingdomLandmarks, KINGDOM_BUILDING_LAYOUT, type KingdomBuildingId } from "./KingdomLandmarks";
 import type { Archetype } from "./buildings/model";
 import type { IslandTheme } from "./islands/model";
 import { IslandLife } from "./islands/IslandLife";
@@ -186,6 +187,7 @@ function RepositoryWorld({
   quality,
   agents,
   onAgent,
+  onBuilding,
 }: {
   city: RepositoryCity;
   onDistrict: (name: string) => void;
@@ -193,6 +195,7 @@ function RepositoryWorld({
   quality: QualityTier;
   agents: WorldAgent[];
   onAgent: (id: string) => void;
+  onBuilding: (id: KingdomBuildingId) => void;
 }) {
   const districts = city.districts;
   const positions = useMemo(
@@ -235,6 +238,8 @@ function RepositoryWorld({
       {conduits.map((position, index) => (
         <CityConduit key={index} from={[0, 0, 0]} to={position} />
       ))}
+      {KINGDOM_BUILDING_LAYOUT.map((building) => <CityConduit key={"kingdom-road:" + building.id} from={[0, 0, 0]} to={building.position} />)}
+      <KingdomLandmarks agents={agents} onBuilding={onBuilding} />
       {districts.map((district, index) => (
         <DistrictIsland
           key={district.name}
@@ -290,12 +295,14 @@ export default function RepositoryCityScene({
   onFile,
   agents = [],
   onAgent = () => undefined,
+  onBuilding = () => undefined,
 }: {
   city: RepositoryCity;
   onDistrict: (name: string) => void;
   onFile: (path: string, district: string) => void;
   agents?: WorldAgent[];
   onAgent?: (id: string) => void;
+  onBuilding?: (id: KingdomBuildingId) => void;
 }) {
   const [profile, setProfile] = useState<RenderProfile>({
     tier: "medium",
@@ -360,6 +367,7 @@ export default function RepositoryCityScene({
           quality={profile.tier}
           agents={agents}
           onAgent={onAgent}
+          onBuilding={onBuilding}
         />
       </Suspense>
     </Canvas>
