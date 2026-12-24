@@ -342,7 +342,7 @@
 .city-experience .city-cloud-reveal-sky{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(155,212,240,.72),rgba(223,244,223,.42)),url("/stitch/kingdom-castle.webp") center 58%/cover no-repeat;filter:saturate(.88)}
 .city-experience .city-cloud-reveal:after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(155,212,240,.12),rgba(36,87,45,.18));pointer-events:none}
 .city-experience .city-cloud{position:absolute;z-index:2;top:-10%;bottom:-12%;width:58%;filter:drop-shadow(0 18px 30px rgba(255,255,255,.32));pointer-events:none}
-.city-experience .city-cloud i{position:absolute;display:block;border-radius:999px;background:linear-gradient(180deg,#fff 0%,#f3fbff 58%,#d8e9eb 100%);box-shadow:inset 0 -12px 25px rgba(110,146,160,.12),0 5px 30px rgba(255,255,255,.3)}
+.city-experience .city-cloud i{position:absolute;display:block;border-radius:999px;background:linear-gradient(180deg,var(--coc-cream) 0%,var(--coc-parchment) 58%,rgba(255,248,232,.88) 100%);box-shadow:inset 0 -12px 25px rgba(110,146,160,.12),0 5px 30px rgba(255,255,255,.3)}
 .city-experience .city-cloud-left{left:-5%}
 .city-experience .city-cloud-right{right:-5%;transform:scaleX(-1)}
 .city-experience .city-cloud-back{left:21%;width:58%;opacity:.8;filter:blur(6px)}
