@@ -42,7 +42,7 @@ const RepositoryCityScene = dynamic(
 
 type HudPanel = "districts" | "intel" | null;
 type MissionPlan = { summary: string; steps: Array<{ title: string; description: string; role: string }>; affectedFiles: string[]; risks: string[]; approvalRequired: boolean };
-type MissionRecord = { id: string; title: string; description: string; status: string; priority: string; execution_mode: string; created_at: string; plan?: MissionPlan | null };
+type MissionRecord = { id: string; title: string; description: string; status: string; priority: string; execution_mode: string; created_at: string; plan?: MissionPlan | null; execution_branch?: string | null; pull_request_url?: string | null; pull_request_number?: number | null };
 type AgentRecord = { id: string; role: string; display_name: string; description: string; enabled: boolean; model_id: string | null; provider_connection_id: string | null; provider_name: string | null; provider_type: string | null; configuration_status: string };
 type ProviderRecord = { id: string; provider_type: string; name: string; api_base_url: string; enabled: boolean; configured: boolean };
 type ProviderModel = { id: string; name: string };
@@ -73,6 +73,7 @@ export default function CityDashboard({
   const [missionLoading, setMissionLoading] = useState(false);
   const [missionSaving, setMissionSaving] = useState(false);
   const [planningMissionId, setPlanningMissionId] = useState("");
+  const [executingMissionId, setExecutingMissionId] = useState("");
   const [missionError, setMissionError] = useState("");
   const [agentsOpen, setAgentsOpen] = useState(false);
   const [agents, setAgents] = useState<AgentRecord[]>([]);
@@ -156,6 +157,33 @@ export default function CityDashboard({
       setMissionError(cause instanceof Error ? cause.message : "Could not create mission.");
     } finally {
       setMissionSaving(false);
+    }
+  };
+
+
+  const executeMission = async (mission: MissionRecord) => {
+    if (!repositoryId || executingMissionId || !mission.plan) return;
+    const elevated = mission.plan.approvalRequired;
+    const details = elevated
+      ? "The Architect flagged this mission as requiring elevated approval.\n\n" + mission.plan.risks.join("\n") + "\n\nApprove the Builder to create a separate branch and open a pull request?"
+      : "The Builder will generate code changes, create a separate Git branch and open a pull request. The default branch will not be modified.\n\nContinue?";
+    if (!window.confirm(details)) return;
+    setExecutingMissionId(mission.id);
+    setMissionError("");
+    try {
+      const response = await fetch("/api/city/" + repositoryId + "/missions/" + mission.id + "/execute", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-csrf-token": document.cookie.match(/(?:^|; )coc_csrf=([^;]+)/)?.[1] || "" },
+        body: JSON.stringify({ approved: true }),
+      });
+      const data = (await response.json()) as { error?: string; mission?: { pullRequestUrl?: string } };
+      if (!response.ok) throw new Error(data.error || "Builder execution failed.");
+      await loadMissions();
+    } catch (cause) {
+      setMissionError(cause instanceof Error ? cause.message : "Builder execution failed.");
+      await loadMissions();
+    } finally {
+      setExecutingMissionId("");
     }
   };
 
@@ -547,6 +575,16 @@ export default function CityDashboard({
                     {mission.plan.risks.length > 0 && <div className="city-mission-risks"><b>RISKS AND OPEN QUESTIONS</b>{mission.plan.risks.map((risk, index) => <span key={index}>{risk}</span>)}</div>}
                     <span className="city-mission-approval">{mission.plan.approvalRequired ? "Approval required before implementation" : "No elevated approval flagged by Architect"}</span>
                   </section>
+                  {mission.pull_request_url ? (
+                    <a className="city-mission-pr-link" href={mission.pull_request_url} target="_blank" rel="noreferrer">
+                      <GitBranch size={13}/> Pull request #{mission.pull_request_number || ""}
+                      <ArrowUpRight size={12}/>
+                    </a>
+                  ) : (
+                    <button className="city-mission-execute-action" type="button" onClick={() => void executeMission(mission)} disabled={Boolean(executingMissionId) || mission.status !== "planned"}>
+                      <GitBranch size={13}/>{executingMissionId === mission.id ? "Builder is preparing a branch…" : "Approve & implement"}
+                    </button>
+                  )}
                 ) : (
                   <button className="city-mission-plan-action" type="button" onClick={() => void planMission(mission.id)} disabled={Boolean(planningMissionId) || mission.status !== "queued"}>
                     <Sparkles size={13}/>{planningMissionId === mission.id ? "Architect is analysing…" : "Plan with Architect"}
