@@ -231,3 +231,24 @@
 .city-experience .city-settings-note{margin:12px 3px;color:var(--coc-wood-panel);font-size:8px;line-height:1.5}
 .city-experience .city-drawer-settings{right:190px;width:min(470px,calc(100vw - 220px))}
 @media(max-width:760px){.city-experience .city-drawer-settings{left:10px!important;right:10px!important;bottom:174px;top:auto;width:auto;max-height:calc(100svh - 210px)}}
+
+/* Barracks worker profile: real saved settings and current mission status. */
+.city-experience .city-agent-avatar{display:grid;place-items:center;border:2px solid var(--coc-outline);border-radius:12px;background:linear-gradient(145deg,var(--coc-sky-light),var(--coc-royal-navy));color:var(--coc-cream);font:400 20px var(--font-lilita),sans-serif;box-shadow:0 3px 0 var(--coc-outline)}
+.city-experience .city-agent-card.role-builder .city-agent-avatar{background:linear-gradient(145deg,var(--coc-gold-light),var(--coc-warm-wood))}
+.city-experience .city-agent-card.role-researcher .city-agent-avatar{background:linear-gradient(145deg,var(--coc-purple),var(--coc-royal-navy))}
+.city-experience .city-agent-card.role-tester .city-agent-avatar{background:linear-gradient(145deg,var(--coc-emerald),var(--coc-deep-grass))}
+.city-experience .city-agent-card.role-reviewer .city-agent-avatar{background:linear-gradient(145deg,var(--coc-wood-mid),var(--coc-royal-navy))}
+.city-experience .city-agent-card.role-devops .city-agent-avatar{background:linear-gradient(145deg,var(--coc-sky),var(--coc-royal-navy))}
+.city-experience .city-agent-detail{margin-top:12px;padding:12px;border:2px solid var(--coc-gold-border);border-radius:13px;background:linear-gradient(145deg,var(--coc-parchment),var(--coc-parchment-deep));box-shadow:0 3px 0 var(--coc-outline)}
+.city-experience .city-agent-detail-head{display:flex;align-items:center;gap:10px}
+.city-experience .city-agent-avatar-large{width:54px;height:54px;flex:none;font-size:27px}
+.city-experience .city-agent-detail-head>div{display:flex;min-width:0;flex:1;flex-direction:column;gap:2px}
+.city-experience .city-agent-detail-head>div .label{color:var(--coc-wood-panel);font:900 8px var(--font-jetbrains-mono),monospace}
+.city-experience .city-agent-detail-head>div strong{color:var(--coc-royal-navy);font:400 19px var(--font-lilita),sans-serif}
+.city-experience .city-agent-detail-head>div small{color:var(--coc-muted-ink);font-size:9px;text-transform:capitalize}
+.city-experience .city-agent-detail-description{margin:10px 0;color:var(--coc-muted-ink);font-size:10px;line-height:1.5}
+.city-experience .city-agent-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.city-experience .city-agent-detail-grid>div{display:flex;min-width:0;flex-direction:column;gap:4px;padding:8px;border:1px solid rgba(117,71,45,.2);border-radius:8px;background:rgba(255,248,232,.66)}
+.city-experience .city-agent-detail-grid span{color:var(--coc-wood-panel);font:900 7px var(--font-manrope),sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.city-experience .city-agent-detail-grid strong{overflow-wrap:anywhere;color:var(--coc-ink);font:700 9px var(--font-jetbrains-mono),monospace}
+@media(max-width:440px){.city-experience .city-agent-detail-grid{grid-template-columns:1fr}}

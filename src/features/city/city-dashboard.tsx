@@ -551,6 +551,7 @@ export default function CityDashboard({
   const failedCheckCount = checks.filter((run) => ["failure", "timed_out", "action_required"].includes(run.conclusion || "")).length;
   const runningCheckCount = checks.filter((run) => run.status === "in_progress" || run.status === "queued").length;
   const configuredWorkerCount = agents.filter((agent) => agent.enabled && agent.configuration_status === "available").length;
+  const selectedAgentProfile = agents.find((agent) => agent.id === selectedAgentId) || agents[0] || null;
   const openMissionCount = missions.filter((mission) => !["completed", "failed", "cancelled"].includes(mission.status)).length;
 
   const closeAllDrawers = () => {
@@ -997,6 +998,24 @@ export default function CityDashboard({
             ))}
             {!agentsLoading && agents.length === 0 && !agentsError && <p className="city-mission-empty">No worker profiles are available for this repository yet.</p>}
             {agentsLoading && agents.length === 0 && <p className="city-mission-empty">Loading worker profiles…</p>}
+          </div>
+          <div className="city-agent-detail">
+            {selectedAgentProfile ? (
+              <>
+                <div className="city-agent-detail-head">
+                  <span className={`city-agent-avatar city-agent-avatar-large role-${selectedAgentProfile.role.toLowerCase()}`}><i/>{selectedAgentProfile.display_name.slice(0,1)}</span>
+                  <div><span className="label">SELECTED WORKER</span><strong>{selectedAgentProfile.display_name}</strong><small>{selectedAgentProfile.role}</small></div>
+                  <span className={"city-agent-config " + (selectedAgentProfile.activity_status || selectedAgentProfile.configuration_status)}>{selectedAgentProfile.enabled ? (selectedAgentProfile.activity_status === "working" ? "working" : selectedAgentProfile.configuration_status.replaceAll("_"," ")) : "disabled"}</span>
+                </div>
+                <p className="city-agent-detail-description">{selectedAgentProfile.description}</p>
+                <div className="city-agent-detail-grid">
+                  <div><span>Current assignment</span><strong>{selectedAgentProfile.current_mission_title || "Available for a mission"}</strong></div>
+                  <div><span>AI provider</span><strong>{selectedAgentProfile.provider_name || "Not configured"}</strong></div>
+                  <div><span>Model</span><strong>{selectedAgentProfile.model_id || "No model assigned"}</strong></div>
+                  <div><span>Profile state</span><strong>{selectedAgentProfile.enabled ? "Enabled" : "Disabled"}</strong></div>
+                </div>
+              </>
+            ) : <p className="city-mission-empty">Select a worker to inspect its repository-scoped profile.</p>}
           </div>
           <p className="city-mission-disclaimer">Configured does not mean running. Worker activity appears only when an execution service reports it.</p>
         </aside>
