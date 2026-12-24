@@ -603,3 +603,27 @@
 .city-experience .city-topbar-dispatch svg{color:var(--coc-gold)}
 .city-experience .city-topbar-dispatch:hover{border-color:var(--coc-gold);background:rgba(245,185,52,.14)}
 @media(max-width:600px){.city-experience .city-topbar-dispatch{width:34px;padding:0;justify-content:center}.city-experience .city-topbar-dispatch span{display:none}}
+
+/* Royal Decree approval is a deliberate, accessible decision step. */
+.city-experience .city-royal-decree-backdrop{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:rgba(13,25,39,.78);backdrop-filter:blur(8px);animation:city-decree-fade .16s ease both}
+.city-experience .city-royal-decree{position:relative;width:min(620px,100%);max-height:min(88svh,820px);overflow:auto;padding:28px;border:3px solid var(--coc-gold-border);border-radius:22px;background:linear-gradient(155deg,var(--coc-parchment),var(--coc-cream) 48%,var(--coc-parchment-deep));box-shadow:0 7px 0 var(--coc-outline),0 30px 90px rgba(0,0,0,.48);animation:city-decree-enter .24s cubic-bezier(.22,1.2,.36,1) both}
+.city-experience .city-royal-decree-seal{width:54px;height:54px;display:grid;place-items:center;margin-bottom:12px;border:2px solid var(--coc-outline);border-radius:16px;background:linear-gradient(145deg,var(--coc-gold-light),var(--coc-gold));color:var(--coc-ink);box-shadow:0 4px 0 var(--coc-outline)}
+.city-experience .city-royal-decree>.label{color:var(--coc-wood-panel);font:900 9px var(--font-manrope),sans-serif;letter-spacing:.12em}
+.city-experience .city-royal-decree h2{margin:5px 0 13px;color:var(--coc-royal-navy);font:400 30px var(--font-lilita),sans-serif}
+.city-experience .city-royal-decree-mission{display:block;color:var(--coc-royal-navy);font:400 19px var(--font-lilita),sans-serif}
+.city-experience .city-royal-decree>p{color:var(--coc-muted-ink);font-size:12px;line-height:1.6}
+.city-experience .city-royal-decree-summary,.city-experience .city-royal-decree-files,.city-experience .city-royal-decree-risks{display:flex;flex-direction:column;gap:7px;margin-top:12px;padding:12px;border:2px solid rgba(117,71,45,.2);border-radius:11px;background:rgba(255,248,232,.7)}
+.city-experience .city-royal-decree-summary>b,.city-experience .city-royal-decree-files>b,.city-experience .city-royal-decree-risks>b{color:var(--coc-wood-panel);font:900 8px var(--font-manrope),sans-serif;letter-spacing:.1em}
+.city-experience .city-royal-decree-summary>span,.city-experience .city-royal-decree-risks>span{color:var(--coc-ink);font-size:11px;line-height:1.5}
+.city-experience .city-royal-decree-files code{padding:6px 8px;border-radius:6px;background:var(--coc-code);color:var(--coc-cream);font:9px var(--font-jetbrains-mono),monospace;overflow-wrap:anywhere}
+.city-experience .city-royal-decree-files small{color:var(--coc-muted-ink);font-size:10px}
+.city-experience .city-royal-decree-boundary{margin:13px 0;padding:11px;border-left:4px solid var(--coc-blue-deep);border-radius:6px;background:rgba(86,181,233,.12);color:var(--coc-royal-navy);font-size:10px;line-height:1.55}
+.city-experience .city-royal-decree-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.city-experience .city-royal-decree-actions button{min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 14px;border:2px solid var(--coc-outline);border-bottom-width:4px;border-radius:10px;font:900 10px var(--font-manrope),sans-serif;cursor:pointer}
+.city-experience .city-decree-cancel{background:var(--coc-cream);color:var(--coc-royal-navy)}
+.city-experience .city-decree-confirm{background:linear-gradient(180deg,var(--coc-gold-light),var(--coc-gold));color:var(--coc-ink);box-shadow:0 3px 0 rgba(52,40,31,.18)}
+.city-experience .city-decree-confirm:disabled{opacity:.55;cursor:not-allowed}
+@keyframes city-decree-fade{from{opacity:0}to{opacity:1}}
+@keyframes city-decree-enter{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:600px){.city-experience .city-royal-decree{padding:18px;border-radius:16px}.city-experience .city-royal-decree h2{font-size:25px}.city-experience .city-royal-decree-actions{flex-direction:column-reverse}.city-experience .city-royal-decree-actions button{width:100%}}
+@media(prefers-reduced-motion:reduce){.city-experience .city-royal-decree-backdrop,.city-experience .city-royal-decree{animation:none}}
