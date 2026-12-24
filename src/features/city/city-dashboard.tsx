@@ -47,6 +47,7 @@ type HudPanel = "districts" | "intel" | null;
 type MissionPlan = { summary: string; steps: Array<{ title: string; description: string; role: string }>; affectedFiles: string[]; risks: string[]; approvalRequired: boolean };
 type MissionRecord = { id: string; title: string; description: string; status: string; priority: string; execution_mode: string; created_at: string; plan?: MissionPlan | null; execution_branch?: string | null; pull_request_url?: string | null; pull_request_number?: number | null };
 type MissionCheckState = { summary: { state: string; total: number; completed: number; failures: number; pending: number }; checks: Array<{ id: number; name: string; status: string; conclusion: string | null; url: string | null }> };
+type RuntimeDeviceRecord = { id: string; device_name: string; runner_version: string; platform: string | null; hostname: string | null; last_seen_at: string | null; revoked_at: string | null; created_at: string; online: boolean };
 type AgentRecord = { id: string; role: string; display_name: string; description: string; enabled: boolean; model_id: string | null; provider_connection_id: string | null; provider_name: string | null; provider_type: string | null; configuration_status: string; activity_status?: "working" | "available" | "needs_setup" | "disabled"; current_mission_title?: string | null };
 type ProviderRecord = { id: string; provider_type: string; name: string; api_base_url: string; enabled: boolean; configured: boolean };
 type ProviderModel = { id: string; name: string };
@@ -98,7 +99,16 @@ export default function CityDashboard({
   const [deployments, setDeployments] = useState<DeploymentRecord[]>([]);
   const [deploymentsLoading, setDeploymentsLoading] = useState(false);
   const [deploymentsError, setDeploymentsError] = useState("");
-  const [providersOpen, setProvidersOpen] = useState(false);
+  const [providersOpen, setProvidersOpen] = useState(false);  const [runtimeOpen, setRuntimeOpen] = useState(false);
+  const [runtimeDevices, setRuntimeDevices] = useState<RuntimeDeviceRecord[]>([]);
+  const [runtimeLoading, setRuntimeLoading] = useState(false);
+  const [runtimeError, setRuntimeError] = useState("");
+  const [runtimeSaving, setRuntimeSaving] = useState(false);
+  const [runtimeDeviceName, setRuntimeDeviceName] = useState("");
+  const [runtimePairingCode, setRuntimePairingCode] = useState("");
+  const [runtimePairingExpiresAt, setRuntimePairingExpiresAt] = useState("");
+  const [runtimeRevokingId, setRuntimeRevokingId] = useState("");
+
   const [providers, setProviders] = useState<ProviderRecord[]>([]);
   const [providersLoading, setProvidersLoading] = useState(false);
   const [providersSaving, setProvidersSaving] = useState(false);
@@ -283,6 +293,80 @@ export default function CityDashboard({
     const timer = window.setInterval(() => void refresh(), 20000);
     return () => { active = false; window.clearInterval(timer); };
   }, [repositoryId, pullRequestMissionIds]);
+
+
+  const loadRuntimeDevices = useCallback(async () => {
+    if (!repositoryId) return;
+    setRuntimeLoading(true);
+    try {
+      const response = await fetch("/api/city/" + repositoryId + "/runtime", { cache: "no-store" });
+      const data = (await response.json()) as { devices?: RuntimeDeviceRecord[]; error?: string };
+      if (!response.ok) throw new Error(data.error || "Local runner registry is unavailable.");
+      setRuntimeDevices(data.devices || []);
+      setRuntimeError("");
+    } catch (cause) {
+      setRuntimeError(cause instanceof Error ? cause.message : "Could not load local runner devices.");
+    } finally {
+      setRuntimeLoading(false);
+    }
+  }, [repositoryId]);
+
+  useEffect(() => {
+    if (!repositoryId) return;
+    void loadRuntimeDevices();
+    const timer = window.setInterval(() => void loadRuntimeDevices(), 15000);
+    return () => window.clearInterval(timer);
+  }, [repositoryId, loadRuntimeDevices]);
+
+  const createRuntimePairing = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!repositoryId || !runtimeDeviceName.trim() || runtimeSaving) return;
+    setRuntimeSaving(true);
+    setRuntimeError("");
+    setRuntimePairingCode("");
+    setRuntimePairingExpiresAt("");
+    try {
+      const response = await fetch("/api/city/" + repositoryId + "/runtime", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-csrf-token": document.cookie.match(/(?:^|; )coc_csrf=([^;]+)/)?.[1] || "" },
+        body: JSON.stringify({ deviceName: runtimeDeviceName.trim() }),
+      });
+      const data = (await response.json()) as { pairingCode?: string; expiresAt?: string; error?: string };
+      if (!response.ok || !data.pairingCode || !data.expiresAt) throw new Error(data.error || "Could not create a pairing code.");
+      setRuntimePairingCode(data.pairingCode);
+      setRuntimePairingExpiresAt(data.expiresAt);
+      setRuntimeDeviceName("");
+    } catch (cause) {
+      setRuntimeError(cause instanceof Error ? cause.message : "Could not create a pairing code.");
+    } finally {
+      setRuntimeSaving(false);
+    }
+  };
+
+  const revokeRuntimeDevice = async (deviceId: string) => {
+    if (!repositoryId || runtimeRevokingId) return;
+    if (!window.confirm("Revoke this runner's access to the repository? It will stop authenticating immediately.")) return;
+    setRuntimeRevokingId(deviceId);
+    setRuntimeError("");
+    try {
+      const response = await fetch("/api/city/" + repositoryId + "/runtime/" + deviceId, {
+        method: "DELETE",
+        headers: { "x-csrf-token": document.cookie.match(/(?:^|; )coc_csrf=([^;]+)/)?.[1] || "" },
+      });
+      const data = (await response.json()) as { error?: string };
+      if (!response.ok) throw new Error(data.error || "Could not revoke this runner.");
+      setRuntimePairingCode("");
+      await loadRuntimeDevices();
+    } catch (cause) {
+      setRuntimeError(cause instanceof Error ? cause.message : "Could not revoke this runner.");
+    } finally {
+      setRuntimeRevokingId("");
+    }
+  };
+
+  const localRunnerCommand = runtimePairingCode
+    ? "node scripts/coc-runner.mjs pair --server " + window.location.origin + " --code " + runtimePairingCode
+    : "";
 
   const missionStatusLabel = (status: string) => status.replaceAll("_", " ").toUpperCase();
 
@@ -887,6 +971,57 @@ export default function CityDashboard({
           </div>
         </aside>
 
+
+        <aside className={\`city-drawer city-drawer-runtime \${runtimeOpen ? "is-open" : ""}\`} aria-hidden={!runtimeOpen}>
+          <div className="city-drawer-head">
+            <div><span className="label">HYBRID EXECUTION</span><h2>Local Runner</h2></div>
+            <button className="city-drawer-close" type="button" onClick={() => setRuntimeOpen(false)} aria-label="Close Local Runner"><X size={16}/></button>
+          </div>
+          <p className="city-runtime-intro">Pair a workstation with this repository. The runner proves its presence with a signed bearer token and a live heartbeat.</p>
+          <div className="city-runtime-summary">
+            <span className="city-runtime-summary-icon"><Monitor size={18}/></span>
+            <div><strong>{runtimeDevices.filter((device) => device.online && !device.revoked_at).length} online</strong><small>{runtimeDevices.filter((device) => !device.online && !device.revoked_at).length} offline · {runtimeDevices.filter((device) => Boolean(device.revoked_at)).length} revoked</small></div>
+            <button type="button" onClick={() => void loadRuntimeDevices()} disabled={runtimeLoading}>{runtimeLoading ? "…" : "Refresh"}</button>
+          </div>
+          {runtimeError && <p className="city-mission-error" role="alert">{runtimeError}</p>}
+          <form className="city-runtime-pair-form" onSubmit={createRuntimePairing}>
+            <label htmlFor="coc-runtime-device-name">Workstation name</label>
+            <input id="coc-runtime-device-name" value={runtimeDeviceName} onChange={(event) => setRuntimeDeviceName(event.target.value)} placeholder="e.g. My development laptop" maxLength={80}/>
+            <button type="submit" disabled={!runtimeDeviceName.trim() || runtimeSaving}>{runtimeSaving ? "Creating one-time code…" : "Generate pairing code"}</button>
+          </form>
+          {runtimePairingCode && (
+            <section className="city-runtime-pair-instructions">
+              <div><strong>One-time pairing code</strong><time dateTime={runtimePairingExpiresAt}>Expires {new Date(runtimePairingExpiresAt).toLocaleTimeString()}</time></div>
+              <code>{runtimePairingCode}</code>
+              <p>Run this from the root of a local checkout of Clash of Codex:</p>
+              <pre>node scripts/coc-runner.mjs pair --server {typeof window !== "undefined" ? window.location.origin : ""} --code {runtimePairingCode}</pre>
+              <p>Then start the runner heartbeat:</p>
+              <pre>node scripts/coc-runner.mjs watch</pre>
+              <small>The code is valid for five minutes and can be used once. The device token is stored locally with owner-only file permissions.</small>
+              <button type="button" onClick={() => void navigator.clipboard.writeText(localRunnerCommand)}>Copy pairing command</button>
+            </section>
+          )}
+          <div className="city-mission-list-head"><span>REGISTERED WORKSTATIONS</span><span>LIVE STATUS</span></div>
+          <div className="city-runtime-device-list">
+            {runtimeDevices.map((device) => (
+              <article className={"city-runtime-device " + (device.revoked_at ? "revoked" : device.online ? "online" : "offline")} key={device.id}>
+                <div className="city-runtime-device-top">
+                  <span className="city-runtime-device-icon"><Monitor size={16}/></span>
+                  <div><strong>{device.device_name}</strong><small>{[device.hostname, device.platform, "v" + device.runner_version].filter(Boolean).join(" · ")}</small></div>
+                  <span className="city-runtime-device-state">{device.revoked_at ? "REVOKED" : device.online ? "ONLINE" : "OFFLINE"}</span>
+                </div>
+                <div className="city-runtime-device-foot">
+                  <time>{device.last_seen_at ? "Last seen " + new Date(device.last_seen_at).toLocaleString() : "No heartbeat received yet"}</time>
+                  {!device.revoked_at && <button type="button" onClick={() => void revokeRuntimeDevice(device.id)} disabled={runtimeRevokingId === device.id}>{runtimeRevokingId === device.id ? "Revoking…" : "Revoke access"}</button>}
+                </div>
+              </article>
+            ))}
+            {!runtimeLoading && runtimeDevices.length === 0 && !runtimeError && <p className="city-mission-empty">No local workstations are paired with this kingdom.</p>}
+            {runtimeLoading && runtimeDevices.length === 0 && <p className="city-mission-empty">Checking registered workstations…</p>}
+          </div>
+          <p className="city-runtime-boundary">This runner release handles pairing and presence heartbeats only. It does not execute repository commands or access files yet. Cloud-backed mission planning and approved GitHub pull-request execution remain available.</p>
+        </aside>
+
         {tab === "files" && (
           <section className="city-files-panel city-files-overlay" aria-label="Repository file explorer">
             <div className="city-files-toolbar">
@@ -976,6 +1111,9 @@ export default function CityDashboard({
           </button>
           <button type="button" className={providersOpen ? "active" : ""} onClick={() => { setProvidersOpen((open) => !open); setAgentsOpen(false); }} aria-expanded={providersOpen}>
             <ShieldCheck size={17} /><span>Resource Vault</span>
+          </button>
+          <button type="button" className={runtimeOpen ? "active" : ""} onClick={() => { setRuntimeOpen((open) => !open); setProvidersOpen(false); }} aria-expanded={runtimeOpen}>
+            <Monitor size={17} /><span>Local Runner</span>
           </button>
           <button type="button" className={hudPanel === "districts" ? "active" : ""} onClick={() => togglePanel("districts")} aria-expanded={hudPanel === "districts"}>
             <Map size={17} /><span>Districts</span>
