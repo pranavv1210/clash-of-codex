@@ -246,7 +246,7 @@ function RepositoryWorld({
           quality={quality}
         />
       ))}
-      {agents.map((agent, index) => {
+      {agents.filter((agent) => agent.enabled).map((agent, index) => {
         const angle = (index / Math.max(agents.length, 1)) * Math.PI * 2 - Math.PI / 2;
         const point: [number, number, number] = [Math.cos(angle) * 15, 0.5, Math.sin(angle) * 15];
         const role = ({ architect: "Architect", builder: "Builder", researcher: "Researcher", tester: "Tester", reviewer: "Reviewer", devops: "DevOps" } as Record<string, CrewRole>)[agent.role];

@@ -97,6 +97,9 @@ export async function POST(req: NextRequest, context: { params: Promise<{ repoId
 
   let branchName = "";
   let generatedCommitSha = "";
+  let claimed = false;
+  let pullRequestNumber = 0;
+  let pullRequestUrl = "";
   try {
     const missionResult = await userQuery<{ id: string; title: string; description: string; status: string; plan: MissionPlan | null; execution_branch: string | null; pull_request_url: string | null }>(
       user.id,
@@ -148,6 +151,14 @@ export async function POST(req: NextRequest, context: { params: Promise<{ repoId
     const contextSize = sourceFiles.reduce((sum,file) => sum + file.content.length,0);
     if (contextSize > 65000) return NextResponse.json({ error: "The approved source context exceeds the safe editing limit." }, { status: 413 });
 
+    const claim = await userQuery<{ id: string }>(
+      user.id,
+      "update missions set status='running',updated_at=now() where id=$1 and repository_id=$2 and status='planned' and pull_request_url is null returning id",
+      [missionId, repoId]
+    );
+    if (!claim.rows[0]) return NextResponse.json({ error: "Another execution request has already claimed this mission." }, { status: 409 });
+    claimed = true;
+
     await userQuery(user.id,
       "insert into mission_events(user_id,mission_id,event_type,details) values($1,$2,'mission.execution.started',$3::jsonb)",
       [user.id,missionId,JSON.stringify({ provider: provider.provider_type, model: provider.model_id, execution: "github_pull_request" })]);
@@ -173,7 +184,7 @@ export async function POST(req: NextRequest, context: { params: Promise<{ repoId
     branchName = "codex/mission-" + missionId.slice(0,8) + "-" + randomUUID().slice(0,8);
     await github.rest.git.createRef({ owner: repo.owner, repo: repo.name, ref: "refs/heads/" + branchName, sha: generatedCommitSha });
     await userQuery(user.id,
-      "update missions set status='running',execution_branch=$3,generated_commit_sha=$4,executed_at=now(),updated_at=now() where id=$1 and repository_id=$2",
+      "update missions set execution_branch=$3,generated_commit_sha=$4,executed_at=now(),updated_at=now() where id=$1 and repository_id=$2",
       [missionId,repoId,branchName,generatedCommitSha]);
     await userQuery(user.id,
       "insert into mission_events(user_id,mission_id,event_type,details) values($1,$2,'mission.branch.created',$3::jsonb)",
@@ -205,6 +216,8 @@ export async function POST(req: NextRequest, context: { params: Promise<{ repoId
         "- No changes were pushed directly to the default branch."
       ].join("\n")
     });
+    pullRequestNumber = pull.data.number;
+    pullRequestUrl = pull.data.html_url;
     await userQuery(user.id,
       "update missions set status='pr_open',pull_request_number=$3,pull_request_url=$4,updated_at=now() where id=$1 and repository_id=$2",
       [missionId,repoId,pull.data.number,pull.data.html_url]);
@@ -218,6 +231,19 @@ export async function POST(req: NextRequest, context: { params: Promise<{ repoId
     }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (cause) {
     const message = cause instanceof Error ? cause.message : "Mission execution failed.";
+    if (pullRequestUrl) {
+      try {
+        await userQuery(user.id, "update missions set status='pr_open',pull_request_number=$3,pull_request_url=$4,execution_branch=$5,generated_commit_sha=$6,updated_at=now() where id=$1 and repository_id=$2", [missionId,repoId,pullRequestNumber,pullRequestUrl,branchName,generatedCommitSha]);
+      } catch { /* preserve the original failure */ }
+    } else if (branchName) {
+      try {
+        await userQuery(user.id, "update missions set status='failed',execution_branch=$3,generated_commit_sha=$4,updated_at=now() where id=$1 and repository_id=$2", [missionId,repoId,branchName,generatedCommitSha]);
+      } catch { /* preserve the original failure */ }
+    } else if (claimed) {
+      try {
+        await userQuery(user.id, "update missions set status='planned',updated_at=now() where id=$1 and repository_id=$2 and status='running'", [missionId,repoId]);
+      } catch { /* preserve the original failure */ }
+    }
     try {
       await userQuery(user.id,
         "insert into mission_events(user_id,mission_id,event_type,details) values($1,$2,'mission.execution.failed',$3::jsonb)",

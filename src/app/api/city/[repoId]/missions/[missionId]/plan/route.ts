@@ -98,6 +98,8 @@ export async function POST(req: NextRequest, context: { params: Promise<{ repoId
   const { repoId, missionId } = await context.params;
   const limited = await rateLimit("mission:plan:" + user.id + ":" + clientIp(req), 8, 60);
   if (limited) return limited;
+  let claimed = false;
+  let planSaved = false;
   try {
     const missionResult = await userQuery<{ id: string; description: string; status: string; plan: unknown }>(
       user.id,
@@ -107,7 +109,7 @@ export async function POST(req: NextRequest, context: { params: Promise<{ repoId
     const mission = missionResult.rows[0];
     if (!mission) return NextResponse.json({ error: "Mission not found." }, { status: 404 });
     if (mission.plan) return NextResponse.json({ plan: mission.plan, status: mission.status }, { headers: { "Cache-Control": "no-store" } });
-    if (!["queued", "planning"].includes(mission.status)) return NextResponse.json({ error: "This mission cannot be planned in its current state." }, { status: 409 });
+    if (mission.status !== "queued") return NextResponse.json({ error: "This mission is already being planned or cannot be planned in its current state." }, { status: 409 });
 
     const agentResult = await userQuery<Provider>(
       user.id,
@@ -133,6 +135,14 @@ export async function POST(req: NextRequest, context: { params: Promise<{ repoId
     if (!accounts.rows[0]) return NextResponse.json({ error: "Reconnect GitHub before planning a repository mission." }, { status: 409 });
     const githubToken = decrypt(accounts.rows[0].access_token_encrypted, secret);
     const github = new Octokit({ auth: githubToken });
+
+    const claim = await userQuery<{ id: string }>(
+      user.id,
+      "update missions set status='planning',updated_at=now() where id=$1 and repository_id=$2 and status='queued' and plan is null returning id",
+      [missionId, repoId]
+    );
+    if (!claim.rows[0]) return NextResponse.json({ error: "Another planning request has already claimed this mission." }, { status: 409 });
+    claimed = true;
 
     await userQuery(user.id,
       "insert into mission_events(user_id,mission_id,event_type,details) values($1,$2,'mission.planning.started',$3::jsonb)",
@@ -175,6 +185,7 @@ export async function POST(req: NextRequest, context: { params: Promise<{ repoId
       "update missions set status='planned',plan=$3::jsonb,planned_at=now(),updated_at=now() where id=$1 and repository_id=$2 returning id,status,plan,planned_at",
       [missionId, repoId, JSON.stringify(plan)]
     );
+    planSaved = true;
     await userQuery(user.id,
       "insert into mission_events(user_id,mission_id,event_type,details) values($1,$2,'mission.planning.completed',$3::jsonb)",
       [user.id, missionId, JSON.stringify({ stepCount: plan.steps.length, affectedFileCount: plan.affectedFiles.length, provider: provider.provider_type, model: provider.model_id })]
@@ -182,6 +193,11 @@ export async function POST(req: NextRequest, context: { params: Promise<{ repoId
     return NextResponse.json({ mission: saved.rows[0], plan }, { headers: { "Cache-Control": "no-store" } });
   } catch (cause) {
     const message = cause instanceof Error ? cause.message : "Mission planning failed.";
+    if (claimed && !planSaved) {
+      try {
+        await userQuery(user.id, "update missions set status='queued',updated_at=now() where id=$1 and repository_id=$2 and status='planning'", [missionId, repoId]);
+      } catch { /* preserve the original planning error */ }
+    }
     try {
       await userQuery(user.id,
         "insert into mission_events(user_id,mission_id,event_type,details) values($1,$2,'mission.planning.failed',$3::jsonb)",
