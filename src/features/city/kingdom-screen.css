@@ -318,16 +318,16 @@
 .ks-forge-file-status.added{background:var(--coc-emerald-soft);color:var(--coc-deep-grass)}
 .ks-forge-file-status.removed{background:var(--coc-alert-soft);color:var(--coc-alert-deep)}
 .ks-forge-file-list button>small{color:var(--coc-deep-grass);font:8px var(--font-jetbrains-mono),monospace;white-space:nowrap}
-.ks-forge-diff{display:flex;min-width:0;min-height:410px;flex-direction:column;overflow:hidden;border:2px solid var(--coc-gold);border-radius:13px;background:#172332;color:var(--coc-cream);box-shadow:0 4px 0 rgba(52,40,31,.5)}
+.ks-forge-diff{display:flex;min-width:0;min-height:410px;flex-direction:column;overflow:hidden;border:2px solid var(--coc-gold);border-radius:13px;background:var(--coc-rail-navy-deep);color:var(--coc-cream);box-shadow:0 4px 0 rgba(52,40,31,.5)}
 .ks-forge-diff-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:43px;padding:0 13px;border-bottom:1px solid rgba(245,185,52,.32);background:var(--coc-royal-navy)}
 .ks-forge-diff-head>span{display:flex;align-items:center;gap:7px;min-width:0;overflow:hidden;color:var(--coc-gold-light);font:10px var(--font-jetbrains-mono),monospace;text-overflow:ellipsis;white-space:nowrap}
 .ks-forge-diff-head>b{flex:none;color:var(--coc-emerald);font:9px var(--font-jetbrains-mono),monospace}
-.ks-forge-diff-head>b i{color:#F08C80;font-style:normal}
+.ks-forge-diff-head>b i{color:var(--coc-alert);font-style:normal}
 .ks-forge-patch{display:block;min-height:360px;max-height:650px;margin:0;padding:12px 0;overflow:auto;color:rgba(255,248,232,.83);font:10px/1.65 var(--font-jetbrains-mono),monospace;tab-size:2}
 .ks-forge-patch>span{display:block;min-height:17px;padding:0 13px;white-space:pre}
-.ks-forge-patch>span.addition{background:rgba(53,185,108,.13);color:#8CE7A6}
-.ks-forge-patch>span.deletion{background:rgba(217,74,58,.14);color:#FF9E94}
-.ks-forge-patch>span.hunk{margin:7px 0;color:#7AC7EF}
+.ks-forge-patch>span.addition{background:rgba(53,185,108,.13);color:var(--coc-emerald)}
+.ks-forge-patch>span.deletion{background:rgba(217,74,58,.14);color:var(--coc-alert)}
+.ks-forge-patch>span.hunk{margin:7px 0;color:var(--coc-sky-light)}
 .ks-forge-diff-loading{display:flex;align-items:center;justify-content:center;gap:10px;min-height:300px;color:rgba(255,248,232,.72);font-size:10px}
 .ks-forge-files .ks-empty{min-height:200px;padding:18px 10px}
 .ks-forge-files .ks-empty strong{font-size:15px}
