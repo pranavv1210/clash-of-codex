@@ -426,3 +426,47 @@
 .repo-city-worker-label span { color:var(--coc-wood-panel); font:700 7px var(--font-jetbrains-mono),monospace; text-transform:uppercase; letter-spacing:.04em; }
 .repo-city-worker-label:hover { transform:translateY(-2px); box-shadow:0 4px 0 var(--coc-outline),0 12px 20px rgba(23,35,46,.22); }
 @media(prefers-reduced-motion:reduce) { .repo-city-worker-label { transition:none; } }
+
+/* Live workforce and Resource Vault panels: database-backed profiles and encrypted providers. */
+.city-experience .city-drawer-agents { right:190px; width:min(460px,calc(100vw - 220px)); }
+.city-experience .city-drawer-providers { right:190px; width:min(440px,calc(100vw - 220px)); }
+.city-experience .city-agent-intro,.city-experience .city-provider-intro { margin:10px 0; color:var(--coc-muted-ink); font-size:10px; line-height:1.55; }
+.city-experience .city-agent-provider-link { display:inline-flex; align-items:center; gap:7px; min-height:34px; margin-bottom:10px; padding:0 11px; border:2px solid var(--coc-outline); border-radius:9px; background:var(--coc-royal-navy); color:var(--coc-cream); font:800 10px var(--font-manrope),sans-serif; box-shadow:0 2px 0 var(--coc-outline); cursor:pointer; }
+.city-experience .city-agent-list,.city-experience .city-provider-list { display:flex; max-height:calc(100svh - 320px); flex-direction:column; gap:9px; overflow:auto; padding:2px 3px 7px; }
+.city-experience .city-agent-card { padding:10px; border:2px solid rgba(117,71,45,.2); border-radius:13px; background:rgba(255,255,255,.56); }
+.city-experience .city-agent-card.is-selected { border-color:var(--coc-blue-deep); box-shadow:0 0 0 2px rgba(56,109,187,.1); }
+.city-experience .city-agent-select { display:flex; width:100%; align-items:center; gap:9px; padding:0; border:0; background:transparent; text-align:left; cursor:pointer; }
+.city-experience .city-agent-avatar { position:relative; width:43px; height:43px; flex:none; display:grid; place-items:center; border:2px solid var(--coc-outline); border-radius:14px 14px 13px 13px; background:linear-gradient(145deg,var(--coc-sky),var(--coc-royal-navy)); color:var(--coc-cream); font:400 20px var(--font-lilita),sans-serif; box-shadow:0 3px 0 var(--coc-outline); }
+.city-experience .city-agent-avatar i { position:absolute; top:5px; left:8px; width:7px; height:7px; border-radius:50%; background:var(--coc-gold); box-shadow:0 0 7px var(--coc-gold); }
+.city-experience .city-agent-card.role-builder .city-agent-avatar { background:linear-gradient(145deg,var(--coc-wood-mid),var(--coc-wood-panel)); }
+.city-experience .city-agent-card.role-researcher .city-agent-avatar { background:linear-gradient(145deg,var(--coc-purple),var(--coc-blue-deep)); }
+.city-experience .city-agent-card.role-tester .city-agent-avatar { background:linear-gradient(145deg,var(--coc-grass),var(--coc-forest)); }
+.city-experience .city-agent-card.role-reviewer .city-agent-avatar { background:linear-gradient(145deg,var(--coc-wood-dim),var(--coc-royal-navy)); }
+.city-experience .city-agent-card.role-devops .city-agent-avatar { background:linear-gradient(145deg,var(--coc-sky),var(--coc-deep-grass)); }
+.city-experience .city-agent-identity { min-width:0; flex:1; display:flex; flex-direction:column; gap:3px; }
+.city-experience .city-agent-identity strong { color:var(--coc-royal-navy); font:400 15px var(--font-lilita),sans-serif; }
+.city-experience .city-agent-identity small { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; color:var(--coc-muted-ink); font-size:9px; line-height:1.4; }
+.city-experience .city-agent-config { max-width:90px; padding:4px 6px; border:1px solid var(--coc-wood-mid); border-radius:999px; color:var(--coc-wood-panel); background:var(--coc-parchment-deep); font:800 7px var(--font-manrope),sans-serif; text-transform:uppercase; text-align:center; }
+.city-experience .city-agent-config.available { color:var(--coc-deep-grass); border-color:var(--coc-emerald); background:var(--coc-emerald-soft); }
+.city-experience .city-agent-config.disabled { color:var(--coc-alert-deep); border-color:var(--coc-alert); background:var(--coc-alert-soft); }
+.city-experience .city-agent-assignment { display:grid; grid-template-columns:70px minmax(0,1fr); align-items:center; gap:7px 9px; margin-top:10px; padding-top:9px; border-top:1px solid rgba(52,40,31,.12); }
+.city-experience .city-agent-assignment label { color:var(--coc-wood-panel); font-size:9px; font-weight:900; }
+.city-experience .city-agent-assignment select,.city-experience .city-provider-form input,.city-experience .city-provider-form select { min-width:0; width:100%; height:32px; padding:0 8px; border:1px solid var(--coc-wood-mid); border-radius:7px; background:var(--coc-cream); color:var(--coc-ink); font:10px var(--font-manrope),sans-serif; }
+.city-experience .city-agent-model-row { display:flex; gap:6px; }
+.city-experience .city-agent-model-row select { flex:1; }
+.city-experience .city-agent-model-row button { padding:0 9px; border:1px solid var(--coc-outline); border-radius:7px; background:var(--coc-royal-navy); color:var(--coc-cream); font:800 9px var(--font-manrope),sans-serif; cursor:pointer; }
+.city-experience .city-agent-needs-provider { grid-column:2; margin:0; color:var(--coc-wood-muted); font-size:9px; }
+.city-experience .city-provider-form { display:grid; grid-template-columns:108px minmax(0,1fr); align-items:center; gap:9px 10px; padding:13px; border:2px solid rgba(117,71,45,.2); border-radius:13px; background:rgba(255,255,255,.48); }
+.city-experience .city-provider-form label { color:var(--coc-wood-panel); font-size:10px; font-weight:900; }
+.city-experience .city-provider-form button { grid-column:2; min-height:36px; padding:0 12px; border:2px solid var(--coc-outline); border-radius:9px; background:linear-gradient(180deg,var(--coc-gold-light),var(--coc-gold)); color:var(--coc-ink); font:900 10px var(--font-manrope),sans-serif; box-shadow:0 2px 0 var(--coc-outline); cursor:pointer; }
+.city-experience .city-provider-form button:disabled { opacity:.55; cursor:not-allowed; }
+.city-experience .city-provider-card { display:flex; flex-direction:column; gap:7px; padding:11px; border:2px solid rgba(117,71,45,.2); border-radius:12px; background:rgba(255,255,255,.55); }
+.city-experience .city-provider-card>div:first-child { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.city-experience .city-provider-card strong { color:var(--coc-royal-navy); font:400 15px var(--font-lilita),sans-serif; }
+.city-experience .city-provider-card>div:first-child span { color:var(--coc-wood-panel); font-size:8px; text-transform:uppercase; }
+.city-experience .city-provider-card>small { color:var(--coc-wood-muted); font-size:9px; }
+.city-experience .city-provider-card>button { min-height:31px; align-self:flex-start; padding:0 10px; border:1px solid var(--coc-outline); border-radius:7px; background:var(--coc-royal-navy); color:var(--coc-cream); font:800 9px var(--font-manrope),sans-serif; cursor:pointer; }
+.city-experience .city-provider-models { display:flex; flex-direction:column; gap:4px; max-height:130px; overflow:auto; padding:8px; border-radius:8px; background:rgba(36,57,84,.06); }
+.city-experience .city-provider-models span { color:var(--coc-deep-grass); font-size:9px; font-weight:900; }
+.city-experience .city-provider-models small { color:var(--coc-muted-ink); font:8px var(--font-jetbrains-mono),monospace; overflow-wrap:anywhere; }
+@media(max-width:760px) { .city-experience .city-drawer-agents,.city-experience .city-drawer-providers { left:10px!important; right:10px!important; bottom:174px; width:auto; top:auto; max-height:calc(100svh - 210px); } .city-experience .city-agent-list,.city-experience .city-provider-list { max-height:34svh; } .city-experience .city-provider-form { grid-template-columns:90px minmax(0,1fr); } }

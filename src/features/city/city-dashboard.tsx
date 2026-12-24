@@ -24,6 +24,7 @@ import {
   Sparkles,
   Star,
   X,
+  Users,
 } from "lucide-react";
 import type { RepositoryCity } from "@/lib/github";
 import { districtForPath } from "@/world/repository-city-model";
@@ -41,6 +42,9 @@ const RepositoryCityScene = dynamic(
 
 type HudPanel = "districts" | "intel" | null;
 type MissionRecord = { id: string; title: string; description: string; status: string; priority: string; execution_mode: string; created_at: string };
+type AgentRecord = { id: string; role: string; display_name: string; description: string; enabled: boolean; model_id: string | null; provider_connection_id: string | null; provider_name: string | null; provider_type: string | null; configuration_status: string };
+type ProviderRecord = { id: string; provider_type: string; name: string; api_base_url: string; enabled: boolean; configured: boolean };
+type ProviderModel = { id: string; name: string };
 
 function formatBytes(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
@@ -68,6 +72,22 @@ export default function CityDashboard({
   const [missionLoading, setMissionLoading] = useState(false);
   const [missionSaving, setMissionSaving] = useState(false);
   const [missionError, setMissionError] = useState("");
+  const [agentsOpen, setAgentsOpen] = useState(false);
+  const [agents, setAgents] = useState<AgentRecord[]>([]);
+  const [agentsLoading, setAgentsLoading] = useState(false);
+  const [agentsError, setAgentsError] = useState("");
+  const [selectedAgentId, setSelectedAgentId] = useState("");
+  const [providersOpen, setProvidersOpen] = useState(false);
+  const [providers, setProviders] = useState<ProviderRecord[]>([]);
+  const [providersLoading, setProvidersLoading] = useState(false);
+  const [providersSaving, setProvidersSaving] = useState(false);
+  const [providerError, setProviderError] = useState("");
+  const [providerType, setProviderType] = useState<"openai" | "anthropic" | "openai_compatible">("openai");
+  const [providerName, setProviderName] = useState("");
+  const [providerApiKey, setProviderApiKey] = useState("");
+  const [providerBaseUrl, setProviderBaseUrl] = useState("");
+  const [providerModels, setProviderModels] = useState<Record<string, ProviderModel[]>>({});
+  const [providerModelsLoading, setProviderModelsLoading] = useState("");
   const fileSearchRef = useRef<HTMLInputElement>(null);
 
   const files = useMemo(() => {
@@ -138,6 +158,90 @@ export default function CityDashboard({
   };
 
   const missionStatusLabel = (status: string) => status.replaceAll("_", " ").toUpperCase();
+  const loadAgents = useCallback(async () => {
+    if (!repositoryId) return;
+    setAgentsLoading(true);
+    try {
+      const response = await fetch("/api/city/" + repositoryId + "/agents", { cache: "no-store" });
+      const data = (await response.json()) as { agents?: AgentRecord[]; error?: string };
+      if (!response.ok) throw new Error(data.error || "Agent Barracks are unavailable.");
+      setAgents(data.agents || []);
+      setAgentsError("");
+    } catch (cause) {
+      setAgentsError(cause instanceof Error ? cause.message : "Could not load worker profiles.");
+    } finally { setAgentsLoading(false); }
+  }, [repositoryId]);
+
+  const loadProviders = useCallback(async () => {
+    setProvidersLoading(true);
+    try {
+      const response = await fetch("/api/providers", { cache: "no-store" });
+      const data = (await response.json()) as { providers?: ProviderRecord[]; error?: string };
+      if (!response.ok) throw new Error(data.error || "Resource Vault is unavailable.");
+      setProviders(data.providers || []);
+      setProviderError("");
+    } catch (cause) {
+      setProviderError(cause instanceof Error ? cause.message : "Could not load provider connections.");
+    } finally { setProvidersLoading(false); }
+  }, []);
+
+  useEffect(() => {
+    if (!repositoryId) return;
+    void loadAgents();
+    const interval = window.setInterval(() => void loadAgents(), 15000);
+    return () => window.clearInterval(interval);
+  }, [repositoryId, loadAgents]);
+
+  useEffect(() => { void loadProviders(); }, [loadProviders]);
+
+  const saveProvider = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!providerName.trim() || !providerApiKey.trim() || providersSaving) return;
+    setProvidersSaving(true);
+    setProviderError("");
+    try {
+      const response = await fetch("/api/providers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-csrf-token": document.cookie.match(/(?:^|; )coc_csrf=([^;]+)/)?.[1] || "" },
+        body: JSON.stringify({ providerType, name: providerName.trim(), apiKey: providerApiKey, apiBaseUrl: providerBaseUrl.trim() || undefined }),
+      });
+      const data = (await response.json()) as { error?: string };
+      if (!response.ok) throw new Error(data.error || "Provider could not be saved.");
+      setProviderName(""); setProviderApiKey(""); setProviderBaseUrl("");
+      await loadProviders();
+    } catch (cause) {
+      setProviderError(cause instanceof Error ? cause.message : "Provider could not be saved.");
+    } finally { setProvidersSaving(false); }
+  };
+
+  const discoverModels = async (providerId: string) => {
+    setProviderModelsLoading(providerId);
+    setProviderError("");
+    try {
+      const response = await fetch("/api/providers/" + providerId + "/models", { cache: "no-store" });
+      const data = (await response.json()) as { models?: ProviderModel[]; error?: string };
+      if (!response.ok) throw new Error(data.error || "Model discovery failed.");
+      setProviderModels((current) => ({ ...current, [providerId]: data.models || [] }));
+    } catch (cause) {
+      setProviderError(cause instanceof Error ? cause.message : "Model discovery failed.");
+    } finally { setProviderModelsLoading(""); }
+  };
+
+  const updateAgent = async (agentId: string, values: { providerConnectionId?: string | null; modelId?: string | null; enabled?: boolean }) => {
+    if (!repositoryId) return;
+    try {
+      const response = await fetch("/api/city/" + repositoryId + "/agents/" + agentId, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", "x-csrf-token": document.cookie.match(/(?:^|; )coc_csrf=([^;]+)/)?.[1] || "" },
+        body: JSON.stringify(values),
+      });
+      const data = (await response.json()) as { error?: string };
+      if (!response.ok) throw new Error(data.error || "Worker configuration could not be saved.");
+      await loadAgents();
+    } catch (cause) {
+      setAgentsError(cause instanceof Error ? cause.message : "Worker configuration could not be saved.");
+    }
+  };
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
@@ -320,11 +424,7 @@ export default function CityDashboard({
         <section className="city-world-panel city-world-fullscreen" aria-label="Interactive repository city">
           <div className="city-world">
             <div className="city-three-world">
-              <RepositoryCityScene
-                city={city}
-                onDistrict={openFilesForDistrict}
-                onFile={openFile}
-              />
+              <RepositoryCityScene city={city} onDistrict={openFilesForDistrict} onFile={openFile} agents={agents} onAgent={(id) => { setSelectedAgentId(id); setAgentsOpen(true); }} />
             </div>
             <div className="city-world-caption">
               <span><Sparkles size={12} /> EXPLORE YOUR CODEBASE</span>
@@ -424,6 +524,74 @@ export default function CityDashboard({
           <p className="city-mission-disclaimer">Missions are saved to this repository. Execution stays queued until an AI provider and authorized runtime are connected.</p>
         </aside>
 
+        <aside className={`city-drawer city-drawer-agents ${agentsOpen ? "is-open" : ""}`} aria-hidden={!agentsOpen}>
+          <div className="city-drawer-head"><div><span className="label">KINGDOM WORKFORCE</span><h2>Agent Barracks</h2></div><button className="city-drawer-close" type="button" onClick={() => setAgentsOpen(false)} aria-label="Close Agent Barracks"><X size={16}/></button></div>
+          <p className="city-agent-intro">Worker profiles belong to this repository. Their configuration is read from your kingdom database.</p>
+          <button className="city-agent-provider-link" type="button" onClick={() => { setProvidersOpen(true); setAgentsOpen(false); }}><ShieldCheck size={15}/> Open Resource Vault</button>
+          {agentsError && <p className="city-mission-error" role="alert">{agentsError}</p>}
+          <div className="city-agent-list">
+            {agents.map((agent) => (
+              <article key={agent.id} className={"city-agent-card role-" + agent.role + (selectedAgentId === agent.id ? " is-selected" : "")}>
+                <button className="city-agent-select" type="button" onClick={() => setSelectedAgentId(agent.id)}>
+                  <span className="city-agent-avatar" aria-hidden="true"><i/>{agent.display_name.slice(0,1)}</span>
+                  <span className="city-agent-identity"><strong>{agent.display_name}</strong><small>{agent.description}</small></span>
+                  <span className={"city-agent-config " + agent.configuration_status}>{agent.enabled ? agent.configuration_status.replaceAll("_"," ") : "disabled"}</span>
+                </button>
+                <div className="city-agent-assignment">
+                  <label>AI provider</label>
+                  <select value={agent.provider_connection_id || ""} onChange={(event) => { void updateAgent(agent.id,{ providerConnectionId: event.target.value || null, modelId: null }); }}>
+                    <option value="">Not assigned</option>
+                    {providers.map((provider) => <option key={provider.id} value={provider.id}>{provider.name}</option>)}
+                  </select>
+                  <label>Model</label>
+                  {agent.provider_connection_id ? (
+                    <div className="city-agent-model-row">
+                      <select value={agent.model_id || ""} onChange={(event) => { void updateAgent(agent.id,{ modelId: event.target.value || null }); }}>
+                        <option value="">Select a discovered model</option>
+                        {(providerModels[agent.provider_connection_id] || []).map((model) => <option key={model.id} value={model.id}>{model.name}</option>)}
+                      </select>
+                      <button type="button" onClick={() => void discoverModels(agent.provider_connection_id as string)} disabled={providerModelsLoading === agent.provider_connection_id}>{providerModelsLoading === agent.provider_connection_id ? "…" : "Load"}</button>
+                    </div>
+                  ) : <p className="city-agent-needs-provider">Connect and assign a provider to choose a model.</p>}
+                </div>
+              </article>
+            ))}
+            {!agentsLoading && agents.length === 0 && !agentsError && <p className="city-mission-empty">No worker profiles are available for this repository yet.</p>}
+            {agentsLoading && agents.length === 0 && <p className="city-mission-empty">Loading worker profiles…</p>}
+          </div>
+          <p className="city-mission-disclaimer">Configured does not mean running. Worker activity appears only when an execution service reports it.</p>
+        </aside>
+
+        <aside className={`city-drawer city-drawer-providers ${providersOpen ? "is-open" : ""}`} aria-hidden={!providersOpen}>
+          <div className="city-drawer-head"><div><span className="label">SECURE CREDENTIAL STORAGE</span><h2>Resource Vault</h2></div><button className="city-drawer-close" type="button" onClick={() => setProvidersOpen(false)} aria-label="Close Resource Vault"><X size={16}/></button></div>
+          <p className="city-provider-intro">Connect your AI provider. API keys are encrypted before storage and are never returned to the browser.</p>
+          <form className="city-provider-form" onSubmit={saveProvider}>
+            <label htmlFor="coc-provider-type">Provider</label>
+            <select id="coc-provider-type" value={providerType} onChange={(event) => setProviderType(event.target.value as "openai" | "anthropic" | "openai_compatible")}>
+              <option value="openai">OpenAI</option><option value="anthropic">Anthropic</option><option value="openai_compatible">OpenAI-compatible</option>
+            </select>
+            <label htmlFor="coc-provider-name">Connection name</label>
+            <input id="coc-provider-name" value={providerName} onChange={(event) => setProviderName(event.target.value)} placeholder="My AI provider" maxLength={80}/>
+            {providerType === "openai_compatible" && <><label htmlFor="coc-provider-url">Public HTTPS API base URL</label><input id="coc-provider-url" type="url" value={providerBaseUrl} onChange={(event) => setProviderBaseUrl(event.target.value)} placeholder="https://your-provider.example/v1"/></>}
+            <label htmlFor="coc-provider-key">API key</label>
+            <input id="coc-provider-key" type="password" autoComplete="new-password" value={providerApiKey} onChange={(event) => setProviderApiKey(event.target.value)} placeholder="Encrypted on save; never shown again"/>
+            <button type="submit" disabled={!providerName.trim() || providerApiKey.length < 10 || providersSaving}>{providersSaving ? "Saving securely…" : "Connect provider"}</button>
+          </form>
+          {providerError && <p className="city-mission-error" role="alert">{providerError}</p>}
+          <div className="city-mission-list-head"><span>CONNECTED PROVIDERS</span><button type="button" onClick={() => void loadProviders()} disabled={providersLoading}>{providersLoading ? "Refreshing…" : "Refresh"}</button></div>
+          <div className="city-provider-list">
+            {providers.map((provider) => (
+              <article className="city-provider-card" key={provider.id}>
+                <div><strong>{provider.name}</strong><span>{provider.provider_type.replaceAll("_"," ")}</span></div>
+                <small>{provider.configured ? "Credential stored" : "Credential missing"}</small>
+                <button type="button" onClick={() => void discoverModels(provider.id)} disabled={providerModelsLoading === provider.id}>{providerModelsLoading === provider.id ? "Checking models…" : "Discover available models"}</button>
+                {providerModels[provider.id] && <div className="city-provider-models"><span>{providerModels[provider.id].length} models returned by provider</span>{providerModels[provider.id].slice(0,8).map((model) => <small key={model.id}>{model.name}</small>)}</div>}
+              </article>
+            ))}
+            {!providersLoading && providers.length === 0 && <p className="city-mission-empty">No providers connected yet. Add one above to configure your workers.</p>}
+          </div>
+        </aside>
+
         {tab === "files" && (
           <section className="city-files-panel city-files-overlay" aria-label="Repository file explorer">
             <div className="city-files-toolbar">
@@ -492,6 +660,12 @@ export default function CityDashboard({
           </button>
           <button type="button" className={missionsOpen ? "active" : ""} onClick={() => setMissionsOpen((open) => !open)} aria-expanded={missionsOpen}>
             <ScrollText size={17} /><span>Missions</span>
+          </button>
+          <button type="button" className={agentsOpen ? "active" : ""} onClick={() => setAgentsOpen((open) => !open)} aria-expanded={agentsOpen}>
+            <Users size={17} /><span>Agents</span>
+          </button>
+          <button type="button" className={providersOpen ? "active" : ""} onClick={() => { setProvidersOpen((open) => !open); setAgentsOpen(false); }} aria-expanded={providersOpen}>
+            <ShieldCheck size={17} /><span>Resource Vault</span>
           </button>
           <button type="button" className={hudPanel === "districts" ? "active" : ""} onClick={() => togglePanel("districts")} aria-expanded={hudPanel === "districts"}>
             <Map size={17} /><span>Districts</span>
