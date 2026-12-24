@@ -88,6 +88,7 @@ export default function CityDashboard({
   const [missionFilter, setMissionFilter] = useState<"all" | "active" | "approval" | "completed" | "failed">("all");
   const [missionLoading, setMissionLoading] = useState(false);
   const [missionSaving, setMissionSaving] = useState(false);
+  const [approvalMission, setApprovalMission] = useState<MissionRecord | null>(null);
   const [planningMissionId, setPlanningMissionId] = useState("");
   const [executingMissionId, setExecutingMissionId] = useState("");
   const [missionError, setMissionError] = useState("");
@@ -996,8 +997,8 @@ export default function CityDashboard({
                       <ArrowUpRight size={12}/>
                     </a>
                   ) : (
-                    <button className="city-mission-execute-action" type="button" onClick={() => void executeMission(mission)} disabled={Boolean(executingMissionId) || mission.status !== "planned"}>
-                      <GitBranch size={13}/>{executingMissionId === mission.id ? "Builder is preparing a branch…" : "Approve & implement"}
+                    <button className="city-mission-execute-action" type="button" onClick={() => setApprovalMission(mission)} disabled={Boolean(executingMissionId) || mission.status !== "planned"}>
+                      <ShieldCheck size={13}/>{executingMissionId === mission.id ? "Builder is preparing a branch…" : "Review Royal Decree"}
                     </button>
                   )}
                   </>
@@ -1373,6 +1374,32 @@ export default function CityDashboard({
             </button>
           )}
         </nav>
+
+        {approvalMission && (
+          <div className="city-royal-decree-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setApprovalMission(null); }}>
+            <section className="city-royal-decree" role="dialog" aria-modal="true" aria-labelledby="city-royal-decree-title">
+              <div className="city-royal-decree-seal"><ShieldCheck size={26}/></div>
+              <span className="label">EXPLICIT EXECUTION APPROVAL</span>
+              <h2 id="city-royal-decree-title">Issue the Royal Decree?</h2>
+              <strong className="city-royal-decree-mission">{approvalMission.title}</strong>
+              <p>{approvalMission.description}</p>
+              {approvalMission.plan && (
+                <>
+                  <div className="city-royal-decree-summary"><b>ARCHITECT PLAN</b><span>{approvalMission.plan.summary}</span></div>
+                  <div className="city-royal-decree-files"><b>FILES IN SCOPE</b>{approvalMission.plan.affectedFiles.length ? approvalMission.plan.affectedFiles.map((file) => <code key={file}>{file}</code>) : <small>No specific files were identified by the Architect.</small>}</div>
+                  {approvalMission.plan.risks.length > 0 && <div className="city-royal-decree-risks"><b>RISKS TO REVIEW</b>{approvalMission.plan.risks.map((risk,index) => <span key={index}>{risk}</span>)}</div>}
+                </>
+              )}
+              <p className="city-royal-decree-boundary">Approval authorizes the Builder to prepare a branch and pull request for review. It does not merge the pull request or deploy to production.</p>
+              <div className="city-royal-decree-actions">
+                <button type="button" className="city-decree-cancel" onClick={() => setApprovalMission(null)}>Not yet</button>
+                <button type="button" className="city-decree-confirm" disabled={Boolean(executingMissionId)} onClick={() => { const approved = approvalMission; setApprovalMission(null); if (approved) void executeMission(approved); }}>
+                  <ShieldCheck size={15}/> Approve &amp; dispatch Builder
+                </button>
+              </div>
+            </section>
+          </div>
+        )}
       </div>
     </main>
   );
