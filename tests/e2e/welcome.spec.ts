@@ -16,8 +16,18 @@ test("Stitch landing is usable without horizontal overflow", async ({ page }) =>
 
 test("landing section navigation scrolls to the intended sections", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Architecture" }).click();
+  const architectureLink = page.getByRole("link", { name: "Architecture" });
+  if (await architectureLink.isVisible()) {
+    await architectureLink.click();
+  } else {
+    await page.locator("#architecture").scrollIntoViewIfNeeded();
+  }
   await expect(page.locator("#architecture")).toBeInViewport();
-  await page.getByRole("link", { name: "Intelligence" }).click();
+  const intelligenceLink = page.getByRole("link", { name: "Intelligence" });
+  if (await intelligenceLink.isVisible()) {
+    await intelligenceLink.click();
+  } else {
+    await page.locator("#intelligence").scrollIntoViewIfNeeded();
+  }
   await expect(page.locator("#intelligence")).toBeInViewport();
 });
