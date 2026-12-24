@@ -1049,29 +1049,29 @@ export default function CityDashboard({
 
         <nav className={"city-world-nav" + (navExpanded ? " is-expanded" : " is-collapsed")} aria-label="Kingdom navigation">
           <button className="city-nav-toggle" type="button" onClick={() => setNavExpanded((value) => !value)} aria-label={navExpanded ? "Collapse kingdom menu" : "Expand kingdom menu"} title={navExpanded ? "Collapse menu" : "Expand menu"}>{navExpanded ? <PanelLeftClose size={18}/> : <PanelLeftOpen size={18}/>}<span>{navExpanded ? "MINIMIZE" : "MENU"}</span></button><span className="city-world-nav-label">YOUR KINGDOM</span>
-          <button type="button" className={tab === "overview" && !hudPanel ? "active" : ""} onClick={showWorld} aria-current={tab === "overview" && !hudPanel ? "page" : undefined}>
+          <button type="button" title="Kingdom world" aria-label="Kingdom world" className={tab === "overview" && !hudPanel ? "active" : ""} onClick={showWorld} aria-current={tab === "overview" && !hudPanel ? "page" : undefined}>
             <Castle size={17} /><span>Kingdom</span>
           </button>
-          <a href={`/city/${city.id}/products`}><Folder size={17}/><span>Products</span></a>
-          <a href={`/city/${city.id}/missions`}><ScrollText size={17}/><span>Missions</span></a>
-          <a href={`/city/${city.id}/agents`}><Users size={17}/><span>Agents</span></a>
-          <a href={`/city/${city.id}/forge`}><Sparkles size={17}/><span>Code Forge</span></a>
-          <a href={`/city/${city.id}/academy`}><FileCode2 size={17}/><span>Knowledge</span></a>
-          <a href={`/city/${city.id}/testing`}><ShieldCheck size={17}/><span>Testing Arena</span></a>
-          <a href={`/city/${city.id}/deployments`}><GitBranch size={17}/><span>Deployment Dock</span></a>
-          <a href={`/city/${city.id}/resources`}><LockKeyhole size={17}/><span>Resource Vault</span></a>
-          <a href={`/city/${city.id}/gate`}><DoorOpen size={17}/><span>Kingdom Gate</span></a>
-          <a href={`/city/${city.id}/approvals`}><ScrollText size={17}/><span>Approvals</span></a>
-          <a href={`/city/${city.id}/achievements`}><Star size={17}/><span>Achievements</span></a>
-          <a href={`/city/${city.id}/notifications`}><Activity size={17}/><span>Dispatch</span></a>
-          <a href={`/city/${city.id}/settings`}><RefreshCw size={17}/><span>Settings</span></a>
-          <button type="button" className={hudPanel === "districts" ? "active" : ""} onClick={() => togglePanel("districts")} aria-expanded={hudPanel === "districts"}>
+          <a href={`/city/${city.id}/products`} title="Product districts" aria-label="Product districts"><Folder size={17}/><span>Products</span></a>
+          <a href={`/city/${city.id}/missions`} title="Mission Board" aria-label="Mission Board"><ScrollText size={17}/><span>Missions</span></a>
+          <a href={`/city/${city.id}/agents`} title="Agent Barracks" aria-label="Agent Barracks"><Users size={17}/><span>Agents</span></a>
+          <a href={`/city/${city.id}/forge`} title="Code Forge" aria-label="Code Forge"><Sparkles size={17}/><span>Code Forge</span></a>
+          <a href={`/city/${city.id}/academy`} title="Knowledge Academy" aria-label="Knowledge Academy"><FileCode2 size={17}/><span>Knowledge</span></a>
+          <a href={`/city/${city.id}/testing`} title="Testing Arena" aria-label="Testing Arena"><ShieldCheck size={17}/><span>Testing Arena</span></a>
+          <a href={`/city/${city.id}/deployments`} title="Deployment Dock" aria-label="Deployment Dock"><GitBranch size={17}/><span>Deployment Dock</span></a>
+          <a href={`/city/${city.id}/resources`} title="Resource Vault" aria-label="Resource Vault"><LockKeyhole size={17}/><span>Resource Vault</span></a>
+          <a href={`/city/${city.id}/gate`} title="Kingdom Gate" aria-label="Kingdom Gate"><DoorOpen size={17}/><span>Kingdom Gate</span></a>
+          <a href={`/city/${city.id}/approvals`} title="Approvals" aria-label="Approvals"><ScrollText size={17}/><span>Approvals</span></a>
+          <a href={`/city/${city.id}/achievements`} title="Achievements" aria-label="Achievements"><Star size={17}/><span>Achievements</span></a>
+          <a href={`/city/${city.id}/notifications`} title="Dispatch" aria-label="Dispatch"><Activity size={17}/><span>Dispatch</span></a>
+          <a href={`/city/${city.id}/settings`} title="Settings" aria-label="Settings"><RefreshCw size={17}/><span>Settings</span></a>
+          <button type="button" title="District map" aria-label="District map" className={hudPanel === "districts" ? "active" : ""} onClick={() => togglePanel("districts")} aria-expanded={hudPanel === "districts"}>
             <Map size={17} /><span>Districts</span>
           </button>
-          <button type="button" className={hudPanel === "intel" ? "active" : ""} onClick={() => togglePanel("intel")} aria-expanded={hudPanel === "intel"}>
+          <button type="button" title="Repository insights" aria-label="Repository insights" className={hudPanel === "intel" ? "active" : ""} onClick={() => togglePanel("intel")} aria-expanded={hudPanel === "intel"}>
             <Activity size={17} /><span>Insights</span>
           </button>
-          <button type="button" className={tab === "files" ? "active" : ""} onClick={tab === "files" ? showWorld : showFiles} aria-pressed={tab === "files"}>
+          <button type="button" title="File explorer" aria-label="File explorer" className={tab === "files" ? "active" : ""} onClick={tab === "files" ? showWorld : showFiles} aria-pressed={tab === "files"}>
             <FolderOpen size={17} /><span>File explorer</span>
           </button>
         </nav>
