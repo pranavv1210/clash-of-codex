@@ -553,8 +553,49 @@ export default function CityDashboard({
   const configuredWorkerCount = agents.filter((agent) => agent.enabled && agent.configuration_status === "available").length;
   const openMissionCount = missions.filter((mission) => !["completed", "failed", "cancelled"].includes(mission.status)).length;
 
+  const closeAllDrawers = () => {
+    setMissionsOpen(false);
+    setAgentsOpen(false);
+    setChecksOpen(false);
+    setDeploymentsOpen(false);
+    setCodeForgeOpen(false);
+    setActivityOpen(false);
+    setProvidersOpen(false);
+    setRuntimeOpen(false);
+    setSettingsOpen(false);
+    setCommandCentreOpen(false);
+    setHudPanel(null);
+  };
+
+  const openDrawer = (panel: "missions" | "agents" | "checks" | "deployments" | "codeForge" | "activity" | "providers" | "runtime" | "settings" | "command") => {
+    const isOpen = panel === "missions" ? missionsOpen
+      : panel === "agents" ? agentsOpen
+      : panel === "checks" ? checksOpen
+      : panel === "deployments" ? deploymentsOpen
+      : panel === "codeForge" ? codeForgeOpen
+      : panel === "activity" ? activityOpen
+      : panel === "providers" ? providersOpen
+      : panel === "runtime" ? runtimeOpen
+      : panel === "settings" ? settingsOpen
+      : commandCentreOpen;
+    closeAllDrawers();
+    const next = !isOpen;
+    if (panel === "missions") setMissionsOpen(next);
+    else if (panel === "agents") setAgentsOpen(next);
+    else if (panel === "checks") setChecksOpen(next);
+    else if (panel === "deployments") setDeploymentsOpen(next);
+    else if (panel === "codeForge") setCodeForgeOpen(next);
+    else if (panel === "activity") setActivityOpen(next);
+    else if (panel === "providers") setProvidersOpen(next);
+    else if (panel === "runtime") setRuntimeOpen(next);
+    else if (panel === "settings") setSettingsOpen(next);
+    else setCommandCentreOpen(next);
+  };
+
   const togglePanel = (panel: Exclude<HudPanel, null>) => {
-    setHudPanel((current) => (current === panel ? null : panel));
+    const next = hudPanel === panel ? null : panel;
+    closeAllDrawers();
+    setHudPanel(next);
   };
 
   const showWorld = () => {
@@ -1146,7 +1187,7 @@ export default function CityDashboard({
           <div className="city-command-composer-top">
             <span><Sparkles size={13}/> COMMAND YOUR KINGDOM</span>
             <div className="city-command-actions">
-              <button type="button" onClick={() => { setCommandCentreOpen(true); setMissionsOpen(false); setAgentsOpen(false); setProvidersOpen(false); setHudPanel(null); }}><Sparkles size={13}/> Command Centre</button>
+              <button type="button" onClick={() => { closeAllDrawers(); setCommandCentreOpen(true); }}><Sparkles size={13}/> Command Centre</button>
               <button type="button" onClick={() => setMissionsOpen(true)}><ScrollText size={13}/> Mission Board ({missions.length})</button>
             </div>
           </div>
@@ -1162,31 +1203,31 @@ export default function CityDashboard({
           <button type="button" className={tab === "overview" && !hudPanel ? "active" : ""} onClick={showWorld} aria-current={tab === "overview" && !hudPanel ? "page" : undefined}>
             <Castle size={17} /><span>Kingdom</span>
           </button>
-          <button type="button" className={missionsOpen ? "active" : ""} onClick={() => setMissionsOpen((open) => !open)} aria-expanded={missionsOpen}>
+          <button type="button" className={missionsOpen ? "active" : ""} onClick={() => openDrawer("missions")} aria-expanded={missionsOpen}>
             <ScrollText size={17} /><span>Missions</span>
           </button>
-          <button type="button" className={agentsOpen ? "active" : ""} onClick={() => setAgentsOpen((open) => !open)} aria-expanded={agentsOpen}>
+          <button type="button" className={agentsOpen ? "active" : ""} onClick={() => openDrawer("agents")} aria-expanded={agentsOpen}>
             <Users size={17} /><span>Agents</span>
           </button>
-          <button type="button" className={checksOpen ? "active" : ""} onClick={() => { setChecksOpen((open) => !open); setDeploymentsOpen(false); setMissionsOpen(false); setAgentsOpen(false); setProvidersOpen(false); setCommandCentreOpen(false); setHudPanel(null); }} aria-expanded={checksOpen}>
+          <button type="button" className={checksOpen ? "active" : ""} onClick={() => openDrawer("checks")} aria-expanded={checksOpen}>
             <ShieldCheck size={17} /><span>Testing Arena</span>
           </button>
-          <button type="button" className={deploymentsOpen ? "active" : ""} onClick={() => { setDeploymentsOpen((open) => !open); setChecksOpen(false); setMissionsOpen(false); setAgentsOpen(false); setProvidersOpen(false); setCommandCentreOpen(false); setHudPanel(null); }} aria-expanded={deploymentsOpen}>
+          <button type="button" className={deploymentsOpen ? "active" : ""} onClick={() => openDrawer("deployments")} aria-expanded={deploymentsOpen}>
             <GitBranch size={17} /><span>Deployment Dock</span>
           </button>
-          <button type="button" className={codeForgeOpen ? "active" : ""} onClick={() => { setCodeForgeOpen((open) => !open); setActivityOpen(false); setDeploymentsOpen(false); setChecksOpen(false); setMissionsOpen(false); setAgentsOpen(false); setProvidersOpen(false); setCommandCentreOpen(false); setHudPanel(null); }} aria-expanded={codeForgeOpen}>
+          <button type="button" className={codeForgeOpen ? "active" : ""} onClick={() => openDrawer("codeForge")} aria-expanded={codeForgeOpen}>
             <FileCode2 size={17}/><span>Code Forge</span>
           </button>
-          <button type="button" className={activityOpen ? "active" : ""} onClick={() => { setActivityOpen((open) => !open); setCodeForgeOpen(false); setDeploymentsOpen(false); setChecksOpen(false); setMissionsOpen(false); setAgentsOpen(false); setProvidersOpen(false); setCommandCentreOpen(false); setHudPanel(null); }} aria-expanded={activityOpen}>
+          <button type="button" className={activityOpen ? "active" : ""} onClick={() => openDrawer("activity")} aria-expanded={activityOpen}>
             <Activity size={17}/><span>Activity</span>
           </button>
-          <button type="button" className={providersOpen ? "active" : ""} onClick={() => { setProvidersOpen((open) => !open); setAgentsOpen(false); }} aria-expanded={providersOpen}>
+          <button type="button" className={providersOpen ? "active" : ""} onClick={() => openDrawer("providers")} aria-expanded={providersOpen}>
             <ShieldCheck size={17} /><span>Resource Vault</span>
           </button>
-          <button type="button" className={runtimeOpen ? "active" : ""} onClick={() => { setRuntimeOpen((open) => !open); setProvidersOpen(false); }} aria-expanded={runtimeOpen}>
+          <button type="button" className={runtimeOpen ? "active" : ""} onClick={() => openDrawer("runtime")} aria-expanded={runtimeOpen}>
             <Monitor size={17} /><span>Local Runner</span>
           </button>
-          <button type="button" className={settingsOpen ? "active" : ""} onClick={() => { setSettingsOpen((open) => !open); setRuntimeOpen(false); setProvidersOpen(false); setCodeForgeOpen(false); setActivityOpen(false); }} aria-expanded={settingsOpen}>
+          <button type="button" className={settingsOpen ? "active" : ""} onClick={() => openDrawer("settings")} aria-expanded={settingsOpen}>
             <Settings2 size={17}/><span>Kingdom Settings</span>
           </button>
           <button type="button" className={hudPanel === "districts" ? "active" : ""} onClick={() => togglePanel("districts")} aria-expanded={hudPanel === "districts"}>
