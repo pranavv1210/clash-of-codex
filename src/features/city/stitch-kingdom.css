@@ -304,3 +304,235 @@
 .city-experience .city-hq-commands>button>svg:last-child{flex:none;color:var(--coc-wood-panel)}
 .city-experience .city-hq-footnote{margin:12px 2px;color:var(--coc-wood-panel);font:8px/1.5 var(--font-manrope),sans-serif}
 @media(max-width:440px){.city-experience .city-hq-repo-stats strong{font-size:16px}.city-experience .city-hq-identity strong{font-size:15px}}
+
+
+/* Full-screen kingdom rooms: match the Stitch chamber layouts instead of treating
+   every destination as a narrow utility drawer. */
+.city-experience:has(.city-drawer-missions.is-open)::before,
+.city-experience:has(.city-drawer-agents.is-open)::before,
+.city-experience:has(.city-drawer-checks.is-open)::before,
+.city-experience:has(.city-drawer-deployments.is-open)::before,
+.city-experience:has(.city-drawer-providers.is-open)::before,
+.city-experience:has(.city-drawer-runtime.is-open)::before,
+.city-experience:has(.city-drawer-settings.is-open)::before,
+.city-experience:has(.city-drawer-code-forge.is-open)::before,
+.city-experience:has(.city-drawer-activity.is-open)::before,
+.city-experience:has(.city-drawer-headquarters.is-open)::before {
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:19;
+  background:linear-gradient(145deg,rgba(19,35,54,.97),rgba(31,48,68,.96));
+  backdrop-filter:blur(8px);
+  pointer-events:none;
+}
+.city-experience:has(.city-drawer-missions.is-open) .city-topbar,
+.city-experience:has(.city-drawer-agents.is-open) .city-topbar,
+.city-experience:has(.city-drawer-checks.is-open) .city-topbar,
+.city-experience:has(.city-drawer-deployments.is-open) .city-topbar,
+.city-experience:has(.city-drawer-providers.is-open) .city-topbar,
+.city-experience:has(.city-drawer-runtime.is-open) .city-topbar,
+.city-experience:has(.city-drawer-settings.is-open) .city-topbar,
+.city-experience:has(.city-drawer-missions.is-open) .city-world-nav,
+.city-experience:has(.city-drawer-agents.is-open) .city-world-nav,
+.city-experience:has(.city-drawer-checks.is-open) .city-world-nav,
+.city-experience:has(.city-drawer-deployments.is-open) .city-world-nav,
+.city-experience:has(.city-drawer-providers.is-open) .city-world-nav,
+.city-experience:has(.city-drawer-runtime.is-open) .city-world-nav,
+.city-experience:has(.city-drawer-settings.is-open) .city-world-nav,
+.city-experience:has(.city-drawer-missions.is-open) .city-command-dock,
+.city-experience:has(.city-drawer-agents.is-open) .city-command-dock,
+.city-experience:has(.city-drawer-checks.is-open) .city-command-dock,
+.city-experience:has(.city-drawer-deployments.is-open) .city-command-dock,
+.city-experience:has(.city-drawer-providers.is-open) .city-command-dock,
+.city-experience:has(.city-drawer-runtime.is-open) .city-command-dock,
+.city-experience:has(.city-drawer-settings.is-open) .city-command-dock,
+.city-experience:has(.city-drawer-missions.is-open) .city-mini-status,
+.city-experience:has(.city-drawer-agents.is-open) .city-mini-status,
+.city-experience:has(.city-drawer-checks.is-open) .city-mini-status,
+.city-experience:has(.city-drawer-deployments.is-open) .city-mini-status,
+.city-experience:has(.city-drawer-providers.is-open) .city-mini-status,
+.city-experience:has(.city-drawer-runtime.is-open) .city-mini-status,
+.city-experience:has(.city-drawer-settings.is-open) .city-mini-status {
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+}
+.city-experience .city-drawer-missions,
+.city-experience .city-drawer-agents,
+.city-experience .city-drawer-checks,
+.city-experience .city-drawer-deployments,
+.city-experience .city-drawer-providers,
+.city-experience .city-drawer-runtime,
+.city-experience .city-drawer-settings,
+.city-experience .city-drawer-code-forge,
+.city-experience .city-drawer-activity,
+.city-experience .city-drawer-headquarters {
+  position:fixed;
+  top:50%;
+  left:50%;
+  right:auto;
+  bottom:auto;
+  width:min(1120px,calc(100vw - 64px));
+  height:min(820px,calc(100svh - 88px));
+  max-height:calc(100svh - 88px);
+  padding:24px;
+  z-index:30;
+  overflow:hidden;
+  border:3px solid var(--coc-gold-border);
+  border-radius:22px;
+  background:linear-gradient(155deg,var(--coc-parchment),var(--coc-cream) 48%,var(--coc-parchment-deep));
+  box-shadow:0 7px 0 var(--coc-outline),0 32px 100px rgba(0,0,0,.48),inset 0 2px rgba(255,255,255,.8);
+  transform:translate(-50%,-47%) scale(.985);
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transition:transform .28s cubic-bezier(.22,1.2,.36,1),opacity .2s ease,visibility .2s ease;
+}
+.city-experience .city-drawer-missions.is-open,
+.city-experience .city-drawer-agents.is-open,
+.city-experience .city-drawer-checks.is-open,
+.city-experience .city-drawer-deployments.is-open,
+.city-experience .city-drawer-providers.is-open,
+.city-experience .city-drawer-runtime.is-open,
+.city-experience .city-drawer-settings.is-open,
+.city-experience .city-drawer-code-forge.is-open,
+.city-experience .city-drawer-activity.is-open,
+.city-experience .city-drawer-headquarters.is-open {
+  transform:translate(-50%,-50%) scale(1);
+  opacity:1;
+  visibility:visible;
+  pointer-events:auto;
+}
+.city-experience .city-drawer-missions .city-drawer-head,
+.city-experience .city-drawer-agents .city-drawer-head,
+.city-experience .city-drawer-checks .city-drawer-head,
+.city-experience .city-drawer-deployments .city-drawer-head,
+.city-experience .city-drawer-providers .city-drawer-head,
+.city-experience .city-drawer-runtime .city-drawer-head,
+.city-experience .city-drawer-settings .city-drawer-head {
+  flex:none;
+  padding-bottom:17px;
+  border-bottom:2px solid rgba(117,71,45,.22);
+}
+.city-experience .city-drawer-missions .city-drawer-head h2,
+.city-experience .city-drawer-agents .city-drawer-head h2,
+.city-experience .city-drawer-checks .city-drawer-head h2,
+.city-experience .city-drawer-deployments .city-drawer-head h2,
+.city-experience .city-drawer-providers .city-drawer-head h2,
+.city-experience .city-drawer-runtime .city-drawer-head h2,
+.city-experience .city-drawer-settings .city-drawer-head h2 { font-size:30px; }
+.city-experience .city-drawer-missions { display:flex; flex-direction:column; }
+.city-experience .city-mission-create { flex:none; display:grid; grid-template-columns:minmax(0,1.6fr) minmax(210px,1fr); align-items:end; gap:10px 16px; padding:16px 0; }
+.city-experience .city-mission-create>label:first-child { grid-column:1/-1; }
+.city-experience .city-mission-create textarea { min-height:96px; }
+.city-experience .city-mission-create-options { display:grid; grid-template-columns:1fr; gap:8px; }
+.city-experience .city-mission-create>button { grid-column:1/-1; justify-self:end; }
+.city-experience .city-mission-list { flex:1; min-height:0; max-height:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:start; gap:12px; overflow:auto; padding:4px 5px 14px; }
+.city-experience .city-mission-card { min-width:0; padding:15px; border-radius:14px; }
+.city-experience .city-mission-card strong { font-size:17px; }
+.city-experience .city-mission-card p { font-size:12px; line-height:1.55; }
+.city-experience .city-mission-plan { margin-top:12px; padding:12px; border-radius:11px; }
+.city-experience .city-mission-plan ol { gap:8px; }
+.city-experience .city-drawer-agents { display:flex; flex-direction:column; }
+.city-experience .city-agent-intro { flex:none; font-size:12px; }
+.city-experience .city-agent-list { flex:1; min-height:0; max-height:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:start; overflow:auto; }
+.city-experience .city-agent-card { padding:14px; }
+.city-experience .city-agent-avatar { width:54px; height:54px; }
+.city-experience .city-agent-detail { flex:none; margin-top:12px; padding:14px; border:2px solid rgba(117,71,45,.22); border-radius:14px; background:rgba(255,248,232,.72); }
+.city-experience .city-agent-detail-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.city-experience .city-drawer-checks,
+.city-experience .city-drawer-deployments,
+.city-experience .city-drawer-providers,
+.city-experience .city-drawer-runtime,
+.city-experience .city-drawer-settings { display:flex; flex-direction:column; }
+.city-experience .city-engineering-list,
+.city-experience .city-provider-list,
+.city-experience .city-runtime-device-list { flex:1; min-height:0; max-height:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:start; overflow:auto; gap:12px; }
+.city-experience .city-engineering-card { padding:15px; border-radius:14px; }
+.city-experience .city-check-summary { flex:none; }
+.city-experience .city-provider-form { flex:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:end; gap:10px 14px; padding:14px; border:2px solid rgba(117,71,45,.2); border-radius:13px; background:rgba(255,248,232,.65); }
+.city-experience .city-provider-form button { grid-column:1/-1; justify-self:end; }
+.city-experience .city-runtime-pair-form { flex:none; grid-template-columns:minmax(0,1fr) auto; }
+.city-experience .city-runtime-device-list { max-height:none; }
+.city-experience .city-drawer-settings .city-settings-section { flex:none; }
+.city-experience .city-drawer-settings .city-settings-note { margin-top:auto; }
+.city-experience .city-drawer-runtime .city-runtime-boundary { flex:none; }
+
+@media(max-width:900px) {
+ .city-experience .city-drawer-missions,
+ .city-experience .city-drawer-agents,
+ .city-experience .city-drawer-checks,
+ .city-experience .city-drawer-deployments,
+ .city-experience .city-drawer-providers,
+ .city-experience .city-drawer-runtime,
+ .city-experience .city-drawer-settings,
+ .city-experience .city-drawer-code-forge,
+ .city-experience .city-drawer-activity,
+ .city-experience .city-drawer-headquarters {
+   width:calc(100vw - 24px);
+   height:calc(100svh - 24px);
+   max-height:calc(100svh - 24px);
+   padding:16px;
+ }
+ .city-experience .city-mission-list,
+ .city-experience .city-agent-list,
+ .city-experience .city-engineering-list,
+ .city-experience .city-provider-list,
+ .city-experience .city-runtime-device-list { grid-template-columns:1fr; }
+ .city-experience .city-agent-detail-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:600px) {
+ .city-experience .city-drawer-missions,
+ .city-experience .city-drawer-agents,
+ .city-experience .city-drawer-checks,
+ .city-experience .city-drawer-deployments,
+ .city-experience .city-drawer-providers,
+ .city-experience .city-drawer-runtime,
+ .city-experience .city-drawer-settings,
+ .city-experience .city-drawer-code-forge,
+ .city-experience .city-drawer-activity,
+ .city-experience .city-drawer-headquarters {
+   width:100vw;
+   height:100svh;
+   max-height:100svh;
+   top:50%;
+   left:50%;
+   padding:calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));
+   border:0;
+   border-radius:0;
+   transform:translate(-50%,-48%);
+ }
+ .city-experience .city-drawer-missions.is-open,
+ .city-experience .city-drawer-agents.is-open,
+ .city-experience .city-drawer-checks.is-open,
+ .city-experience .city-drawer-deployments.is-open,
+ .city-experience .city-drawer-providers.is-open,
+ .city-experience .city-drawer-runtime.is-open,
+ .city-experience .city-drawer-settings.is-open,
+ .city-experience .city-drawer-code-forge.is-open,
+ .city-experience .city-drawer-activity.is-open,
+ .city-experience .city-drawer-headquarters.is-open { transform:translate(-50%,-50%); }
+ .city-experience .city-drawer-missions .city-drawer-head h2,
+ .city-experience .city-drawer-agents .city-drawer-head h2,
+ .city-experience .city-drawer-checks .city-drawer-head h2,
+ .city-experience .city-drawer-deployments .city-drawer-head h2,
+ .city-experience .city-drawer-providers .city-drawer-head h2,
+ .city-experience .city-drawer-runtime .city-drawer-head h2,
+ .city-experience .city-drawer-settings .city-drawer-head h2 { font-size:25px; }
+ .city-experience .city-mission-create { grid-template-columns:1fr; }
+ .city-experience .city-mission-create>label:first-child,
+ .city-experience .city-mission-create>button { grid-column:auto; }
+ .city-experience .city-mission-create-options { grid-template-columns:1fr 1fr; }
+ .city-experience .city-agent-detail-grid { grid-template-columns:1fr 1fr; }
+ .city-experience .city-check-summary { display:grid; grid-template-columns:repeat(2,1fr); }
+}
+@media(prefers-reduced-motion:reduce) {
+ .city-experience .city-drawer-missions,
+ .city-experience .city-drawer-agents,
+ .city-experience .city-drawer-checks,
+ .city-experience .city-drawer-deployments,
+ .city-experience .city-drawer-providers,
+ .city-experience .city-drawer-runtime,
+ .city-experience .city-drawer-settings { transition:none; }
+}
