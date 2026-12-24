@@ -34,7 +34,7 @@ html:has(.cc-landing){scroll-behavior:smooth;scroll-padding-top:72px}
 .cc-landing .cc-section,.cc-landing .cc-final-cta{scroll-margin-top:86px}
 @media(prefers-reduced-motion:reduce){.cc-scroll-progress{display:none}}
 .coc-auth{position:relative;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden;isolation:isolate;padding:0 clamp(15px,3.5vw,46px);background:var(--coc-rail-navy-deep);color:var(--coc-cream);font-family:var(--font-manrope),sans-serif}
-.coc-auth-backdrop{position:absolute;z-index:-2;inset:0;background:linear-gradient(180deg,rgba(14,28,41,.72),rgba(18,36,42,.52) 50%,rgba(9,23,31,.82)),url("/stitch/kingdom-castle.svg") center 55%/cover no-repeat;filter:saturate(.84)}
+.coc-auth-backdrop{position:absolute;z-index:-2;inset:0;background:linear-gradient(180deg,rgba(14,28,41,.72),rgba(18,36,42,.52) 50%,rgba(9,23,31,.82)),url("/stitch/kingdom-castle.webp") center 55%/cover no-repeat;filter:saturate(.84)}
 .coc-auth:after{position:absolute;z-index:-1;inset:0;content:"";background:radial-gradient(ellipse at 50% 48%,transparent 10%,rgba(8,20,28,.5) 100%)}
 .coc-auth-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:19px 0}
 .coc-auth-back,.coc-auth-brand{display:inline-flex;align-items:center;gap:8px;color:var(--coc-cream);text-decoration:none;font-size:9px;font-weight:1000;letter-spacing:.08em}
@@ -65,7 +65,7 @@ html:has(.cc-landing){scroll-behavior:smooth;scroll-padding-top:72px}
 .coc-auth-foot a{color:rgba(255,248,232,.74);text-decoration:none}
 .coc-auth-foot a:hover{color:var(--coc-gold-light)}
 .coc-intro{position:relative;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;padding:28px clamp(18px,5vw,64px);background:radial-gradient(ellipse at 50% 10%,rgba(86,181,233,.13),transparent 36%),var(--coc-rail-navy-deep);color:var(--coc-cream)}
-.coc-intro:before{position:absolute;inset:0;content:"";pointer-events:none;background:linear-gradient(180deg,rgba(36,57,84,.2),rgba(14,26,38,.1)),url("/stitch/kingdom-castle.svg") center 58%/cover no-repeat;opacity:.23}
+.coc-intro:before{position:absolute;inset:0;content:"";pointer-events:none;background:linear-gradient(180deg,rgba(36,57,84,.2),rgba(14,26,38,.1)),url("/stitch/kingdom-castle.webp") center 58%/cover no-repeat;opacity:.23}
 .coc-intro-top,.coc-intro-content,.coc-intro-foot{position:relative;z-index:1;width:min(1050px,100%)}
 .coc-intro-top{position:absolute;top:0;left:50%;display:flex;align-items:center;justify-content:space-between;transform:translateX(-50%);padding:19px 0}
 .coc-intro-brand{display:flex;align-items:center;gap:9px;color:var(--coc-cream);font:400 16px var(--font-lilita),sans-serif;text-decoration:none}
