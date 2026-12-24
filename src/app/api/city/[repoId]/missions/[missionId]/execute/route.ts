@@ -101,13 +101,14 @@ export async function POST(req: NextRequest, context: { params: Promise<{ repoId
   let pullRequestNumber = 0;
   let pullRequestUrl = "";
   try {
-    const missionResult = await userQuery<{ id: string; title: string; description: string; status: string; plan: MissionPlan | null; execution_branch: string | null; pull_request_url: string | null }>(
+    const missionResult = await userQuery<{ id: string; title: string; description: string; status: string; execution_mode: string; plan: MissionPlan | null; execution_branch: string | null; pull_request_url: string | null }>(
       user.id,
-      "select id,title,description,status,plan,execution_branch,pull_request_url from missions where id=$1 and repository_id=$2",
+      "select id,title,description,status,execution_mode,plan,execution_branch,pull_request_url from missions where id=$1 and repository_id=$2",
       [missionId, repoId]
     );
     const mission = missionResult.rows[0];
     if (!mission) return NextResponse.json({ error: "Mission not found." }, { status: 404 });
+    if (mission.execution_mode === "local") return NextResponse.json({ error: "This mission is configured for local execution, but the current local runner supports device pairing and presence only. Choose cloud execution for this mission; local job execution will be enabled separately." }, { status: 409 });
     if (mission.pull_request_url) return NextResponse.json({ error: "A pull request already exists for this mission.", pullRequestUrl: mission.pull_request_url }, { status: 409 });
     if (mission.status !== "planned" || !mission.plan) return NextResponse.json({ error: "Plan this mission with the Architect before implementation." }, { status: 409 });
     if (mission.plan.affectedFiles.length === 0) return NextResponse.json({ error: "The Architect did not identify editable files. Refine the mission and create a new plan." }, { status: 409 });
