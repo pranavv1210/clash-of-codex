@@ -7,7 +7,6 @@ import * as THREE from "three";
 import type { RepositoryCity } from "@/lib/github";
 import { Building } from "./buildings/BuildingFactory";
 import type { Archetype } from "./buildings/model";
-import type { IslandTheme } from "./islands/model";
 import { IslandLife } from "./islands/IslandLife";
 import { Lighting } from "./lighting/Lighting";
 import { Nature } from "./nature/Nature";
@@ -41,15 +40,6 @@ function archetypeFor(file: CityFile, index: number, isHeadquarters: boolean): A
   if (["py", "ipynb"].includes(ext)) return index % 3 === 0 ? "control" : "dev";
   if (["go", "rs", "c", "cpp", "java", "kt"].includes(ext)) return "control";
   return index % 5 === 0 ? "comms" : "dev";
-}
-
-function themeFor(name: string): IslandTheme {
-  const key = name.toLowerCase();
-  if (["src", "app", "pages", "components", "lib"].some((v) => key === v || key.startsWith(v + "/"))) return "tech";
-  if (["docs", "readme", "wiki"].some((v) => key.includes(v))) return "garden";
-  if (["test", "spec", "qa", "__tests__"].some((v) => key.includes(v))) return "stone";
-  if (["public", "assets", "static"].some((v) => key.includes(v))) return "paved";
-  return "grass";
 }
 
 function FileBuilding({
