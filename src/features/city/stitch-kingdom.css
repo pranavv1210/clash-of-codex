@@ -157,3 +157,55 @@
  .city-experience .city-check-summary strong{font-size:17px}
  .city-experience .city-check-summary span{font-size:7px}
 }
+
+/* Stitch Code Forge and Kingdom Activity drawers. */
+.city-experience .city-codeforge-layout{display:grid;grid-template-columns:minmax(130px,.8fr) minmax(0,1.2fr);gap:9px;min-height:270px;max-height:calc(100svh - 300px)}
+.city-experience .city-codeforge-files{display:flex;flex-direction:column;gap:5px;overflow:auto;padding:2px}
+.city-experience .city-codeforge-files>button{display:flex;min-width:0;align-items:flex-start;gap:7px;padding:8px;border:1px solid rgba(117,71,45,.2);border-radius:8px;background:rgba(255,248,232,.7);color:var(--coc-ink);text-align:left}
+.city-experience .city-codeforge-files>button.active{border-color:var(--coc-gold-border);background:var(--coc-parchment);box-shadow:0 2px 0 rgba(52,40,31,.12)}
+.city-experience .city-codeforge-files>button>svg{flex:none;color:var(--coc-wood-panel)}
+.city-experience .city-codeforge-files>button>span{display:flex;min-width:0;flex:1;flex-direction:column;gap:3px}
+.city-experience .city-codeforge-files>button strong{overflow-wrap:anywhere;color:var(--coc-royal-navy);font:700 9px var(--font-jetbrains-mono),monospace}
+.city-experience .city-codeforge-files>button small{color:var(--coc-wood-panel);font-size:8px}
+.city-experience .city-codeforge-files>button i{display:flex;flex:none;flex-direction:column;gap:2px;font:8px var(--font-jetbrains-mono),monospace;font-style:normal}
+.city-experience .city-codeforge-files>button i b{color:var(--coc-emerald)}
+.city-experience .city-codeforge-files>button i em{color:var(--coc-alert);font-style:normal}
+.city-experience .city-codeforge-detail{display:flex;min-width:0;flex-direction:column;overflow:hidden;border:2px solid rgba(117,71,45,.23);border-radius:10px;background:var(--coc-code)}
+.city-experience .city-codeforge-detail>header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px;border-bottom:1px solid rgba(255,248,232,.12)}
+.city-experience .city-codeforge-detail>header>div{display:flex;min-width:0;flex-direction:column;gap:3px}
+.city-experience .city-codeforge-detail>header strong{overflow-wrap:anywhere;color:var(--coc-cream);font:700 9px var(--font-jetbrains-mono),monospace}
+.city-experience .city-codeforge-detail>header small{color:var(--coc-gold-light);font-size:8px}
+.city-experience .city-codeforge-detail>header a,.city-experience .city-codeforge-detail>footer a{display:inline-flex;flex:none;align-items:center;gap:4px;color:var(--coc-sky);font-size:8px;font-weight:900}
+.city-experience .city-codeforge-diff{min-height:0;flex:1;overflow:auto;padding:5px 0}
+.city-experience .city-codeforge-diff>div{padding:1px 7px;white-space:pre}
+.city-experience .city-codeforge-diff code{color:rgba(255,248,232,.8);font:8px/1.5 var(--font-jetbrains-mono),monospace}
+.city-experience .city-codeforge-diff .added{background:rgba(53,185,108,.13)}
+.city-experience .city-codeforge-diff .added code{color:var(--coc-emerald-soft)}
+.city-experience .city-codeforge-diff .removed{background:rgba(217,74,58,.13)}
+.city-experience .city-codeforge-diff .removed code{color:var(--coc-alert-soft)}
+.city-experience .city-codeforge-diff .hunk{background:rgba(86,181,233,.12)}
+.city-experience .city-codeforge-diff .hunk code{color:var(--coc-sky)}
+.city-experience .city-codeforge-detail>footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px;padding:8px;border-top:1px solid rgba(255,248,232,.12);color:var(--coc-cream);font-size:8px}
+.city-experience .city-codeforge-detail>footer span:first-child{color:var(--coc-emerald-soft)}
+.city-experience .city-codeforge-detail>footer span:nth-child(2){color:var(--coc-alert-soft)}
+.city-experience .city-codeforge-empty{align-items:center;justify-content:center;padding:14px;color:var(--coc-cream)}
+.city-experience .city-codeforge-empty p{color:var(--coc-cream);font-size:10px;text-align:center}
+.city-experience .city-activity-timeline{display:flex;max-height:calc(100svh - 290px);flex-direction:column;gap:0;overflow:auto;padding:4px 4px 8px}
+.city-experience .city-activity-entry{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;padding:0 0 13px}
+.city-experience .city-activity-node{z-index:1;width:26px;height:26px;display:grid;place-items:center;border:2px solid var(--coc-outline);border-radius:50%;background:var(--coc-gold);color:var(--coc-ink)}
+.city-experience .city-activity-entry:not(:last-child):before{position:absolute;top:24px;bottom:-2px;left:12px;width:2px;background:rgba(117,71,45,.25);content:""}
+.city-experience .city-activity-entry>div{min-width:0;padding:9px;border:1px solid rgba(117,71,45,.2);border-radius:9px;background:rgba(255,248,232,.75)}
+.city-experience .city-activity-entry header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.city-experience .city-activity-entry header strong{color:var(--coc-royal-navy);font:400 13px var(--font-lilita),sans-serif;text-transform:capitalize}
+.city-experience .city-activity-entry time{flex:none;color:var(--coc-wood-panel);font-size:8px}
+.city-experience .city-activity-entry p{margin:5px 0 2px;color:var(--coc-ink);font-size:10px;font-weight:800}
+.city-experience .city-activity-entry small{color:var(--coc-muted-ink);font-size:8px}
+.city-experience .city-activity-entry code{display:block;max-height:62px;overflow:auto;margin-top:6px;padding:6px;border-radius:6px;background:var(--coc-code);color:var(--coc-cream);font:8px/1.45 var(--font-jetbrains-mono),monospace;overflow-wrap:anywhere}
+.city-experience .city-drawer-codeforge,.city-experience .city-drawer-activity{right:190px;width:min(650px,calc(100vw - 220px))}
+.city-experience .city-drawer .city-mission-list-head button{display:inline-flex;align-items:center;gap:5px}
+@media(max-width:760px){
+ .city-experience .city-drawer-codeforge,.city-experience .city-drawer-activity{left:10px!important;right:10px!important;bottom:174px;top:auto;width:auto;max-height:calc(100svh - 210px)}
+ .city-experience .city-codeforge-layout{grid-template-columns:1fr;grid-template-rows:minmax(95px,.55fr) minmax(190px,1fr);max-height:47svh}
+ .city-experience .city-codeforge-files{display:grid;grid-auto-columns:minmax(145px,1fr);grid-auto-flow:column;grid-template-rows:1fr;overflow-x:auto;overflow-y:hidden}
+ .city-experience .city-activity-timeline{max-height:40svh}
+}

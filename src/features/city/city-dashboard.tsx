@@ -30,6 +30,8 @@ import type { RepositoryCity } from "@/lib/github";
 import { districtForPath } from "@/world/repository-city-model";
 import "./city.css";
 import "./stitch-kingdom.css";
+import CodeForgeDrawer from "./code-forge-drawer";
+import KingdomActivityDrawer from "./kingdom-activity-drawer";
 
 const RepositoryCityScene = dynamic(
   () => import("@/world/RepositoryCityScene"),
@@ -91,6 +93,8 @@ export default function CityDashboard({
   const [checksLoading, setChecksLoading] = useState(false);
   const [checksError, setChecksError] = useState("");
   const [deploymentsOpen, setDeploymentsOpen] = useState(false);
+  const [codeForgeOpen, setCodeForgeOpen] = useState(false);
+  const [activityOpen, setActivityOpen] = useState(false);
   const [deployments, setDeployments] = useState<DeploymentRecord[]>([]);
   const [deploymentsLoading, setDeploymentsLoading] = useState(false);
   const [deploymentsError, setDeploymentsError] = useState("");
@@ -760,6 +764,9 @@ export default function CityDashboard({
           <p className="city-mission-disclaimer">Only deployments recorded through GitHub are shown. Hosting providers that do not publish GitHub Deployment records will not appear here.</p>
         </aside>
 
+        <CodeForgeDrawer open={codeForgeOpen} repositoryId={repositoryId || ""} onClose={() => setCodeForgeOpen(false)} />
+        <KingdomActivityDrawer open={activityOpen} repositoryId={repositoryId || ""} onClose={() => setActivityOpen(false)} />
+
         <aside className={`city-drawer city-drawer-missions ${missionsOpen ? "is-open" : ""}`} aria-hidden={!missionsOpen}>
           <div className="city-drawer-head">
             <div><span className="label">KINGDOM QUESTS</span><h2>Mission Board</h2></div>
@@ -960,6 +967,12 @@ export default function CityDashboard({
           </button>
           <button type="button" className={deploymentsOpen ? "active" : ""} onClick={() => { setDeploymentsOpen((open) => !open); setChecksOpen(false); setMissionsOpen(false); setAgentsOpen(false); setProvidersOpen(false); setCommandCentreOpen(false); setHudPanel(null); }} aria-expanded={deploymentsOpen}>
             <GitBranch size={17} /><span>Deployment Dock</span>
+          </button>
+          <button type="button" className={codeForgeOpen ? "active" : ""} onClick={() => { setCodeForgeOpen((open) => !open); setActivityOpen(false); setDeploymentsOpen(false); setChecksOpen(false); setMissionsOpen(false); setAgentsOpen(false); setProvidersOpen(false); setCommandCentreOpen(false); setHudPanel(null); }} aria-expanded={codeForgeOpen}>
+            <FileCode2 size={17}/><span>Code Forge</span>
+          </button>
+          <button type="button" className={activityOpen ? "active" : ""} onClick={() => { setActivityOpen((open) => !open); setCodeForgeOpen(false); setDeploymentsOpen(false); setChecksOpen(false); setMissionsOpen(false); setAgentsOpen(false); setProvidersOpen(false); setCommandCentreOpen(false); setHudPanel(null); }} aria-expanded={activityOpen}>
+            <Activity size={17}/><span>Activity</span>
           </button>
           <button type="button" className={providersOpen ? "active" : ""} onClick={() => { setProvidersOpen((open) => !open); setAgentsOpen(false); }} aria-expanded={providersOpen}>
             <ShieldCheck size={17} /><span>Resource Vault</span>
