@@ -11,7 +11,7 @@ import {
 import type { RepositoryCity } from "@/lib/github";
 import "./kingdom-screen.css";
 
-type Screen =
+export type Screen =
   | "overview" | "missions" | "agents" | "forge" | "academy" | "testing"
   | "deployments" | "resources" | "gate" | "approvals" | "achievements"
   | "products" | "notifications" | "settings";
