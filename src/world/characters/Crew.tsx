@@ -22,19 +22,40 @@ export function CrewStandIn({
   position,
   name = role,
   onSelect,
+  activityStatus = "available",
+  missionTitle,
 }: {
   role: CrewRole;
   position: [number, number, number];
   name?: string;
   onSelect?: () => void;
+  activityStatus?: "working" | "available" | "needs_setup" | "disabled";
+  missionTitle?: string | null;
 }) {
   const root = useRef<THREE.Group>(null);
   const phase = role.length * 0.71;
-  useFrame(({ clock }) => {
+  const workPositions: Record<CrewRole, [number, number, number]> = {
+    Architect: [-8, 0.55, -13],
+    Builder: [8, 0.55, 0],
+    Engineer: [8, 0.55, 0],
+    Researcher: [-12, 0.55, -3],
+    Tester: [3, 0.55, 12],
+    Reviewer: [11, 0.55, -8],
+    DevOps: [-10, 0.55, 7],
+  };
+  useFrame(({ clock }, delta) => {
     if (!root.current) return;
     const time = clock.elapsedTime + phase;
-    root.current.position.y = position[1] + Math.sin(time * 1.8) * 0.045;
-    root.current.rotation.y = Math.sin(time * 0.55) * 0.035;
+    const target = activityStatus === "working" ? workPositions[role] : position;
+    const ease = 1 - Math.exp(-delta * 2.2);
+    root.current.position.x = THREE.MathUtils.lerp(root.current.position.x, target[0], ease);
+    root.current.position.z = THREE.MathUtils.lerp(root.current.position.z, target[2], ease);
+    root.current.position.y = THREE.MathUtils.lerp(root.current.position.y, target[1] + Math.sin(time * 1.8) * 0.045, ease);
+    root.current.rotation.y = THREE.MathUtils.lerp(
+      root.current.rotation.y,
+      activityStatus === "working" ? Math.sin(time * 1.15) * 0.2 : Math.sin(time * 0.55) * 0.035,
+      ease
+    );
   });
   const color = colors[role];
   return (
@@ -93,8 +114,10 @@ export function CrewStandIn({
       )}
       <Html position={[0, 1.92, 0]} center distanceFactor={24} zIndexRange={[20, 0]}>
         <button className="repo-city-worker-label" type="button" onClick={(event) => { event.stopPropagation(); onSelect?.(); }}>
+          <span className={"repo-city-worker-state state-" + activityStatus} aria-label={activityStatus.replaceAll("_", " ")} />
           <strong>{name}</strong>
-          <span>{role}</span>
+          <span>{activityStatus === "working" ? "WORKING" : activityStatus === "needs_setup" ? "NEEDS SETUP" : role.toUpperCase()}</span>
+          {activityStatus === "working" && missionTitle && <small>{missionTitle}</small>}
         </button>
       </Html>
     </group>

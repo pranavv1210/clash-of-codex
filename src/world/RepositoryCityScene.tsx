@@ -25,7 +25,7 @@ import {
 
 type District = RepositoryCity["districts"][number];
 type CityFile = RepositoryCity["files"][number];
-type WorldAgent = { id: string; role: string; display_name: string; enabled: boolean; configuration_status: string };
+type WorldAgent = { id: string; role: string; display_name: string; enabled: boolean; configuration_status: string; activity_status?: "working" | "available" | "needs_setup" | "disabled"; current_mission_title?: string | null };
 
 function archetypeFor(file: CityFile, index: number, isHeadquarters: boolean): Archetype {
   if (isHeadquarters && index === 0) return "hq";
@@ -251,7 +251,7 @@ function RepositoryWorld({
         const point: [number, number, number] = [Math.cos(angle) * 15, 0.5, Math.sin(angle) * 15];
         const role = ({ architect: "Architect", builder: "Builder", researcher: "Researcher", tester: "Tester", reviewer: "Reviewer", devops: "DevOps" } as Record<string, CrewRole>)[agent.role];
         if (!role) return null;
-        return <CrewStandIn key={agent.id} role={role} name={agent.display_name} position={point} onSelect={() => onAgent(agent.id)} />;
+        return <CrewStandIn key={agent.id} role={role} name={agent.display_name} position={point} activityStatus={agent.activity_status} missionTitle={agent.current_mission_title} onSelect={() => onAgent(agent.id)} />;
       })}
             {districts.length === 0 && (
         <Html center position={[0, 6, 0]}>
