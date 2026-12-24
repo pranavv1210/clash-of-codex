@@ -557,14 +557,14 @@ export default function CityDashboard({
   const missionFilterCounts = {
     all: missions.length,
     active: missions.filter((mission) => ["queued", "planning", "planned", "running", "executing"].includes(mission.status)).length,
-    approval: missions.filter((mission) => mission.status === "awaiting_approval").length,
+    approval: missions.filter((mission) => mission.status === "awaiting_approval" || (mission.status === "planned" && mission.plan?.approvalRequired)).length,
     completed: missions.filter((mission) => mission.status === "completed").length,
     failed: missions.filter((mission) => ["failed", "error"].includes(mission.status)).length,
   };
   const filteredMissions = missions.filter((mission) => {
     if (missionFilter === "all") return true;
     if (missionFilter === "active") return ["queued", "planning", "planned", "running", "executing"].includes(mission.status);
-    if (missionFilter === "approval") return mission.status === "awaiting_approval";
+    if (missionFilter === "approval") return mission.status === "awaiting_approval" || (mission.status === "planned" && Boolean(mission.plan?.approvalRequired));
     if (missionFilter === "completed") return mission.status === "completed";
     return ["failed", "error"].includes(mission.status);
   });
