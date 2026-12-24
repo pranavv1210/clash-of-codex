@@ -174,19 +174,19 @@ export default function KingdomScreen({ city, screen, initialError = "" }: { cit
     };
 
     if (["overview", "missions", "forge", "approvals", "achievements", "notifications"].includes(screen)) {
-      add<{ missions: Mission[] } extends never ? never : Mission[]>(base + "/missions", setMissions, (d) => Array.isArray(d.missions) ? d.missions as Mission[] : [], "missions", "Mission Board");
+      add<Mission[]>(base + "/missions", setMissions, (d) => Array.isArray(d.missions) ? d.missions as Mission[] : [], "Mission Board");
     }
     if (["overview", "agents", "resources", "settings"].includes(screen)) {
-      add(base + "/agents", setAgents, (d) => Array.isArray(d.agents) ? d.agents as Agent[] : [], "agents", "Agent Barracks");
+      add<Agent[]>(base + "/agents", setAgents, (d) => Array.isArray(d.agents) ? d.agents as Agent[] : [], "Agent Barracks");
     }
     if (["overview", "agents", "resources", "settings"].includes(screen)) {
-      add("/api/providers", setProviders, (d) => Array.isArray(d.providers) ? d.providers as Provider[] : [], "providers", "Resource Vault");
+      add<Provider[]>("/api/providers", setProviders, (d) => Array.isArray(d.providers) ? d.providers as Provider[] : [], "Resource Vault");
     }
     if (["overview", "testing", "notifications", "achievements"].includes(screen)) {
-      add(base + "/checks", setChecks, (d) => Array.isArray(d.runs) ? d.runs as WorkflowRun[] : [], "checks", "Testing Arena");
+      add<WorkflowRun[]>(base + "/checks", setChecks, (d) => Array.isArray(d.runs) ? d.runs as WorkflowRun[] : [], "Testing Arena");
     }
     if (["overview", "deployments", "notifications", "achievements"].includes(screen)) {
-      add(base + "/deployments", setDeployments, (d) => Array.isArray(d.deployments) ? d.deployments as Deployment[] : [], "deployments", "Deployment Dock");
+      add<Deployment[]>(base + "/deployments", setDeployments, (d) => Array.isArray(d.deployments) ? d.deployments as Deployment[] : [], "Deployment Dock");
     }
     if (["gate", "resources", "settings"].includes(screen)) {
       jobs.push((async () => {
