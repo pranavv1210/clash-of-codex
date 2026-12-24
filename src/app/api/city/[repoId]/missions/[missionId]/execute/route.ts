@@ -153,7 +153,7 @@ export async function POST(req: NextRequest, context: { params: Promise<{ repoId
 
     const claim = await userQuery<{ id: string }>(
       user.id,
-      "update missions set status='running',updated_at=now() where id=$1 and repository_id=$2 and status='planned' and pull_request_url is null returning id",
+      "update missions set status='running',active_role='builder',updated_at=now() where id=$1 and repository_id=$2 and status='planned' and pull_request_url is null returning id",
       [missionId, repoId]
     );
     if (!claim.rows[0]) return NextResponse.json({ error: "Another execution request has already claimed this mission." }, { status: 409 });
@@ -219,7 +219,7 @@ export async function POST(req: NextRequest, context: { params: Promise<{ repoId
     pullRequestNumber = pull.data.number;
     pullRequestUrl = pull.data.html_url;
     await userQuery(user.id,
-      "update missions set status='pr_open',pull_request_number=$3,pull_request_url=$4,updated_at=now() where id=$1 and repository_id=$2",
+      "update missions set status='pr_open',active_role=null,pull_request_number=$3,pull_request_url=$4,updated_at=now() where id=$1 and repository_id=$2",
       [missionId,repoId,pull.data.number,pull.data.html_url]);
     await userQuery(user.id,
       "insert into mission_events(user_id,mission_id,event_type,details) values($1,$2,'mission.pull_request.opened',$3::jsonb)",
@@ -237,11 +237,11 @@ export async function POST(req: NextRequest, context: { params: Promise<{ repoId
       } catch { /* preserve the original failure */ }
     } else if (branchName) {
       try {
-        await userQuery(user.id, "update missions set status='failed',execution_branch=$3,generated_commit_sha=$4,updated_at=now() where id=$1 and repository_id=$2", [missionId,repoId,branchName,generatedCommitSha]);
+        await userQuery(user.id, "update missions set status='failed',active_role=null,execution_branch=$3,generated_commit_sha=$4,updated_at=now() where id=$1 and repository_id=$2", [missionId,repoId,branchName,generatedCommitSha]);
       } catch { /* preserve the original failure */ }
     } else if (claimed) {
       try {
-        await userQuery(user.id, "update missions set status='planned',updated_at=now() where id=$1 and repository_id=$2 and status='running'", [missionId,repoId]);
+        await userQuery(user.id, "update missions set status='planned',active_role=null,updated_at=now() where id=$1 and repository_id=$2 and status='running'", [missionId,repoId]);
       } catch { /* preserve the original failure */ }
     }
     try {

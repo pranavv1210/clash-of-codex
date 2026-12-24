@@ -138,7 +138,7 @@ export async function POST(req: NextRequest, context: { params: Promise<{ repoId
 
     const claim = await userQuery<{ id: string }>(
       user.id,
-      "update missions set status='planning',updated_at=now() where id=$1 and repository_id=$2 and status='queued' and plan is null returning id",
+      "update missions set status='planning',active_role='architect',updated_at=now() where id=$1 and repository_id=$2 and status='queued' and plan is null returning id",
       [missionId, repoId]
     );
     if (!claim.rows[0]) return NextResponse.json({ error: "Another planning request has already claimed this mission." }, { status: 409 });
@@ -182,7 +182,7 @@ export async function POST(req: NextRequest, context: { params: Promise<{ repoId
 
     const plan = await generatePlan(provider, decrypt(provider.api_key_encrypted, secret), repo.full_name, mission.description, contextFiles);
     const saved = await userQuery(user.id,
-      "update missions set status='planned',plan=$3::jsonb,planned_at=now(),updated_at=now() where id=$1 and repository_id=$2 returning id,status,plan,planned_at",
+      "update missions set status='planned',active_role=null,plan=$3::jsonb,planned_at=now(),updated_at=now() where id=$1 and repository_id=$2 returning id,status,plan,planned_at",
       [missionId, repoId, JSON.stringify(plan)]
     );
     planSaved = true;
@@ -195,7 +195,7 @@ export async function POST(req: NextRequest, context: { params: Promise<{ repoId
     const message = cause instanceof Error ? cause.message : "Mission planning failed.";
     if (claimed && !planSaved) {
       try {
-        await userQuery(user.id, "update missions set status='queued',updated_at=now() where id=$1 and repository_id=$2 and status='planning'", [missionId, repoId]);
+        await userQuery(user.id, "update missions set status='queued',active_role=null,updated_at=now() where id=$1 and repository_id=$2 and status='planning'", [missionId, repoId]);
       } catch { /* preserve the original planning error */ }
     }
     try {
