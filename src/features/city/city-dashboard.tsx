@@ -33,6 +33,7 @@ import "./city.css";
 import "./stitch-kingdom.css";
 import CodeForgeDrawer from "./code-forge-drawer";
 import KingdomActivityDrawer from "./kingdom-activity-drawer";
+import KingdomHeadquartersDrawer from "./kingdom-headquarters-drawer";
 
 const RepositoryCityScene = dynamic(
   () => import("@/world/RepositoryCityScene"),
@@ -104,6 +105,7 @@ export default function CityDashboard({
   const [deploymentsError, setDeploymentsError] = useState("");
   const [providersOpen, setProvidersOpen] = useState(false);  const [runtimeOpen, setRuntimeOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [headquartersOpen, setHeadquartersOpen] = useState(false);
   const [runtimeDevices, setRuntimeDevices] = useState<RuntimeDeviceRecord[]>([]);
   const [runtimeLoading, setRuntimeLoading] = useState(false);
   const [runtimeError, setRuntimeError] = useState("");
@@ -579,11 +581,12 @@ export default function CityDashboard({
     setProvidersOpen(false);
     setRuntimeOpen(false);
     setSettingsOpen(false);
+    setHeadquartersOpen(false);
     setCommandCentreOpen(false);
     setHudPanel(null);
   };
 
-  const openDrawer = (panel: "missions" | "agents" | "checks" | "deployments" | "codeForge" | "activity" | "providers" | "runtime" | "settings" | "command") => {
+  const openDrawer = (panel: "missions" | "agents" | "checks" | "deployments" | "codeForge" | "activity" | "providers" | "runtime" | "settings" | "command" | "headquarters") => {
     const isOpen = panel === "missions" ? missionsOpen
       : panel === "agents" ? agentsOpen
       : panel === "checks" ? checksOpen
@@ -593,6 +596,7 @@ export default function CityDashboard({
       : panel === "providers" ? providersOpen
       : panel === "runtime" ? runtimeOpen
       : panel === "settings" ? settingsOpen
+      : panel === "headquarters" ? headquartersOpen
       : commandCentreOpen;
     closeAllDrawers();
     const next = !isOpen;
@@ -605,6 +609,7 @@ export default function CityDashboard({
     else if (panel === "providers") setProvidersOpen(next);
     else if (panel === "runtime") setRuntimeOpen(next);
     else if (panel === "settings") setSettingsOpen(next);
+    else if (panel === "headquarters") setHeadquartersOpen(next);
     else setCommandCentreOpen(next);
   };
 
@@ -727,7 +732,7 @@ export default function CityDashboard({
         <section className="city-world-panel city-world-fullscreen" aria-label="Interactive repository city">
           <div className="city-world">
             <div className="city-three-world">
-              <RepositoryCityScene city={city} onDistrict={openFilesForDistrict} onFile={openFile} agents={agents} onAgent={(id) => { setSelectedAgentId(id); openDrawer("agents"); }} onBuilding={(id) => { const panels = { keep: "settings", barracks: "agents", forge: "codeForge", arena: "checks", dock: "deployments", vault: "providers", board: "missions" } as const; if (id === "academy") { closeAllDrawers(); setHudPanel("intel"); } else openDrawer(panels[id]); }} />
+              <RepositoryCityScene city={city} onDistrict={openFilesForDistrict} onFile={openFile} agents={agents} onAgent={(id) => { setSelectedAgentId(id); openDrawer("agents"); }} onBuilding={(id) => { const panels = { keep: "headquarters", barracks: "agents", forge: "codeForge", arena: "checks", dock: "deployments", vault: "providers", board: "missions" } as const; if (id === "academy") { closeAllDrawers(); setHudPanel("intel"); } else openDrawer(panels[id]); }} />
             </div>
             <div className="city-world-caption">
               <span><Sparkles size={12} /> EXPLORE YOUR CODEBASE</span>
@@ -1079,6 +1084,19 @@ export default function CityDashboard({
           </div>
         </aside>
 
+
+        <KingdomHeadquartersDrawer
+          open={headquartersOpen}
+          city={city}
+          agents={agents}
+          missions={missions}
+          providers={providers}
+          runtimeDevices={runtimeDevices}
+          scanning={scanning}
+          onClose={() => setHeadquartersOpen(false)}
+          onOpen={(panel) => openDrawer(panel)}
+          onRescan={() => void rescan()}
+        />
 
         <aside className={`city-drawer city-drawer-settings ${settingsOpen ? "is-open" : ""}`} aria-hidden={!settingsOpen}>
           <div className="city-drawer-head">
