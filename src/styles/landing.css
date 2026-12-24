@@ -148,3 +148,76 @@ html:has(.cc-landing){scroll-behavior:smooth;scroll-padding-top:72px}
  .cc-reveal,.cc-reveal.is-visible{opacity:1;transform:none;filter:none;transition:none}
  .cc-loading-mark{animation:none}
 }
+
+
+/* Final landing palette: bright Stitch kingdom world, parchment chambers and royal HUD. */
+.cc-landing{
+ --void:#243954;--navy:#243954;--slate:#26364B;--glass:#26364B;--elevated:#314A67;
+ --border:rgba(52,40,31,.24);--border-strong:#34281F;--ivory:#243954;--muted:#4F5D57;--disabled:#6B7A70;
+ --gold:#F5B934;--soft-gold:#FFE39A;--green:#357A38;--blue:#285B92;--amber:#9A6035;--red:#D94A3A;--violet:#8856C7;
+ background:#F5F1DD;color:#243954;
+}
+.cc-nav{background:#2A415D;border-bottom:3px solid #9A6035;color:#FFF8E8}
+.cc-brand{color:#FFF8E8}
+.cc-brand-mark{background:#F5B934;color:#243954;border:2px solid #34281F}
+.cc-nav nav a,.cc-nav-github{color:#FFF8E8}
+.cc-nav nav a:hover,.cc-nav-github:hover{color:#FFE39A}
+.cc-nav .cc-button-primary{border:2px solid #34281F;border-bottom-width:4px}
+.cc-hero{max-width:none;width:100%;padding:clamp(48px,6vw,82px) clamp(24px,7.3vw,120px) 70px;background:linear-gradient(128deg,#9BD4F0 0%,#C5E7E5 48%,#D7E9C3 100%);border-bottom:2px solid rgba(52,40,31,.42)}
+.cc-hero h1{color:#243954;text-shadow:0 2px rgba(255,248,232,.22)}
+.cc-hero h1 em{color:#9A6035}
+.cc-hero-copy>p{color:#3E514F}
+.cc-kicker{background:rgba(255,248,232,.84);border-color:rgba(52,40,31,.24);color:#75472D}
+.cc-kicker>span{background:#F5B934}
+.cc-capabilities{border-color:rgba(36,57,84,.3)}
+.cc-capabilities>div{color:#243954}
+.cc-capabilities svg{color:#9A6035}
+.cc-button-glass{background:#FFF8E8;border:2px solid #34281F;border-bottom-width:4px;color:#34281F}
+.cc-button-glass:hover{background:#FFF0CB;border-color:#34281F}
+.cc-button-primary{background:linear-gradient(180deg,#FFE39A,#F5B934);border:2px solid #34281F;border-bottom-width:5px;color:#34281F!important;box-shadow:0 5px 0 rgba(52,40,31,.72),0 10px 24px rgba(52,40,31,.16)}
+.cc-button-primary:hover{background:#FFE39A}
+.cc-city-art{border:2px solid #34281F;box-shadow:0 6px 0 rgba(52,40,31,.5),0 22px 48px rgba(36,57,84,.18)}
+.cc-art-label{background:rgba(36,57,84,.94);border:2px solid #E6AE3F;color:#FFF8E8}
+.cc-art-label code{color:#FFF8E8}
+.cc-art-label>span:last-child{color:#FFE39A}
+.cc-visual-caption{color:#4F5D57}
+.cc-caption-mono{color:#5A6D67}
+.cc-section{max-width:none;width:100%;padding:clamp(54px,6vw,82px) clamp(24px,7.3vw,120px);border-bottom:2px solid rgba(52,40,31,.35)}
+.cc-transform{background:#FFF8E8}
+.cc-section-kicker{color:#75472D}
+.cc-section-intro h2,.cc-section-heading h2,.cc-intel-copy h2{color:#243954}
+.cc-section-intro>p,.cc-intel-copy>p{color:#5A5F54}
+.cc-steps article{background:#243954;border:2px solid #E6AE3F;border-bottom-width:4px;border-radius:16px;box-shadow:0 4px 0 rgba(52,40,31,.38)}
+.cc-step-icon{background:#26364B;border:2px solid #E6AE3F;color:#FFE39A}
+.cc-steps h3{color:#FFE39A}
+.cc-steps p{color:#E5E8E5}
+.cc-steps article>code{color:#9BD4F0}
+.cc-district-section{background:#F5E8C7}
+.cc-district-tabs button{background:#243954;border:2px solid #34281F;border-bottom-width:4px;color:#FFF8E8}
+.cc-district-tabs button.active{background:#F5B934;border-color:#34281F;color:#34281F}
+.cc-district-showcase{min-height:460px}
+.cc-district-image{border:2px solid #34281F;border-bottom-width:5px;box-shadow:0 5px 0 rgba(52,40,31,.4)}
+.cc-district-card{background:#26364B;border:2px solid #E6AE3F;border-bottom-width:5px;border-radius:18px;color:#FFF8E8;box-shadow:0 5px 0 rgba(52,40,31,.42),0 18px 42px rgba(36,57,84,.2)}
+.cc-district-meta code{border-color:#E6AE3F;background:rgba(245,185,52,.12);color:#FFE39A}
+.cc-district-meta span,.cc-district-data span{color:#D6DFE5}
+.cc-district-card h3{color:#FFE39A}
+.cc-district-card>p{color:#F0EBDD}
+.cc-district-data{border-color:rgba(255,248,232,.2)}
+.cc-district-data code{color:#9BD4F0}
+.cc-tabs-foot{color:#AFC2D0}
+.cc-intelligence{background:#D7E9C3}
+.cc-intel-art{border:2px solid #34281F;border-bottom-width:5px;box-shadow:0 5px 0 rgba(52,40,31,.38)}
+.cc-intel-copy li{color:#243954}
+.cc-intel-copy li svg{color:#8856C7}
+.cc-final-cta{background:linear-gradient(135deg,#FFF0CB,#D7E9C3);color:#243954}
+.cc-final-cta h2{color:#243954}
+.cc-final-cta p{color:#5A5F54}
+.cc-final-emblem{background:#F5B934;border:2px solid #34281F;color:#243954}
+.cc-security-note{color:#4F5D57}
+.cc-footer{background:#243954;border-top:3px solid #9A6035;color:#FFF8E8}
+.cc-footer>span,.cc-footer>a:last-child{color:#E4E8E7}
+@media(max-width:700px){
+ .cc-hero{padding:42px 20px 48px}
+ .cc-section{padding:48px 20px}
+ .cc-nav{padding-inline:16px}
+}
