@@ -134,6 +134,13 @@ export default function CityDashboard({
     ? Math.max(1, ...city.districts.map((district) => district.files))
     : 1;
 
+  useEffect(() => {
+    setWorldSceneReady(false);
+    setCloudRevealVisible(true);
+    setWorldSelection(null);
+    setNavExpanded(false);
+  }, [city?.id]);
+
   const markWorldReady = useCallback(() => setWorldSceneReady(true), []);
   useEffect(() => {
     if (!worldSceneReady) return;
@@ -499,11 +506,13 @@ export default function CityDashboard({
   const showWorld = () => {
     setTab("overview");
     setHudPanel(null);
+    setWorldSelection(null);
   };
 
   const showFiles = () => {
     setTab("files");
     setHudPanel(null);
+    setWorldSelection(null);
   };
 
   const openFilesForDistrict = (district: string) => {
@@ -511,6 +520,7 @@ export default function CityDashboard({
     setQuery("");
     setTab("files");
     setHudPanel(null);
+    setWorldSelection(null);
   };
 
   const openFile = (path: string, district: string) => {
@@ -518,6 +528,7 @@ export default function CityDashboard({
     setQuery(path);
     setTab("files");
     setHudPanel(null);
+    setWorldSelection(null);
   };
 
   return (
@@ -609,7 +620,7 @@ export default function CityDashboard({
         <section className="city-world-panel city-world-fullscreen" aria-label="Interactive repository city">
           <div className="city-world">
             <div className="city-three-world">
-              <RepositoryCityScene key={city.id} city={city} onDistrict={(name) => { setWorldSelection({ kind: "district", name }); setHudPanel(null); }} onFile={(path, district) => { setWorldSelection({ kind: "file", path, district }); setHudPanel(null); }} agents={agents} onAgent={(id) => { setSelectedAgentId(id); setAgentsOpen(true); }} onReady={markWorldReady} />
+              <RepositoryCityScene key={city.id} city={city} onDistrict={(name) => { setWorldSelection({ kind: "district", name }); setHudPanel(null); }} onFile={(path, district) => { setWorldSelection({ kind: "file", path, district }); setHudPanel(null); }} agents={agents} onAgent={(id) => { setWorldSelection(null); setSelectedAgentId(id); setAgentsOpen(true); }} onReady={markWorldReady} />
             </div>
             <div className="city-world-caption">
               <span><Sparkles size={12} /> EXPLORE YOUR CODEBASE</span>
