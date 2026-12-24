@@ -972,7 +972,7 @@ export default function CityDashboard({
         </aside>
 
 
-        <aside className={\`city-drawer city-drawer-runtime \${runtimeOpen ? "is-open" : ""}\`} aria-hidden={!runtimeOpen}>
+        <aside className={"city-drawer city-drawer-runtime " + (runtimeOpen ? "is-open" : "")} aria-hidden={!runtimeOpen}>
           <div className="city-drawer-head">
             <div><span className="label">HYBRID EXECUTION</span><h2>Local Runner</h2></div>
             <button className="city-drawer-close" type="button" onClick={() => setRuntimeOpen(false)} aria-label="Close Local Runner"><X size={16}/></button>
