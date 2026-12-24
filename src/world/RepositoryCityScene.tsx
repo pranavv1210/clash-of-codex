@@ -145,7 +145,7 @@ function DistrictIsland({
         <cylinderGeometry args={[islandRadius * 0.72, islandRadius * 0.72, 0.12, 28]} />
         <meshStandardMaterial color={worldPalette.paving} roughness={0.94} />
       </mesh>
-      <Html position={[0, size === "HQ" ? 16 : 13.5, 0]} center distanceFactor={44}>
+      <Html position={[0, size === "HQ" ? 18.5 : 15.3, 0]} center distanceFactor={88}>
         <button
           className={"repo-city-label " + (index === 0 ? "repo-city-label-main" : "")}
           type="button"
@@ -205,29 +205,29 @@ function RepositoryWorld({
     <>
       <Sky night={false} quality={quality} />
       <Lighting night={false} tier={quality} />
-      <mesh position={[0, -7.2, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <circleGeometry args={[86, 128]} />
+      <mesh position={[0, -6.7, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <circleGeometry args={[68, 128]} />
         <meshStandardMaterial color={worldPalette.water} roughness={0.32} metalness={0.12} />
       </mesh>
       <mesh position={[0, -3.3, 0]} receiveShadow>
-        <cylinderGeometry args={[49, 53, 7, 128]} />
+        <cylinderGeometry args={[41, 44, 7, 128]} />
         <meshStandardMaterial color={worldPalette.rockDark} roughness={0.98} />
       </mesh>
       <mesh position={[0, 0.23, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <circleGeometry args={[49, 128]} />
+        <circleGeometry args={[41, 128]} />
         <meshStandardMaterial color={worldPalette.grass} roughness={1} />
       </mesh>
       <mesh position={[0, -0.03, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <ringGeometry args={[47.8, 49.1, 128]} />
+        <ringGeometry args={[39.8, 41.1, 128]} />
         <meshStandardMaterial color={worldPalette.rockLight} roughness={0.96} />
       </mesh>
       <mesh position={[0, 0.255, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[48.4, 48.85, 128]} />
+        <ringGeometry args={[40.4, 40.85, 128]} />
         <meshStandardMaterial color={worldPalette.grass} roughness={1} />
       </mesh>
       <group position={[0, 0.04, 0]}>
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
-          <circleGeometry args={[47.8, 128]} />
+          <circleGeometry args={[39.8, 128]} />
           <meshBasicMaterial color={worldPalette.grass} transparent opacity={0.015} />
         </mesh>
       </group>
@@ -246,19 +246,62 @@ function RepositoryWorld({
           quality={quality}
         />
       ))}
-      {agents.filter((agent) => agent.enabled).map((agent, index) => {
-        const angle = (index / Math.max(agents.length, 1)) * Math.PI * 2 - Math.PI / 2;
-        const point: [number, number, number] = [Math.cos(angle) * 15, 0.5, Math.sin(angle) * 15];
-        const role = ({ architect: "Architect", builder: "Builder", researcher: "Researcher", tester: "Tester", reviewer: "Reviewer", devops: "DevOps" } as Record<string, CrewRole>)[agent.role];
+      {agents.filter((agent) => agent.enabled).map((agent, index, enabledAgents) => {
+        const role = ({
+          architect: "Architect",
+          builder: "Builder",
+          engineer: "Engineer",
+          researcher: "Researcher",
+          tester: "Tester",
+          reviewer: "Reviewer",
+          devops: "DevOps",
+        } as Record<string, CrewRole>)[agent.role.toLowerCase()];
         if (!role) return null;
-        return <CrewStandIn key={agent.id} role={role} name={agent.display_name} position={point} activityStatus={agent.activity_status} missionTitle={agent.current_mission_title} onSelect={() => onAgent(agent.id)} />;
+        const home = workerHomePosition(index, enabledAgents.length);
+        const work = workerWorkPosition(index, enabledAgents.length);
+        const active = agent.activity_status === "working";
+        const siteArchetype: Archetype = ({
+          Architect: "control",
+          Builder: "workshop",
+          Engineer: "dev",
+          Researcher: "library",
+          Tester: "test",
+          Reviewer: "studio",
+          DevOps: "data",
+        } as Record<CrewRole, Archetype>)[role];
+        const workerHome: [number, number, number] = [home[0], home[1], home[2] + 0.95];
+        const workerDesk: [number, number, number] = [work[0], work[1], work[2] + 1.15];
+        const angle = Math.atan2(home[0], home[2]);
+        return (
+          <group key={agent.id}>
+            <group position={home} rotation={[0, -angle, 0]} scale={0.39}>
+              <Building archetype="home" seed={city.fullName + ":worker-home:" + agent.id} />
+            </group>
+            <group position={work} rotation={[0, -angle, 0]} scale={0.34}>
+              <Building
+                archetype={siteArchetype}
+                seed={city.fullName + ":worker-station:" + agent.id}
+                activity={active ? "active" : "idle"}
+              />
+            </group>
+            <CrewStandIn
+              role={role}
+              name={agent.display_name}
+              position={workerHome}
+              workPosition={workerDesk}
+              activityStatus={agent.activity_status || "available"}
+              missionTitle={agent.current_mission_title}
+              onSelect={() => onAgent(agent.id)}
+            />
+          </group>
+        );
       })}
             {districts.length === 0 && (
         <Html center position={[0, 6, 0]}>
           <div className="repo-city-empty">No source files found in this repository snapshot.</div>
         </Html>
       )}
-      <Html position={[0, 22, 0]} center distanceFactor={58}>
+      <Html position={[0, 22, 0]} center distanceFactor={92}>
         <div className="repo-city-world-title">
           <span>{city.fullName}</span>
           <small>{city.fileCount.toLocaleString()} indexed files · {city.districts.length} districts</small>
