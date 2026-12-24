@@ -101,3 +101,29 @@
  .city-experience .city-exit-world>span:last-child{display:none}
 }
 @media(prefers-reduced-motion:reduce){.city-experience .city-drawer,.city-experience .city-world-nav button,.city-experience .city-command-composer-input button,.city-experience .city-scene-back{transition:none!important}}
+
+/* Expanded command centre: live mission history, no fabricated chat transcript. */
+.city-experience .city-command-actions{display:flex;align-items:center;gap:8px}
+.city-experience .city-command-composer-top .city-command-actions button{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid rgba(255,248,232,.2);border-radius:8px;background:rgba(255,248,232,.06);color:var(--coc-cream);font:800 9px var(--font-manrope),sans-serif}
+.city-experience .city-command-composer-top .city-command-actions button:hover{border-color:var(--coc-gold);background:rgba(245,185,52,.12);color:var(--coc-gold-light)}
+.city-experience .city-drawer-command{right:190px;width:min(500px,calc(100vw - 220px))}
+.city-experience .city-command-intro{margin:12px 0;color:var(--coc-muted-ink);font-size:11px;line-height:1.55}
+.city-experience .city-command-create{padding-top:4px}
+.city-experience .city-command-history{display:flex;min-height:80px;max-height:calc(100svh - 390px);flex-direction:column;gap:9px;overflow:auto;padding:3px 4px 8px}
+.city-experience .city-command-entry{padding:12px;border:2px solid rgba(117,71,45,.23);border-radius:12px;background:rgba(255,248,232,.86);box-shadow:0 2px 0 rgba(52,40,31,.08)}
+.city-experience .city-command-entry-head{display:flex;align-items:center;gap:9px}
+.city-experience .city-command-entry-marker{width:30px;height:30px;flex:none;display:grid;place-items:center;border:2px solid var(--coc-outline);border-radius:9px;background:var(--coc-gold);color:var(--coc-ink);box-shadow:0 2px 0 var(--coc-outline)}
+.city-experience .city-command-entry-head>div{display:flex;min-width:0;flex:1;flex-direction:column;gap:3px}
+.city-experience .city-command-entry-head strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--coc-royal-navy);font:400 15px var(--font-lilita),sans-serif}
+.city-experience .city-command-entry-head small{color:var(--coc-wood-panel);font:8px var(--font-jetbrains-mono),monospace}
+.city-experience .city-command-entry>p{margin:9px 0;color:var(--coc-muted-ink);font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+.city-experience .city-command-plan{display:flex;flex-direction:column;gap:5px;padding:9px;border:1px solid rgba(56,109,187,.24);border-radius:9px;background:rgba(86,181,233,.09)}
+.city-experience .city-command-plan b{color:var(--coc-blue-deep);font:900 8px var(--font-manrope),sans-serif;letter-spacing:.06em}
+.city-experience .city-command-plan span{color:var(--coc-ink);font-size:10px;line-height:1.5}
+.city-experience .city-command-plan small{color:var(--coc-wood-panel);font:8px var(--font-jetbrains-mono),monospace}
+@media(max-width:760px){
+ .city-experience .city-command-composer-top .city-command-actions{gap:4px}
+ .city-experience .city-command-composer-top .city-command-actions button{font-size:8px;padding:4px 6px}
+ .city-experience .city-drawer-command{left:10px!important;right:10px!important;bottom:174px;top:auto;width:auto;max-height:calc(100svh - 210px)}
+ .city-experience .city-command-history{max-height:28svh}
+}

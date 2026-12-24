@@ -153,6 +153,7 @@ export default function CityDashboard({
       const data = (await response.json()) as { mission?: MissionRecord; error?: string };
       if (!response.ok) throw new Error(data.error || "Could not create mission.");
       setMissionDraft("");
+      setCommandCentreOpen(false);
       setMissionsOpen(true);
       await loadMissions();
     } catch (cause) {
