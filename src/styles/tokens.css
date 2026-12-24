@@ -47,3 +47,19 @@
   --coc-panel-enter: 240ms cubic-bezier(.22,1.2,.36,1);
   --coc-panel-exit: 160ms ease-in;
 }
+
+/* Extended material and semantic variants used by the game HUD. */
+:root {
+  --coc-gold-light: #FFE39A;
+  --coc-parchment-deep: #F5E8C7;
+  --coc-parchment-shadow: #E5D5B6;
+  --coc-sky-light: #9BD4F0;
+  --coc-wood-muted: #8E755C;
+  --coc-alert-soft: #FCE2DC;
+  --coc-wood-mid: #B89C72;
+  --coc-blue-deep: #386DBB;
+  --coc-wood-dim: #85694D;
+  --coc-emerald-soft: #DFF4DF;
+  --coc-alert-deep: #8F2D22;
+  --coc-ink-muted: #6F5841;
+}
