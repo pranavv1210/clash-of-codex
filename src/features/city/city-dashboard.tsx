@@ -101,6 +101,7 @@ export default function CityDashboard({
   const [deploymentsLoading, setDeploymentsLoading] = useState(false);
   const [deploymentsError, setDeploymentsError] = useState("");
   const [providersOpen, setProvidersOpen] = useState(false);  const [runtimeOpen, setRuntimeOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [runtimeDevices, setRuntimeDevices] = useState<RuntimeDeviceRecord[]>([]);
   const [runtimeLoading, setRuntimeLoading] = useState(false);
   const [runtimeError, setRuntimeError] = useState("");
@@ -868,6 +869,14 @@ export default function CityDashboard({
           <form className="city-mission-create" onSubmit={createMission}>
             <label htmlFor="city-mission-description">What should the kingdom work on?</label>
             <textarea id="city-mission-description" value={missionDraft} onChange={(event) => setMissionDraft(event.target.value)} placeholder="Describe a real software task for this repository…" rows={3} maxLength={10000}/>
+            <div className="city-mission-create-options">
+              <label>Priority
+                <select id="city-mission-priority" value={missionPriority} onChange={(event) => setMissionPriority(event.target.value as "low" | "normal" | "high" | "critical")}>
+                  <option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option><option value="critical">Critical</option>
+                </select>
+              </label>
+              <div><span>Execution mode</span><strong>Cloud · available</strong><small>Local execution is not enabled yet; the paired runner currently reports device presence only.</small></div>
+            </div>
             <button type="submit" disabled={!missionDraft.trim() || missionSaving}><Send size={14}/>{missionSaving ? "Saving…" : "Create mission"}</button>
           </form>
           <div className="city-mission-list-head"><span>RECENT MISSIONS</span><button type="button" onClick={() => void loadMissions()} disabled={missionLoading}>{missionLoading ? "Refreshing…" : "Refresh"}</button></div>
@@ -980,6 +989,58 @@ export default function CityDashboard({
           </div>
         </aside>
 
+
+        <aside className={`city-drawer city-drawer-settings ${settingsOpen ? "is-open" : ""}`} aria-hidden={!settingsOpen}>
+          <div className="city-drawer-head">
+            <div><span className="label">KINGDOM CONFIGURATION</span><h2>Settings</h2></div>
+            <button className="city-drawer-close" type="button" onClick={() => setSettingsOpen(false)} aria-label="Close settings"><X size={16}/></button>
+          </div>
+          <section className="city-settings-section">
+            <span className="city-settings-section-icon"><Castle size={16}/></span>
+            <div className="city-settings-section-content">
+              <strong>Kingdom identity</strong>
+              <p>{city.fullName}</p>
+              <small>{city.defaultBranch} · {city.visibility} repository · Last scanned {new Date(city.scannedAt).toLocaleString()}</small>
+            </div>
+          </section>
+          <section className="city-settings-section">
+            <span className="city-settings-section-icon"><Users size={16}/></span>
+            <div className="city-settings-section-content">
+              <strong>AI workforce</strong>
+              <p>{agents.length} configured role profiles · {configuredWorkerCount} ready</p>
+              <small>{agents.filter((agent) => agent.activity_status === "working").length} currently assigned to active missions</small>
+            </div>
+            <button type="button" onClick={() => { setSettingsOpen(false); setAgentsOpen(true); }}>Open Barracks</button>
+          </section>
+          <section className="city-settings-section">
+            <span className="city-settings-section-icon"><ShieldCheck size={16}/></span>
+            <div className="city-settings-section-content">
+              <strong>AI providers</strong>
+              <p>{providers.filter((provider) => provider.configured).length} connected provider credentials</p>
+              <small>Models are discovered from connected providers; credentials remain masked.</small>
+            </div>
+            <button type="button" onClick={() => { setSettingsOpen(false); setProvidersOpen(true); }}>Open Resource Vault</button>
+          </section>
+          <section className="city-settings-section">
+            <span className="city-settings-section-icon"><Monitor size={16}/></span>
+            <div className="city-settings-section-content">
+              <strong>Execution devices</strong>
+              <p>{runtimeDevices.filter((device) => device.online && !device.revoked_at).length} online · {runtimeDevices.filter((device) => !device.online && !device.revoked_at).length} offline</p>
+              <small>Local runner pairing and heartbeat are available. Local mission execution is not enabled yet.</small>
+            </div>
+            <button type="button" onClick={() => { setSettingsOpen(false); setRuntimeOpen(true); }}>Manage runner</button>
+          </section>
+          <section className="city-settings-section">
+            <span className="city-settings-section-icon"><RefreshCw size={16}/></span>
+            <div className="city-settings-section-content">
+              <strong>Repository index</strong>
+              <p>{city.fileCount.toLocaleString()} files · {city.directoryCount} directories</p>
+              <small>Rescanning updates the repository model used by the Architect and the kingdom map.</small>
+            </div>
+            <button type="button" onClick={() => { setSettingsOpen(false); void rescan(); }} disabled={scanning}>{scanning ? "Scanning…" : "Rescan repository"}</button>
+          </section>
+          <p className="city-settings-note">Settings reflects the connected repository and saved configuration. No placeholder preferences or fake connection states are shown.</p>
+        </aside>
 
         <aside className={"city-drawer city-drawer-runtime " + (runtimeOpen ? "is-open" : "")} aria-hidden={!runtimeOpen}>
           <div className="city-drawer-head">
@@ -1123,6 +1184,9 @@ export default function CityDashboard({
           </button>
           <button type="button" className={runtimeOpen ? "active" : ""} onClick={() => { setRuntimeOpen((open) => !open); setProvidersOpen(false); }} aria-expanded={runtimeOpen}>
             <Monitor size={17} /><span>Local Runner</span>
+          </button>
+          <button type="button" className={settingsOpen ? "active" : ""} onClick={() => { setSettingsOpen((open) => !open); setRuntimeOpen(false); setProvidersOpen(false); setCodeForgeOpen(false); setActivityOpen(false); }} aria-expanded={settingsOpen}>
+            <Settings2 size={17}/><span>Kingdom Settings</span>
           </button>
           <button type="button" className={hudPanel === "districts" ? "active" : ""} onClick={() => togglePanel("districts")} aria-expanded={hudPanel === "districts"}>
             <Map size={17} /><span>Districts</span>

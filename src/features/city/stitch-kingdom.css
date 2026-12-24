@@ -218,3 +218,16 @@
 .city-experience .city-mission-create-options>div strong{color:var(--coc-emerald);font:900 10px var(--font-manrope),sans-serif}
 .city-experience .city-mission-create-options>div small{color:var(--coc-wood-panel);font-size:8px;font-weight:600;line-height:1.4}
 @media(max-width:420px){.city-experience .city-mission-create-options{grid-template-columns:1fr}}
+
+/* Kingdom settings hub — links to the same live configuration panels. */
+.city-experience .city-settings-section{display:grid;grid-template-columns:34px minmax(0,1fr);gap:9px;margin:9px 0;padding:11px;border:2px solid rgba(117,71,45,.2);border-radius:11px;background:rgba(255,248,232,.78)}
+.city-experience .city-settings-section-icon{width:32px;height:32px;display:grid;place-items:center;border:2px solid var(--coc-outline);border-radius:9px;background:var(--coc-gold);color:var(--coc-ink);box-shadow:0 2px 0 var(--coc-outline)}
+.city-experience .city-settings-section-content{display:flex;min-width:0;flex-direction:column;gap:4px}
+.city-experience .city-settings-section-content strong{color:var(--coc-royal-navy);font:400 15px var(--font-lilita),sans-serif}
+.city-experience .city-settings-section-content p{margin:0;color:var(--coc-ink);font-size:10px;font-weight:900;overflow-wrap:anywhere}
+.city-experience .city-settings-section-content small{color:var(--coc-muted-ink);font-size:8px;line-height:1.45}
+.city-experience .city-settings-section>button{grid-column:2;justify-self:start;padding:6px 9px;border:2px solid var(--coc-outline);border-bottom-width:4px;border-radius:8px;background:var(--coc-royal-navy);color:var(--coc-cream);font:900 9px var(--font-manrope),sans-serif}
+.city-experience .city-settings-section>button:disabled{opacity:.55}
+.city-experience .city-settings-note{margin:12px 3px;color:var(--coc-wood-panel);font-size:8px;line-height:1.5}
+.city-experience .city-drawer-settings{right:190px;width:min(470px,calc(100vw - 220px))}
+@media(max-width:760px){.city-experience .city-drawer-settings{left:10px!important;right:10px!important;bottom:174px;top:auto;width:auto;max-height:calc(100svh - 210px)}}
