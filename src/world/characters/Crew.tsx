@@ -48,7 +48,7 @@ export function CrewStandIn({
       </mesh>
       <mesh position={[0, 1.22, 0]} castShadow>
         <sphereGeometry args={[0.23, 16, 12]} />
-        <meshStandardMaterial color="#E8C49D" roughness={0.88} />
+        <meshStandardMaterial color={worldPalette.rockLight} roughness={0.88} />
       </mesh>
       <mesh position={[0, 1.13, 0.18]}>
         <boxGeometry args={[0.22, 0.055, 0.035]} />
