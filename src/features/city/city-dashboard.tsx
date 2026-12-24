@@ -6,7 +6,7 @@ import {
   Activity,
   ArrowLeft,
   ArrowUpRight,
-  Code2,
+  Castle,
   DoorOpen,
   FileCode2,
   Folder,
@@ -117,7 +117,7 @@ export default function CityDashboard({
       <main className="shell city-shell">
         <header className="topbar">
           <a className="wordmark" href="/repos">
-            <span className="mark"><Code2 size={15} /></span>
+            <span className="mark"><Castle size={17} /></span>
             Clash of Codex
           </a>
         </header>
@@ -184,7 +184,7 @@ export default function CityDashboard({
     <main className="shell city-shell city-experience">
       <header className="topbar city-topbar">
         <a className="wordmark" href="/repos">
-          <span className="mark"><Code2 size={15} /></span>
+          <span className="mark"><Castle size={17} /></span>
           Clash of Codex
         </a>
         <span className="topbar-spacer" />
@@ -389,6 +389,22 @@ export default function CityDashboard({
             <p className="city-file-footnote">Showing up to 300 paths from the repository tree. File contents are not downloaded or stored.</p>
           </section>
         )}
+
+        <nav className="city-world-nav" aria-label="Kingdom navigation">
+          <span className="city-world-nav-label">YOUR KINGDOM</span>
+          <button type="button" className={tab === "overview" && !hudPanel ? "active" : ""} onClick={showWorld} aria-current={tab === "overview" && !hudPanel ? "page" : undefined}>
+            <Castle size={17} /><span>Kingdom</span>
+          </button>
+          <button type="button" className={hudPanel === "districts" ? "active" : ""} onClick={() => togglePanel("districts")} aria-expanded={hudPanel === "districts"}>
+            <Map size={17} /><span>Districts</span>
+          </button>
+          <button type="button" className={hudPanel === "intel" ? "active" : ""} onClick={() => togglePanel("intel")} aria-expanded={hudPanel === "intel"}>
+            <Activity size={17} /><span>Insights</span>
+          </button>
+          <button type="button" className={tab === "files" ? "active" : ""} onClick={tab === "files" ? showWorld : showFiles} aria-pressed={tab === "files"}>
+            <FolderOpen size={17} /><span>File explorer</span>
+          </button>
+        </nav>
 
         <div className="city-mini-status" aria-live="polite">
           <span className="city-mini-status-dot"/>
