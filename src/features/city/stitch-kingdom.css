@@ -127,3 +127,33 @@
  .city-experience .city-drawer-command{left:10px!important;right:10px!important;bottom:174px;top:auto;width:auto;max-height:calc(100svh - 210px)}
  .city-experience .city-command-history{max-height:28svh}
 }
+
+/* Live Testing Arena and Deployment Dock panels. */
+.city-experience .city-building-intro{margin:11px 0;color:var(--coc-muted-ink);font-size:11px;line-height:1.55}
+.city-experience .city-check-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:9px 0 14px}
+.city-experience .city-check-summary>div{display:flex;min-width:0;flex-direction:column;gap:4px;padding:9px 7px;border:2px solid rgba(117,71,45,.2);border-radius:10px;background:rgba(255,248,232,.8)}
+.city-experience .city-check-summary strong{color:var(--coc-royal-navy);font:400 20px var(--font-lilita),sans-serif}
+.city-experience .city-check-summary span{color:var(--coc-wood-panel);font:800 8px var(--font-manrope),sans-serif}
+.city-experience .city-engineering-list{display:flex;max-height:calc(100svh - 340px);flex-direction:column;gap:9px;overflow:auto;padding:3px 4px 8px}
+.city-experience .city-engineering-card{padding:11px;border:2px solid rgba(117,71,45,.23);border-radius:12px;background:rgba(255,248,232,.88);box-shadow:0 2px 0 rgba(52,40,31,.08)}
+.city-experience .city-engineering-card-head{display:flex;align-items:center;gap:8px}
+.city-experience .city-engineering-card-head>div{display:flex;min-width:0;flex:1;flex-direction:column;gap:3px}
+.city-experience .city-engineering-card-head strong{overflow:hidden;color:var(--coc-royal-navy);font:400 14px var(--font-lilita),sans-serif;text-overflow:ellipsis;white-space:nowrap}
+.city-experience .city-engineering-card-head small{overflow:hidden;color:var(--coc-wood-panel);font:8px var(--font-jetbrains-mono),monospace;text-overflow:ellipsis;white-space:nowrap}
+.city-experience .city-engineering-status{width:9px;height:9px;flex:none;border-radius:50%;background:var(--coc-wood-mid);box-shadow:0 0 0 3px rgba(117,71,45,.08)}
+.city-experience .city-engineering-status.status-success{background:var(--coc-emerald);box-shadow:0 0 0 3px var(--coc-emerald-soft)}
+.city-experience .city-engineering-status.status-failure,.city-experience .city-engineering-status.status-error,.city-experience .city-engineering-status.status-timed_out{background:var(--coc-alert);box-shadow:0 0 0 3px var(--coc-alert-soft)}
+.city-experience .city-engineering-status.status-in_progress,.city-experience .city-engineering-status.status-queued,.city-experience .city-engineering-status.status-pending{background:var(--coc-sky);box-shadow:0 0 0 3px var(--coc-sky-light)}
+.city-experience .city-engineering-card>p{margin:8px 0;color:var(--coc-muted-ink);font-size:10px;line-height:1.45}
+.city-experience .city-engineering-card>footer{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--coc-wood-panel);font:8px var(--font-jetbrains-mono),monospace}
+.city-experience .city-engineering-card>footer time{font-family:var(--font-manrope),sans-serif}
+.city-experience .city-engineering-link{display:inline-flex;align-items:center;gap:5px;margin-top:8px;color:var(--coc-blue-deep);font-size:9px;font-weight:900}
+.city-experience .city-engineering-link:hover{text-decoration:underline}
+.city-experience .city-engineering-links{display:flex;flex-wrap:wrap;gap:5px 14px}
+.city-experience .city-drawer-checks,.city-experience .city-drawer-deployments{right:190px;width:min(480px,calc(100vw - 220px))}
+@media(max-width:760px){
+ .city-experience .city-drawer-checks,.city-experience .city-drawer-deployments{left:10px!important;right:10px!important;bottom:174px;top:auto;width:auto;max-height:calc(100svh - 210px)}
+ .city-experience .city-engineering-list{max-height:32svh}
+ .city-experience .city-check-summary strong{font-size:17px}
+ .city-experience .city-check-summary span{font-size:7px}
+}

@@ -48,6 +48,8 @@ type MissionCheckState = { summary: { state: string; total: number; completed: n
 type AgentRecord = { id: string; role: string; display_name: string; description: string; enabled: boolean; model_id: string | null; provider_connection_id: string | null; provider_name: string | null; provider_type: string | null; configuration_status: string; activity_status?: "working" | "available" | "needs_setup" | "disabled"; current_mission_title?: string | null };
 type ProviderRecord = { id: string; provider_type: string; name: string; api_base_url: string; enabled: boolean; configured: boolean };
 type ProviderModel = { id: string; name: string };
+type WorkflowRunRecord = { id: number; name: string; display_title: string; run_number: number; status: string; conclusion: string | null; branch: string | null; event: string; created_at: string; updated_at: string; html_url: string };
+type DeploymentRecord = { id: number; ref: string; sha: string; environment: string; task: string; created_at: string; description: string | null; state: string; environment_url: string | null; log_url: string | null; updated_at: string };
 
 function formatBytes(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
@@ -84,6 +86,14 @@ export default function CityDashboard({
   const [agentsLoading, setAgentsLoading] = useState(false);
   const [agentsError, setAgentsError] = useState("");
   const [selectedAgentId, setSelectedAgentId] = useState("");
+  const [checksOpen, setChecksOpen] = useState(false);
+  const [checks, setChecks] = useState<WorkflowRunRecord[]>([]);
+  const [checksLoading, setChecksLoading] = useState(false);
+  const [checksError, setChecksError] = useState("");
+  const [deploymentsOpen, setDeploymentsOpen] = useState(false);
+  const [deployments, setDeployments] = useState<DeploymentRecord[]>([]);
+  const [deploymentsLoading, setDeploymentsLoading] = useState(false);
+  const [deploymentsError, setDeploymentsError] = useState("");
   const [providersOpen, setProvidersOpen] = useState(false);
   const [providers, setProviders] = useState<ProviderRecord[]>([]);
   const [providersLoading, setProvidersLoading] = useState(false);
@@ -140,6 +150,52 @@ export default function CityDashboard({
     const interval = window.setInterval(() => void loadMissions(), 10000);
     return () => window.clearInterval(interval);
   }, [repositoryId, loadMissions]);
+
+  const loadChecks = useCallback(async () => {
+    if (!repositoryId) return;
+    setChecksLoading(true);
+    try {
+      const response = await fetch("/api/city/" + repositoryId + "/checks", { cache: "no-store" });
+      const data = await response.json() as { runs?: WorkflowRunRecord[]; error?: string };
+      if (!response.ok) throw new Error(data.error || "Testing Arena is unavailable.");
+      setChecks(data.runs || []);
+      setChecksError("");
+    } catch (cause) {
+      setChecksError(cause instanceof Error ? cause.message : "Could not load GitHub Actions runs.");
+    } finally {
+      setChecksLoading(false);
+    }
+  }, [repositoryId]);
+
+  const loadDeployments = useCallback(async () => {
+    if (!repositoryId) return;
+    setDeploymentsLoading(true);
+    try {
+      const response = await fetch("/api/city/" + repositoryId + "/deployments", { cache: "no-store" });
+      const data = await response.json() as { deployments?: DeploymentRecord[]; error?: string };
+      if (!response.ok) throw new Error(data.error || "Deployment Dock is unavailable.");
+      setDeployments(data.deployments || []);
+      setDeploymentsError("");
+    } catch (cause) {
+      setDeploymentsError(cause instanceof Error ? cause.message : "Could not load deployments.");
+    } finally {
+      setDeploymentsLoading(false);
+    }
+  }, [repositoryId]);
+
+  useEffect(() => {
+    if (!checksOpen) return;
+    void loadChecks();
+    const interval = window.setInterval(() => void loadChecks(), 30000);
+    return () => window.clearInterval(interval);
+  }, [checksOpen, loadChecks]);
+
+  useEffect(() => {
+    if (!deploymentsOpen) return;
+    void loadDeployments();
+    const interval = window.setInterval(() => void loadDeployments(), 30000);
+    return () => window.clearInterval(interval);
+  }, [deploymentsOpen, loadDeployments]);
 
   const createMission = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -400,6 +456,9 @@ export default function CityDashboard({
     }
   };
 
+  const successfulCheckCount = checks.filter((run) => run.conclusion === "success").length;
+  const failedCheckCount = checks.filter((run) => ["failure", "timed_out", "action_required"].includes(run.conclusion || "")).length;
+  const runningCheckCount = checks.filter((run) => run.status === "in_progress" || run.status === "queued").length;
   const configuredWorkerCount = agents.filter((agent) => agent.enabled && agent.configuration_status === "available").length;
   const openMissionCount = missions.filter((mission) => !["completed", "failed", "cancelled"].includes(mission.status)).length;
 
@@ -638,6 +697,69 @@ export default function CityDashboard({
           <p className="city-mission-disclaimer">This view reflects persisted missions and Architect plans. It does not invent chat messages, worker activity or execution progress.</p>
         </aside>
 
+        <aside className={`city-drawer city-drawer-checks ${checksOpen ? "is-open" : ""}`} aria-hidden={!checksOpen}>
+          <div className="city-drawer-head">
+            <div><span className="label">GITHUB ACTIONS · LIVE REPOSITORY DATA</span><h2>Testing Arena</h2></div>
+            <button className="city-drawer-close" type="button" onClick={() => setChecksOpen(false)} aria-label="Close Testing Arena"><X size={16}/></button>
+          </div>
+          <p className="city-building-intro">Validation runs reported by GitHub Actions for this repository. Results refresh while this arena is open.</p>
+          <div className="city-check-summary">
+            <div><strong>{checks.length}</strong><span>Recent runs</span></div>
+            <div><strong>{successfulCheckCount}</strong><span>Successful</span></div>
+            <div><strong>{failedCheckCount}</strong><span>Failed</span></div>
+            <div><strong>{runningCheckCount}</strong><span>Running</span></div>
+          </div>
+          <div className="city-mission-list-head"><span>WORKFLOW RUN HISTORY</span><button type="button" onClick={() => void loadChecks()} disabled={checksLoading}>{checksLoading ? "Refreshing…" : "Refresh"}</button></div>
+          {checksError && <p className="city-mission-error" role="alert">{checksError}</p>}
+          <div className="city-engineering-list">
+            {checks.map((run) => (
+              <article className="city-engineering-card" key={run.id}>
+                <div className="city-engineering-card-head">
+                  <span className={"city-engineering-status status-" + (run.conclusion || run.status)} />
+                  <div><strong>{run.name}</strong><small>Run #{run.run_number} · {run.branch || "Branch unavailable"}</small></div>
+                  <span className={"city-mission-status status-" + (run.conclusion || run.status)}>{(run.conclusion || run.status).replaceAll("_", " ")}</span>
+                </div>
+                <p>{run.display_title}</p>
+                <footer><span>{run.event.replaceAll("_", " ")}</span><time dateTime={run.created_at}>{new Date(run.created_at).toLocaleString()}</time></footer>
+                <a className="city-engineering-link" href={run.html_url} target="_blank" rel="noreferrer">Inspect workflow run <ArrowUpRight size={12}/></a>
+              </article>
+            ))}
+            {!checksLoading && checks.length === 0 && !checksError && <p className="city-mission-empty">No GitHub Actions runs were returned for this repository yet.</p>}
+            {checksLoading && checks.length === 0 && <p className="city-mission-empty">Fetching the latest workflow runs from GitHub…</p>}
+          </div>
+          <p className="city-mission-disclaimer">Counts summarize only the latest runs returned by GitHub. This panel does not create or simulate test results.</p>
+        </aside>
+
+        <aside className={`city-drawer city-drawer-deployments ${deploymentsOpen ? "is-open" : ""}`} aria-hidden={!deploymentsOpen}>
+          <div className="city-drawer-head">
+            <div><span className="label">GITHUB DEPLOYMENTS · LIVE REPOSITORY DATA</span><h2>Deployment Dock</h2></div>
+            <button className="city-drawer-close" type="button" onClick={() => setDeploymentsOpen(false)} aria-label="Close Deployment Dock"><X size={16}/></button>
+          </div>
+          <p className="city-building-intro">Deployment environments and their latest statuses reported by the GitHub Deployments API.</p>
+          <div className="city-mission-list-head"><span>RECENT DEPLOYMENTS</span><button type="button" onClick={() => void loadDeployments()} disabled={deploymentsLoading}>{deploymentsLoading ? "Refreshing…" : "Refresh"}</button></div>
+          {deploymentsError && <p className="city-mission-error" role="alert">{deploymentsError}</p>}
+          <div className="city-engineering-list">
+            {deployments.map((deployment) => (
+              <article className="city-engineering-card" key={deployment.id}>
+                <div className="city-engineering-card-head">
+                  <span className={"city-engineering-status status-" + deployment.state} />
+                  <div><strong>{deployment.environment || "Deployment"}</strong><small>{deployment.task} · {deployment.ref}</small></div>
+                  <span className={"city-mission-status status-" + deployment.state}>{deployment.state.replaceAll("_", " ")}</span>
+                </div>
+                {deployment.description && <p>{deployment.description}</p>}
+                <footer><code>{deployment.sha.slice(0, 7)}</code><time dateTime={deployment.updated_at}>{new Date(deployment.updated_at).toLocaleString()}</time></footer>
+                <div className="city-engineering-links">
+                  {deployment.environment_url && <a className="city-engineering-link" href={deployment.environment_url} target="_blank" rel="noreferrer">Open environment <ArrowUpRight size={12}/></a>}
+                  {deployment.log_url && <a className="city-engineering-link" href={deployment.log_url} target="_blank" rel="noreferrer">View deployment logs <ArrowUpRight size={12}/></a>}
+                </div>
+              </article>
+            ))}
+            {!deploymentsLoading && deployments.length === 0 && !deploymentsError && <p className="city-mission-empty">GitHub has not returned any deployment records for this repository yet.</p>}
+            {deploymentsLoading && deployments.length === 0 && <p className="city-mission-empty">Fetching deployments from GitHub…</p>}
+          </div>
+          <p className="city-mission-disclaimer">Only deployments recorded through GitHub are shown. Hosting providers that do not publish GitHub Deployment records will not appear here.</p>
+        </aside>
+
         <aside className={`city-drawer city-drawer-missions ${missionsOpen ? "is-open" : ""}`} aria-hidden={!missionsOpen}>
           <div className="city-drawer-head">
             <div><span className="label">KINGDOM QUESTS</span><h2>Mission Board</h2></div>
@@ -832,6 +954,12 @@ export default function CityDashboard({
           </button>
           <button type="button" className={agentsOpen ? "active" : ""} onClick={() => setAgentsOpen((open) => !open)} aria-expanded={agentsOpen}>
             <Users size={17} /><span>Agents</span>
+          </button>
+          <button type="button" className={checksOpen ? "active" : ""} onClick={() => { setChecksOpen((open) => !open); setDeploymentsOpen(false); setMissionsOpen(false); setAgentsOpen(false); setProvidersOpen(false); setCommandCentreOpen(false); setHudPanel(null); }} aria-expanded={checksOpen}>
+            <ShieldCheck size={17} /><span>Testing Arena</span>
+          </button>
+          <button type="button" className={deploymentsOpen ? "active" : ""} onClick={() => { setDeploymentsOpen((open) => !open); setChecksOpen(false); setMissionsOpen(false); setAgentsOpen(false); setProvidersOpen(false); setCommandCentreOpen(false); setHudPanel(null); }} aria-expanded={deploymentsOpen}>
+            <GitBranch size={17} /><span>Deployment Dock</span>
           </button>
           <button type="button" className={providersOpen ? "active" : ""} onClick={() => { setProvidersOpen((open) => !open); setAgentsOpen(false); }} aria-expanded={providersOpen}>
             <ShieldCheck size={17} /><span>Resource Vault</span>
