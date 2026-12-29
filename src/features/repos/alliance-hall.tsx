@@ -5,13 +5,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Castle, Crown, LockKeyhole, Plus, ShieldCheck, Sparkles, Users } from "lucide-react";
 import type { Repo } from "@/lib/github";
+import ProfileMenu from "@/features/account/profile-menu";
 
 type Ruler = { login: string; name: string | null; avatar_url: string };
 type Emblem = { shield: "kite" | "roundel" | "fortress"; crest: "book" | "tower" | "tools"; sigil: "magic" | "forest" | "arcane"; material: "timber" | "crimson"; crown: boolean };
 const defaults: Emblem = { shield: "fortress", crest: "tower", sigil: "arcane", material: "timber", crown: true };
 const storageKey = (login: string) => "coc:alliance-emblem:" + login.toLowerCase();
 
-export default function AllianceHall({ ruler, repositories, initialError = "" }: { ruler: Ruler; repositories: Repo[]; initialError?: string }) {
+export default function AllianceHall({ ruler, repositories, initialError = "", csrfToken }: { ruler: Ruler; repositories: Repo[]; initialError?: string; csrfToken: string }) {
   const [emblem, setEmblem] = useState<Emblem>(defaults);
   const [saved, setSaved] = useState(false);
   useEffect(() => {
@@ -49,7 +50,7 @@ export default function AllianceHall({ ruler, repositories, initialError = "" }:
     <main className="alliance-shell">
       <header className="alliance-topbar">
         <Link className="alliance-brand" href="/world-map"><span><ShieldCheck size={19}/></span> CLASH <b>OF CODEX</b></Link>
-        <div className="alliance-ruler"><Image src={ruler.avatar_url} alt={ruler.login + " avatar"} width={34} height={34} unoptimized/><strong>{ruler.login}</strong><span/></div>
+        <ProfileMenu user={ruler} csrfToken={csrfToken}/>
         <Link className="alliance-world-link" href="/world-map">World Map <ArrowRight size={14}/></Link>
       </header>
 
