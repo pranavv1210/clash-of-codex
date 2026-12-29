@@ -36,6 +36,7 @@ import {
   Cloud,
 } from "lucide-react";
 import type { RepositoryCity } from "@/lib/github";
+import ProfileMenu, { type ProfileMenuUser } from "@/features/account/profile-menu";
 import { districtForPath } from "@/world/repository-city-model";
 import "./city.css";
 import "./stitch-kingdom.css";
@@ -77,9 +78,13 @@ function formatBytes(bytes: number) {
 export default function CityDashboard({
   city,
   error,
+  user,
+  csrfToken,
 }: {
   city: RepositoryCity | null;
   error: string;
+  user: ProfileMenuUser;
+  csrfToken: string;
 }) {
   const [query, setQuery] = useState("");
   const [scanning, setScanning] = useState(false);
@@ -722,6 +727,7 @@ export default function CityDashboard({
         <button className="city-topbar-dispatch" type="button" onClick={() => openDrawer("activity")} aria-label="Open Royal Dispatch and alerts" title="Royal Dispatch and alerts">
           <Activity size={16}/><span>Dispatch</span>
         </button>
+        <ProfileMenu user={user} csrfToken={csrfToken}/>
       </header>
 
       <div className={"city-page city-immersive" + (navExpanded ? " nav-expanded" : "")}>
