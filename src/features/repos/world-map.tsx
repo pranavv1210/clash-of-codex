@@ -68,7 +68,11 @@ export default function WorldMap({ ruler, repositories, initialError = "", csrfT
       <section className="world-map-realms" aria-label="Connected repository kingdoms">
         {realms.length ? realms.map((repo, index) => (
           <article className="world-map-realm" key={repo.id}>
-            <div className="world-map-realm-art" style={{ backgroundPosition: (index % 4) * 22 + " " + (index % 3) * 12 + "%" }}>
+            <div className="world-map-realm-art" style={{
+              backgroundImage: `linear-gradient(180deg,rgba(18,35,53,.06),rgba(16,38,39,.58)),url("https://opengraph.githubassets.com/${repo.id}/${repo.owner}/${repo.name}"),url("/stitch/kingdom-hero.webp")`,
+              backgroundPosition: "center",
+              backgroundSize: "cover",
+            }}>
               <span className={repo.private ? "is-private" : "is-public"}>{repo.private ? <LockKeyhole size={11}/> : <ShieldCheck size={11}/>} {repo.private ? "PRIVATE" : "PUBLIC"}</span>
               <span className="world-map-realm-crest"><Castle size={29}/></span>
               <small>GITHUB KINGDOM</small>
