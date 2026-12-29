@@ -187,6 +187,9 @@ function RepositoryWorld({
   onAgent,
   onReady,
   onBuilding,
+  cameraPreset,
+  labelsVisible,
+  cameraDistance,
 }: {
   city: RepositoryCity;
   onDistrict: (name: string) => void;
@@ -196,8 +199,13 @@ function RepositoryWorld({
   onAgent: (id: string) => void;
   onReady: () => void;
   onBuilding: (id: KingdomBuildingId) => void;
+  cameraPreset: KingdomCameraPreset;
+  labelsVisible: boolean;
+  cameraDistance: number;
 }) {
   const districts = city.districts;
+  const controlsRef = useRef<OrbitControlsImpl | null>(null);
+  const { camera } = useThree();
   useEffect(() => {
     const frame = window.requestAnimationFrame(onReady);
     return () => window.cancelAnimationFrame(frame);
@@ -207,6 +215,34 @@ function RepositoryWorld({
     [districts],
   );
   const conduits = positions.slice(1).filter((_, index) => index % 2 === 0);
+  useEffect(() => {
+    const target = new THREE.Vector3(0, 1.5, 0);
+    const distance = cameraDistance;
+    let position = new THREE.Vector3(distance * 0.55, distance * 0.63, distance * 0.58);
+    if (cameraPreset === "isometric") {
+      position = new THREE.Vector3(distance * 0.78, distance * 0.92, distance * 0.78);
+    } else if (cameraPreset === "keep" && positions[0]) {
+      target.set(positions[0][0], 3, positions[0][2]);
+      position = new THREE.Vector3(target.x + 35, target.y + 32, target.z + 35);
+    } else if (cameraPreset === "building" && positions[0]) {
+      target.set(positions[0][0], 3, positions[0][2]);
+      position = new THREE.Vector3(target.x + 17, target.y + 14, target.z + 18);
+    } else if (cameraPreset === "character" && agents.length) {
+      const home = workerHomePosition(0, agents.length);
+      target.set(home[0], 1.1, home[2]);
+      position = new THREE.Vector3(target.x + 11, target.y + 8, target.z + 12);
+    } else if (cameraPreset === "top-down") {
+      target.set(0, 0, 0);
+      position = new THREE.Vector3(0, distance * 1.9, 0.08);
+    }
+    camera.up.set(0, 1, 0);
+    camera.position.copy(position);
+    camera.lookAt(target);
+    if (controlsRef.current) {
+      controlsRef.current.target.copy(target);
+      controlsRef.current.update();
+    }
+  }, [camera, cameraDistance, cameraPreset, positions, agents]);
 
   return (
     <>
@@ -253,6 +289,7 @@ function RepositoryWorld({
           onDistrict={onDistrict}
           onFile={onFile}
           quality={quality}
+          labelsVisible={labelsVisible}
         />
       ))}
       {agents.filter((agent) => agent.enabled).map((agent, index, enabledAgents) => {
@@ -324,23 +361,26 @@ function RepositoryWorld({
           <div className="repo-city-empty">No source files found in this repository snapshot.</div>
         </Html>
       )}
-      <Html position={[0, 22, 0]} center>
-        <div className="repo-city-world-title">
-          <span>{city.fullName}</span>
-          <small>{city.fileCount.toLocaleString()} indexed files · {city.districts.length} districts</small>
-        </div>
-      </Html>
+      {labelsVisible && (
+        <Html position={[0, 22, 0]} center>
+          <div className="repo-city-world-title">
+            <span>{city.fullName}</span>
+            <small>{city.fileCount.toLocaleString()} indexed files · {city.districts.length} districts</small>
+          </div>
+        </Html>
+      )}
       <Airship />
       <CargoDrone />
       <CargoDrone offset={2.4} />
       <OrbitControls
+        ref={controlsRef}
         makeDefault
         enableDamping
         dampingFactor={0.075}
         target={[0, 1.5, 0]}
-        minDistance={quality === "low" ? 38 : 34}
-        maxDistance={quality === "low" ? 128 : 118}
-        minPolarAngle={0.16}
+        minDistance={cameraPreset === "character" || cameraPreset === "building" ? 8 : quality === "low" ? 24 : 18}
+        maxDistance={cameraPreset === "top-down" ? 190 : quality === "low" ? 140 : 132}
+        minPolarAngle={cameraPreset === "top-down" ? 0.01 : 0.16}
         maxPolarAngle={Math.PI / 2.12}
         rotateSpeed={quality === "low" ? 0.52 : 0.62}
         zoomSpeed={quality === "low" ? 0.7 : 0.82}
