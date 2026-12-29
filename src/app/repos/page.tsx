@@ -1,10 +1,11 @@
 import { redirect } from "next/navigation";
-import { ArrowRight, Code2, Github, LogOut, ShieldCheck } from "lucide-react";
+import { ArrowRight, Code2, Github, ShieldCheck } from "lucide-react";
 import Image from "next/image";
 import { cookies } from "next/headers";
 import { currentUser } from "@/lib/session";
 import { GitHubReauthorizationRequired, reposFor, type Repo } from "@/lib/github";
 import RepoPicker from "@/features/repos/repo-picker";
+import ProfileMenu from "@/features/account/profile-menu";
 export default async function Repos() {
   const user = await currentUser();
   if (!user) redirect("/");
@@ -28,27 +29,7 @@ export default async function Repos() {
           Clash of Codex
         </a>
         <span className="topbar-spacer" />
-        <div className="account-chip">
-          <span className="account-login">{user.login}</span>
-          <span className="account-avatar-wrap">
-            <Image
-              className="account-avatar"
-              src={user.avatar_url}
-              alt={`${user.login} GitHub profile`}
-              width={40}
-              height={40}
-              unoptimized
-            />
-            <span className="account-avatar-status" aria-hidden="true" />
-          </span>
-        </div>
-        <form className="account-logout-form" action="/api/auth/logout" method="post">
-          <input type="hidden" name="csrf" value={csrf} />
-          <button className="account-logout" type="submit" aria-label="Log out of Clash of Codex" title="Log out">
-            <LogOut size={17} />
-            <span>Sign out</span>
-          </button>
-        </form>
+        <ProfileMenu user={{ login: user.login, name: user.name, avatar_url: user.avatar_url }} csrfToken={csrf} />
       </header>
       <div className="page">
         <div className="page-head">
