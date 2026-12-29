@@ -16,7 +16,7 @@
 .coc-profile-popover-head>span{display:flex;min-width:0;flex:1;flex-direction:column;gap:3px}
 .coc-profile-popover-head strong{overflow:hidden;color:var(--coc-cream);font:400 15px var(--font-lilita),sans-serif;text-overflow:ellipsis;white-space:nowrap}
 .coc-profile-popover-head small{color:var(--coc-sky-light);font:8px var(--font-jetbrains-mono),monospace}
-.coc-profile-popover-head em{display:flex;align-items:center;gap:5px;color:#A9E2B1;font:800 7px var(--font-manrope),sans-serif;font-style:normal}
+.coc-profile-popover-head em{display:flex;align-items:center;gap:5px;color:var(--coc-emerald-soft);font:800 7px var(--font-manrope),sans-serif;font-style:normal}
 .coc-profile-popover-head em i{width:6px;height:6px;border-radius:50%;background:var(--coc-emerald);box-shadow:0 0 8px var(--coc-emerald)}
 .coc-profile-popover-head>button{width:28px;height:28px;display:grid;place-items:center;border:1px solid rgba(255,248,232,.15);border-radius:8px;background:rgba(255,248,232,.07);color:var(--coc-cream);cursor:pointer}
 .coc-profile-links{display:grid;gap:3px;padding:8px}
@@ -26,7 +26,7 @@
 .coc-profile-links strong{color:var(--coc-cream);font-size:9px;font-weight:900}
 .coc-profile-links small{color:rgba(255,248,232,.63);font-size:7px}
 .coc-profile-popover form{padding:8px;border-top:1px solid rgba(255,248,232,.14)}
-.coc-profile-logout{width:100%;min-height:39px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid rgba(217,74,58,.4);border-radius:9px;background:rgba(217,74,58,.1);color:#FFB2A6;font-size:9px;font-weight:1000;cursor:pointer;transition:background 140ms ease}
+.coc-profile-logout{width:100%;min-height:39px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid rgba(217,74,58,.4);border-radius:9px;background:rgba(217,74,58,.1);color:var(--coc-alert-soft);font-size:9px;font-weight:1000;cursor:pointer;transition:background 140ms ease}
 .coc-profile-logout:hover{background:rgba(217,74,58,.2)}
 @media(max-width:620px){.coc-profile-trigger{min-height:42px;gap:6px;padding-right:8px}.coc-profile-avatar{width:32px;height:32px}.coc-profile-trigger-copy{display:none}.coc-profile-chevron{width:13px}}
 @media(prefers-reduced-motion:reduce){.coc-profile-popover{animation:none}.coc-profile-trigger,.coc-profile-chevron{transition:none}}
