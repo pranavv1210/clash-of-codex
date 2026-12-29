@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, ArrowRight, CheckCircle2, Github, LockKeyhole, ShieldCheck } from "lucide-react";
 import { currentUser } from "@/lib/session";
@@ -34,13 +35,13 @@ export default async function ConnectGithubPage() {
             <div><LockKeyhole size={15}/><span><strong>Protected default branch</strong><small>Mission execution uses reviewable branches and pull requests.</small></span></div>
           </div>
           <div className="coc-connect-actions">
-            <a className="coc-connect-primary" href="/repos">Choose Repository <ArrowRight size={17}/></a>
-            <a className="coc-connect-back" href="/intro"><ArrowLeft size={14}/> Back</a>
+            <Link className="coc-connect-primary" href="/repos">Choose Repository <ArrowRight size={17}/></Link>
+            <Link className="coc-connect-back" href="/intro"><ArrowLeft size={14}/> Back</Link>
           </div>
           <small className="coc-connect-security"><LockKeyhole size={12}/> OAuth credential encrypted at rest · Repository access remains under your GitHub account.</small>
         </div>
       </section>
-      <footer className="coc-connect-foot"><span>CLASH OF CODEX</span><span>REAL REPOSITORIES · REAL ENGINEERING DATA</span><a href="/privacy">Privacy &amp; Security</a></footer>
+      <footer className="coc-connect-foot"><span>CLASH OF CODEX</span><span>REAL REPOSITORIES · REAL ENGINEERING DATA</span><Link href="/privacy">Privacy &amp; Security</Link></footer>
     </main>
   );
 }
