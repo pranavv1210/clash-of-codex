@@ -72,7 +72,7 @@ export default function RepoPicker({ initial }: { initial: Repo[] }) {
         setBusyRepo("");
         return;
       }
-      router.push(`/city/${data.id}`);
+      router.push(`/city/${data.id}/setup`);
     } catch {
       setError("Could not reach Clash of Codex. Check your connection and try again.");
       setBusy(false);
