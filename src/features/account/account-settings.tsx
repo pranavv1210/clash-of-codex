@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, CheckCircle2, ChevronRight, CircleHelp, Github, KeyRound, LockKeyhole, Plus, RefreshCw, Settings, ShieldCheck, Trash2, X } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, ChevronRight, CircleHelp, Github, KeyRound, LockKeyhole, Plus, RefreshCw, Settings, ShieldCheck, Trash2, X } from "lucide-react";
 import type { ProfileMenuUser } from "./profile-menu";
 import ProfileMenu from "./profile-menu";
 import "./account-settings.css";
