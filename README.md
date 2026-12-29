@@ -131,17 +131,18 @@ The kingdom workspace includes repository and mission views for:
 ## How a mission works
 
 ```mermaid
-flowchart TD
-    A["Connect GitHub repository"] --> B["Scan branch and build kingdom"]
-    B --> C["Create engineering mission"]
-    C --> D["Architect reads bounded repository context"]
-    D --> E["Structured plan and affected files"]
-    E --> F["User reviews and approves"]
-    F --> G["Builder generates approved file changes"]
-    G --> H["Create mission branch and commit"]
-    H --> I["Open GitHub pull request"]
-    I --> J["GitHub CI and human review"]
-    J --> K["User decides whether to merge"]
+graph TD
+    Repo[GitHub repository] --> Scan[Scan repository branch]
+    Scan --> Kingdom[Build 3D kingdom]
+    Kingdom --> Mission[Create engineering mission]
+    Mission --> Architect[Architect reads repository context]
+    Architect --> Plan[Generate structured plan]
+    Plan --> Review[User reviews and approves]
+    Review --> Builder[Builder generates code changes]
+    Builder --> Branch[Create mission branch and commit]
+    Branch --> PullRequest[Open GitHub pull request]
+    PullRequest --> Checks[GitHub CI and human review]
+    Checks --> Merge[User decides whether to merge]
 ```
 
 ## Technology stack
@@ -161,23 +162,23 @@ flowchart TD
 ## Architecture
 
 ```mermaid
-flowchart TB
-    U["User browser"] --> APP["Next.js application"]
-    APP --> AUTH["OAuth and session layer"]
-    APP --> REPO["Repository scanning and world data"]
-    APP --> MISSION["Mission orchestration"]
-    APP --> VAULT["Encrypted provider vault"]
-    AUTH <--> GH["GitHub OAuth"]
-    REPO <--> GHAPI["GitHub REST and Git Data APIs"]
-    MISSION <--> GHAPI
-    MISSION <--> AI["Configured AI provider"]
-    APP <--> DB[("PostgreSQL / Supabase")]
-    AUTH <--> DB
-    REPO <--> DB
-    MISSION <--> DB
-    VAULT <--> DB
-    RUNNER["Local runner"] --> PRESENCE["Pairing and heartbeat API"]
-    PRESENCE <--> DB
+graph TD
+    Browser[User browser] --> App[Next.js application]
+    App --> Auth[OAuth and session layer]
+    App --> Repo[Repository scanning and world data]
+    App --> Mission[Mission orchestration]
+    App --> Vault[Encrypted provider vault]
+    Auth --> GitHubOAuth[GitHub OAuth]
+    Repo --> GitHubAPI[GitHub REST and Git Data APIs]
+    Mission --> GitHubAPI
+    Mission --> AI[Configured AI provider]
+    App --> Database[(PostgreSQL database)]
+    Auth --> Database
+    Repo --> Database
+    Mission --> Database
+    Vault --> Database
+    Runner[Local runner] --> Presence[Pairing and heartbeat API]
+    Presence --> Database
 ```
 
 The Next.js server is the trust boundary for GitHub credentials, provider keys, database access, mission planning, and GitHub writes. The browser receives application data and UI state—not raw stored secrets.
