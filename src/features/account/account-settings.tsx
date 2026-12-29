@@ -149,7 +149,7 @@ export default function AccountSettings({ user, csrfToken }: { user: ProfileMenu
             <div className="coc-settings-section-title"><span>AI CONNECTIONS</span><h2>API Keys &amp; Providers</h2><p>Connect the models your AI workers can use. Keys are encrypted before storage and are never returned to the browser.</p></div>
             <div className="coc-settings-security-note"><LockKeyhole size={17}/><span><strong>Encrypted provider vault</strong><small>Only provider name, type and connection metadata are shown after saving. Your raw API keys are never displayed or logged by this page.</small></span></div>
             <form className="coc-settings-provider-form" onSubmit={saveProvider}>
-              <div className="coc-settings-form-heading"><span><Plus size={16}/></span><div><strong>Add an AI provider</strong><small>Register a new key for your kingdom's agent workforce.</small></div></div>
+              <div className="coc-settings-form-heading"><span><Plus size={16}/></span><div><strong>Add an AI provider</strong><small>Register a new key for your kingdom&apos;s agent workforce.</small></div></div>
               <div className="coc-settings-form-grid">
                 <label>Provider type<select value={providerType} onChange={(event) => setProviderType(event.target.value as Provider["provider_type"])}><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option><option value="openai_compatible">OpenAI-compatible</option></select></label>
                 <label>Connection name<input value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Personal OpenAI" maxLength={80} required/></label>
