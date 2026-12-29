@@ -876,3 +876,35 @@
  .city-experience .city-world-nav>a span,.city-experience .city-world-nav>button:not(.city-nav-toggle) span{display:none!important}
  .city-experience .city-nav-toggle{flex:0 0 36px}
 }
+
+/* Spatial map controls — Stitch camera views and label visibility. */
+.city-experience .city-camera-toolbar{
+  position:absolute;z-index:9;top:10px;left:50%;display:flex;max-width:calc(100% - 34px);flex-direction:column;align-items:center;gap:5px;
+  padding:6px;border:2px solid var(--coc-outline);border-bottom-width:4px;border-radius:11px;
+  background:rgba(36,57,84,.92);box-shadow:0 4px 0 rgba(52,40,31,.42),0 10px 22px rgba(15,28,42,.18);
+  transform:translateX(-50%);backdrop-filter:blur(9px)
+}
+.city-experience .city-camera-label-toggle,.city-experience .city-camera-presets{display:flex;align-items:center;justify-content:center;gap:4px;max-width:100%}
+.city-experience .city-camera-label-toggle button,.city-experience .city-camera-presets button{
+  min-height:27px;padding:0 9px;border:1px solid rgba(255,248,232,.17);border-radius:7px;
+  background:rgba(255,248,232,.07);color:rgba(255,248,232,.86);
+  font:900 7px var(--font-manrope),sans-serif;white-space:nowrap;cursor:pointer;
+  transition:background 140ms ease,border-color 140ms ease,transform 140ms ease
+}
+.city-experience .city-camera-label-toggle button:hover,.city-experience .city-camera-presets button:hover{border-color:var(--coc-gold);transform:translateY(-1px)}
+.city-experience .city-camera-label-toggle button.active,.city-experience .city-camera-presets button.active{
+  border-color:var(--coc-outline);background:linear-gradient(180deg,var(--coc-gold-light),var(--coc-gold));color:var(--coc-ink);box-shadow:0 2px 0 rgba(0,0,0,.18)
+}
+.city-experience .city-camera-label-toggle{padding-bottom:5px;border-bottom:1px solid rgba(255,248,232,.15)}
+.city-experience .city-camera-presets{overflow-x:auto;scrollbar-width:none}
+.city-experience .city-camera-presets::-webkit-scrollbar{display:none}
+@media(max-width:1000px){
+ .city-experience .city-camera-toolbar{top:9px;left:auto;right:10px;max-width:calc(100% - 84px);transform:none}
+ .city-experience .city-camera-presets{justify-content:flex-start}
+}
+@media(max-width:760px){
+ .city-experience .city-camera-toolbar{top:7px;right:7px;left:7px;max-width:none;align-items:stretch;padding:5px}
+ .city-experience .city-camera-label-toggle button,.city-experience .city-camera-presets button{min-height:25px;padding:0 7px;font-size:6.5px}
+ .city-experience .city-camera-label-toggle,.city-experience .city-camera-presets{justify-content:flex-start}
+}
+@media(prefers-reduced-motion:reduce){.city-experience .city-camera-label-toggle button,.city-experience .city-camera-presets button{transition:none}}
