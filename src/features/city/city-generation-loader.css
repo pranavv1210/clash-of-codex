@@ -1,6 +1,6 @@
 .coc-cloud-generation{background:var(--coc-rail-navy-deep);color:var(--coc-cream)}
 .coc-cloud-generation .city-gen-cloudscape{position:absolute;inset:0;overflow:hidden;background:linear-gradient(180deg,rgba(18,39,58,.15),rgba(38,65,63,.15) 44%,rgba(16,37,42,.5))}
-.coc-cloud-generation .city-gen-kingdom-backdrop{position:absolute;inset:0;background:linear-gradient(180deg,rgba(23,43,61,.08),rgba(28,57,50,.2) 52%,rgba(17,37,39,.62)),url("/stitch/kingdom-castle.webp") center 56%/cover no-repeat;filter:saturate(.86);transform:scale(1.035);animation:city-gen-castle-breathe 18s ease-in-out infinite alternate}
+.coc-cloud-generation .city-gen-kingdom-backdrop{position:absolute;inset:0;background:linear-gradient(180deg,rgba(23,43,61,.08),rgba(28,57,50,.2) 52%,rgba(17,37,39,.62)),url("/stitch/kingdom-hero.webp") center 56%/cover no-repeat;filter:saturate(.86);transform:scale(1.035);animation:city-gen-castle-breathe 18s ease-in-out infinite alternate}
 .coc-cloud-generation .city-gen-sun-glow{position:absolute;top:8%;left:50%;width:min(62vw,760px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,231,169,.64),rgba(255,231,169,.16) 42%,transparent 70%);filter:blur(8px);transform:translateX(-50%)}
 .coc-cloud-generation .city-gen-cloud-curtain{position:absolute;z-index:2;top:-18%;bottom:-18%;width:66%;filter:drop-shadow(0 12px 24px rgba(20,41,55,.16))}
 .coc-cloud-generation .city-gen-cloud-curtain-left{left:-12%;animation:city-gen-cloud-drift-left 7.5s ease-in-out infinite alternate}
