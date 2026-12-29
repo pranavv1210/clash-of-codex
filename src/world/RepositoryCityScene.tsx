@@ -1,9 +1,10 @@
 "use client";
 
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useThree } from "@react-three/fiber";
 import { AdaptiveDpr, Html, OrbitControls } from "@react-three/drei";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
+import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import type { RepositoryCity } from "@/lib/github";
 import { Building } from "./buildings/BuildingFactory";
 import { KingdomLandmarks, KINGDOM_BUILDING_LAYOUT, type KingdomBuildingId } from "./KingdomLandmarks";
@@ -26,6 +27,7 @@ import {
 } from "./repository-city-model";
 
 type District = RepositoryCity["districts"][number];
+export type KingdomCameraPreset = "three-quarter" | "isometric" | "keep" | "building" | "character" | "top-down";
 type CityFile = RepositoryCity["files"][number];
 type WorldAgent = { id: string; role: string; display_name: string; enabled: boolean; configuration_status: string; activity_status?: "working" | "available" | "needs_setup" | "disabled"; current_mission_title?: string | null };
 
@@ -81,6 +83,7 @@ function DistrictIsland({
   onDistrict,
   onFile,
   quality,
+  labelsVisible,
 }: {
   district: District;
   city: RepositoryCity;
@@ -88,6 +91,7 @@ function DistrictIsland({
   onDistrict: (name: string) => void;
   onFile: (path: string, district: string) => void;
   quality: QualityTier;
+  labelsVisible: boolean;
 }) {
   const files = useMemo(
     () => filesForDistrict(city.files, district.name),
@@ -138,20 +142,22 @@ function DistrictIsland({
         <cylinderGeometry args={[islandRadius * 0.72, islandRadius * 0.72, 0.12, 28]} />
         <meshStandardMaterial color={worldPalette.paving} roughness={0.94} />
       </mesh>
-      <Html position={[0, size === "HQ" ? 18.5 : 15.3, 0]} center>
-        <button
-          className={"repo-city-label " + (index === 0 ? "repo-city-label-main" : "")}
-          type="button"
-          aria-label={"Inspect " + district.name + ", " + district.files + " files"}
-          onClick={(event) => {
-            event.stopPropagation();
-            onDistrict(district.name);
-          }}
-        >
-          <strong>{district.name}</strong>
-          <span>{files.length} featured · {district.files.toLocaleString()} files</span>
-        </button>
-      </Html>
+      {labelsVisible && (
+        <Html position={[0, size === "HQ" ? 18.5 : 15.3, 0]} center>
+          <button
+            className={"repo-city-label " + (index === 0 ? "repo-city-label-main" : "")}
+            type="button"
+            aria-label={"Inspect " + district.name + ", " + district.files + " files"}
+            onClick={(event) => {
+              event.stopPropagation();
+              onDistrict(district.name);
+            }}
+          >
+            <strong>{district.name}</strong>
+            <span>{files.length} featured · {district.files.toLocaleString()} files</span>
+          </button>
+        </Html>
+      )}
     </group>
   );
 }
