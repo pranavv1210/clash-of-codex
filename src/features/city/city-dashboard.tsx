@@ -57,6 +57,7 @@ const RepositoryCityScene = dynamic(
 
 type HudPanel = "districts" | "intel" | null;
 type WorldSelection = { kind: "district"; name: string } | { kind: "file"; path: string; district: string } | null;
+type WorldCameraPreset = "three-quarter" | "isometric" | "keep" | "building" | "character" | "top-down";
 type MissionPlan = { summary: string; steps: Array<{ title: string; description: string; role: string }>; affectedFiles: string[]; risks: string[]; approvalRequired: boolean };
 type MissionRecord = { id: string; title: string; description: string; status: string; priority: string; execution_mode: string; created_at: string; plan?: MissionPlan | null; execution_branch?: string | null; pull_request_url?: string | null; pull_request_number?: number | null };
 type MissionCheckState = { summary: { state: string; total: number; completed: number; failures: number; pending: number }; checks: Array<{ id: number; name: string; status: string; conclusion: string | null; url: string | null }> };
@@ -144,6 +145,8 @@ export default function CityDashboard({
   const [worldSelection, setWorldSelection] = useState<WorldSelection>(null);
   const [worldSceneReady, setWorldSceneReady] = useState(false);
   const [cloudRevealVisible, setCloudRevealVisible] = useState(true);
+  const [cameraPreset, setCameraPreset] = useState<WorldCameraPreset>("three-quarter");
+  const [labelsVisible, setLabelsVisible] = useState(true);
 
   const files = useMemo(() => {
     if (!city) return [];
@@ -166,6 +169,8 @@ export default function CityDashboard({
     setCloudRevealVisible(true);
     setWorldSelection(null);
     setNavExpanded(false);
+    setCameraPreset("three-quarter");
+    setLabelsVisible(true);
   }, [city?.id]);
 
   const markWorldReady = useCallback(() => setWorldSceneReady(true), []);
@@ -788,6 +793,24 @@ export default function CityDashboard({
 
         <section className="city-world-panel city-world-fullscreen" aria-label="Interactive repository city">
           <div className="city-world">
+            <div className="city-camera-toolbar" aria-label="Kingdom camera controls">
+              <div className="city-camera-label-toggle">
+                <button type="button" className={labelsVisible ? "active" : ""} aria-pressed={labelsVisible} onClick={() => setLabelsVisible(true)}>Labelled Map</button>
+                <button type="button" className={!labelsVisible ? "active" : ""} aria-pressed={!labelsVisible} onClick={() => setLabelsVisible(false)}>Game-Only</button>
+              </div>
+              <div className="city-camera-presets" aria-label="Camera view">
+                {([
+                  ["three-quarter", "3/4 Game View"],
+                  ["isometric", "Isometric Full"],
+                  ["keep", "Codex Keep"],
+                  ["building", "Building Close"],
+                  ["character", "Character"],
+                  ["top-down", "Top-Down"],
+                ] as const).map(([value, label]) => (
+                  <button type="button" key={value} className={cameraPreset === value ? "active" : ""} aria-pressed={cameraPreset === value} onClick={() => setCameraPreset(value)}>{label}</button>
+                ))}
+              </div>
+            </div>
             <div className="city-three-world">
               <RepositoryCityScene
                 key={city.id}
@@ -798,6 +821,8 @@ export default function CityDashboard({
                 onAgent={(id) => { setWorldSelection(null); setSelectedAgentId(id); openDrawer("agents"); }}
                 onBuilding={(id) => { const panels = { keep: "headquarters", barracks: "agents", forge: "codeForge", arena: "checks", dock: "deployments", vault: "providers", board: "missions" } as const; if (id === "academy") { closeAllDrawers(); setHudPanel("intel"); } else openDrawer(panels[id]); }}
                 onReady={markWorldReady}
+                cameraPreset={cameraPreset}
+                labelsVisible={labelsVisible}
               />
             </div>
             <div className="city-world-caption">
