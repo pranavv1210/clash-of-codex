@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 import { redirect } from "next/navigation";
 import { ArrowLeft, ArrowRight, CheckCircle2, Github, LockKeyhole, ShieldCheck } from "lucide-react";
@@ -9,7 +10,7 @@ export default async function ConnectGithubPage() {
   return (
     <main className="coc-connect">
       <header className="coc-connect-top">
-        <a className="coc-auth-brand" href="/"><span className="coc-auth-mark"><ShieldCheck size={18}/></span> CLASH <b>OF CODEX</b></a>
+        <Link className="coc-auth-brand" href="/"><span className="coc-auth-mark"><ShieldCheck size={18}/></span> CLASH <b>OF CODEX</b></Link>
         <span className="coc-connect-step">STEP 1 OF 3 · ROYAL ALLIANCE</span>
       </header>
       <section className="coc-connect-card">
