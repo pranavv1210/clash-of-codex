@@ -1,3 +1,12 @@
+export class GitHubReauthorizationRequired extends Error {
+  readonly code = "GITHUB_REAUTH_REQUIRED";
+
+  constructor() {
+    super("Your GitHub access token was rejected. Reconnect GitHub to refresh your account authorization.");
+    this.name = "GitHubReauthorizationRequired";
+  }
+}
+
 import { Octokit } from "octokit";
 import { decrypt } from "./crypto";
 import { db, userQuery } from "./db";
@@ -26,13 +35,30 @@ export async function reposFor(userId: string, page = 1) {
     process.env.SESSION_SECRET!,
   );
   const api = new Octokit({ auth: token });
-  const response = await api.paginate(api.rest.repos.listForAuthenticatedUser, {
-    per_page: 100,
-    page,
-    sort: "pushed",
-    direction: "desc",
-    affiliation: "owner,collaborator,organization_member",
-  });
+  let response;
+  try {
+    response = await api.paginate(api.rest.repos.listForAuthenticatedUser, {
+      per_page: 100,
+      page,
+      sort: "pushed",
+      direction: "desc",
+      affiliation: "owner,collaborator,organization_member",
+    });
+  } catch (error) {
+    const status =
+      typeof error === "object" && error !== null && "status" in error
+        ? Number((error as { status?: unknown }).status)
+        : 0;
+    if (status === 401) {
+      throw new GitHubReauthorizationRequired();
+    }
+    if (status === 403) {
+      throw new Error(
+        "GitHub temporarily denied repository access. Check your GitHub organization access or API rate limit, then retry.",
+      );
+    }
+    throw error;
+  }
   return response.map((r) => ({
     id: r.id,
     fullName: r.full_name,
