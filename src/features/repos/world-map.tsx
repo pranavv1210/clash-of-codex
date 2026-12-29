@@ -44,6 +44,7 @@ export default function WorldMap({ ruler, repositories, initialError = "" }: { r
       <header className="world-map-topbar">
         <Link className="world-map-brand" href="/"><span><Castle size={19}/></span> CLASH <b>OF CODEX</b></Link>
         <div className="world-map-ruler"><Image src={ruler.avatar_url} alt={ruler.login + " GitHub avatar"} width={34} height={34} unoptimized/><strong>{ruler.login}</strong><span className="world-map-online"/></div>
+        <Link className="world-map-back" href="/alliance">Alliance Hall <ShieldCheck size={14}/></Link>
         <a className="world-map-back" href="/repos">Repository selection <ArrowRight size={14}/></a>
       </header>
       <section className="world-map-hero">
