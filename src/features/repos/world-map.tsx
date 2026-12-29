@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowRight, Castle, Cloud, GitBranch, LockKeyhole, Plus, Search, ShieldCheck, Sparkles } from "lucide-react";
 import type { Repo } from "@/lib/github";
 
@@ -41,7 +42,7 @@ export default function WorldMap({ ruler, repositories, initialError = "" }: { r
   return (
     <main className="world-map-shell">
       <header className="world-map-topbar">
-        <a className="world-map-brand" href="/"><span><Castle size={19}/></span> CLASH <b>OF CODEX</b></a>
+        <Link className="world-map-brand" href="/"><span><Castle size={19}/></span> CLASH <b>OF CODEX</b></Link>
         <div className="world-map-ruler"><Image src={ruler.avatar_url} alt={ruler.login + " GitHub avatar"} width={34} height={34} unoptimized/><strong>{ruler.login}</strong><span className="world-map-online"/></div>
         <a className="world-map-back" href="/repos">Repository selection <ArrowRight size={14}/></a>
       </header>
