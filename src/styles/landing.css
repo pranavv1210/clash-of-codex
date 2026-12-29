@@ -230,3 +230,100 @@ html:has(.cc-landing){scroll-behavior:smooth;scroll-padding-top:72px}
  .cc-nav-github{display:none}
  .cc-nav .cc-button-small{min-height:36px;padding:0 12px;font-size:11px}
 }
+
+
+/* === Stitch production pass: non-sticky landing, visible world art, clear game typography === */
+.cc-nav{
+  position:relative!important;
+  top:auto!important;
+  z-index:20;
+  backdrop-filter:none;
+}
+.cc-scroll-progress{display:none!important}
+.cc-landing .cc-hero{scroll-margin-top:24px}
+.cc-landing .cc-city-art-live{
+  position:relative;
+  background:
+    linear-gradient(180deg,rgba(24,49,68,.08),rgba(26,51,48,.18)),
+    url("/stitch/kingdom-hero.webp") center 48%/cover no-repeat,
+    linear-gradient(180deg,#9BD4F0,#D7E9C3 70%,#75B94B);
+}
+.cc-landing .cc-city-art-live canvas{position:absolute!important;inset:0;z-index:1}
+.cc-landing .cc-city-art-live .cc-art-vignette{z-index:2}
+.cc-landing .cc-city-art-live .cc-art-label{z-index:3}
+.cc-landing .cc-district-scene{
+  background:
+    linear-gradient(180deg,rgba(29,53,70,.02),rgba(23,43,48,.18)),
+    url("/stitch/kingdom-hero.webp") center 48%/cover no-repeat;
+}
+.cc-landing .cc-intel-world{
+  background:
+    linear-gradient(180deg,rgba(14,29,43,.08),rgba(14,29,43,.46)),
+    url("/stitch/kingdom-hero.webp") center 57%/cover no-repeat;
+  filter:saturate(.96);
+}
+.cc-landing .cc-steps article{
+  color:#FFF8E8;
+  background:linear-gradient(145deg,#263C58,#1D3049);
+  border:2px solid #E6AE3F;
+  border-bottom-width:4px;
+  box-shadow:0 4px 0 rgba(52,40,31,.36);
+}
+.cc-landing .cc-steps h3{color:#FFE39A!important;text-shadow:0 1px 0 rgba(0,0,0,.18)}
+.cc-landing .cc-steps p{color:#F0EBDD!important}
+.cc-landing .cc-steps article>code{color:#9BD4F0!important}
+.cc-landing .cc-step-icon{background:#243954;border:2px solid #E6AE3F;color:#FFE39A}
+.cc-landing .cc-district-card{background:#26364B;color:#FFF8E8}
+.cc-landing .cc-district-card h3{color:#FFE39A!important}
+.cc-landing .cc-district-card>p{color:#F0EBDD!important}
+.cc-landing .cc-district-meta span,.cc-landing .cc-district-data span{color:#D6DFE5!important}
+.cc-landing .cc-district-data code{color:#9BD4F0!important}
+.cc-landing .cc-intel-copy li{color:#243954!important}
+.cc-landing .cc-intel-copy li svg{color:#8856C7}
+.cc-landing .cc-visual-caption{color:#4F5D57}
+.cc-landing .cc-caption-mono{color:#5A6D67}
+.cc-landing .cc-nav{box-shadow:0 3px 0 rgba(154,96,53,.42)}
+.cc-landing .cc-nav nav a,.cc-landing .cc-nav-github{color:#FFF8E8}
+.cc-landing .cc-nav nav a:hover,.cc-landing .cc-nav-github:hover{color:#FFE39A}
+.cc-landing .cc-nav .cc-button-primary{color:#34281F!important}
+.cc-landing .cc-nav .cc-brand{color:#FFF8E8}
+.cc-landing .cc-brand-mark{background:#F5B934;border:2px solid #34281F;color:#243954}
+.coc-auth .coc-auth-backdrop{
+  background:
+    linear-gradient(90deg,rgba(18,39,58,.58),rgba(18,39,58,.22) 46%,rgba(14,29,43,.72)),
+    linear-gradient(180deg,rgba(14,28,41,.16),rgba(9,23,31,.42)),
+    url("/stitch/kingdom-hero.webp") center 52%/cover no-repeat;
+  filter:saturate(.96);
+}
+.coc-auth .coc-auth-card{
+  background:linear-gradient(155deg,rgba(255,248,232,.97),rgba(245,232,199,.98));
+  box-shadow:0 8px 0 rgba(52,40,31,.82),0 28px 70px rgba(9,23,31,.42);
+}
+.coc-auth .coc-auth-card h1{color:#243954}
+.coc-auth .coc-auth-lead{color:#5A4636}
+.coc-auth .coc-auth-permissions{background:rgba(255,248,232,.72);border-color:rgba(52,40,31,.2)}
+.coc-auth .coc-auth-permissions strong{color:#243954}
+.coc-auth .coc-auth-permissions small{color:#5A4636}
+.coc-auth .coc-auth-note{color:#5A4636}
+.coc-auth .coc-auth-github{border:2px solid #34281F;border-bottom-width:5px;background:linear-gradient(180deg,#FFE39A,#F5B934);color:#34281F}
+.coc-auth .coc-auth-github:hover{background:#FFE39A;color:#34281F}
+.coc-auth .coc-auth-card-crest{background:linear-gradient(145deg,#FFE39A,#F5B934);border:2px solid #34281F;color:#243954}
+.coc-auth .coc-auth-eyebrow{color:#75472D}
+.coc-auth .coc-auth-permissions>div>svg{color:#357A38}
+.coc-auth .coc-auth-foot span{color:#FFE39A}
+.coc-auth .coc-auth-brand{color:#FFF8E8}
+.coc-auth .coc-auth-brand b{color:#FFE39A}
+.coc-auth .coc-auth-top a{color:#FFF8E8}
+.coc-auth .coc-auth-top a:hover{color:#FFE39A}
+@media(max-width:700px){
+ .cc-landing .cc-nav{position:relative!important;top:auto!important;height:58px;gap:8px;padding-inline:12px}
+ .cc-landing .cc-nav nav{display:none}
+ .cc-landing .cc-hero{grid-template-columns:1fr;gap:28px}
+ .cc-landing .cc-city-art-live{height:370px}
+ .cc-landing .cc-art-label{left:10px;right:10px;bottom:10px;padding:9px 10px}
+ .cc-landing .cc-art-label>span:last-child{font-size:8px}
+ .coc-auth .coc-auth-card{margin:16px auto 28px}
+}
+@media(prefers-reduced-motion:reduce){
+ .cc-nav,.cc-landing .cc-button,.cc-landing .cc-reveal{transition:none!important}
+}
