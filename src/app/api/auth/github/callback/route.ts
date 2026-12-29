@@ -39,7 +39,7 @@ export async function GET(req: NextRequest) {
         token_type?: string;
         scope?: string;
       };
-    if (!token.access_token) throw new Error("exchange");
+    if (!tokenRes.ok || !token.access_token) throw new Error("exchange");
     const profileRes = await fetch("https://api.github.com/user", {
         headers: {
           Authorization: `Bearer ${token.access_token}`,
@@ -52,6 +52,7 @@ export async function GET(req: NextRequest) {
         name: string | null;
         avatar_url: string;
       };
+    if (!profileRes.ok || !profile.id || !profile.login) throw new Error("profile");
     const client = await db().connect();
     let userId: string;
     try {
