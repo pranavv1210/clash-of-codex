@@ -62,7 +62,7 @@ export default function LandingExperience() {
 
   const handlePerf = (sample: PerfSample) => setPerf(sample);
   const handleReady = () => setReady(true);
-  const camera: CameraPreset = "far";
+  const camera: CameraPreset = "mid";
 
   return (
     <main className="cc-landing">
@@ -103,7 +103,7 @@ export default function LandingExperience() {
           <div className="cc-city-art cc-city-art-live" data-ready={ready}>
             <WorldScene seed="clash-of-codex-showcase" night={false} tier={quality} preset={camera} wireframe={false} onPerf={handlePerf} onReady={handleReady}/>
             <div className="cc-art-vignette"/>
-            <div className="cc-art-label"><span className="cc-live-dot"/><code>src/engine/cityBuilder.ts</code><span>KINGDOM OVERVIEW · REPOSITORY WORLD</span></div>
+            <div className="cc-art-label"><span className="cc-live-dot"/><code>YOUR REPOSITORY</code><span>ILLUSTRATIVE · 3D KINGDOM PREVIEW</span></div>
             {!ready && <div className="cc-world-status"><span className="cc-loading-mark"/> Summoning the kingdom…</div>}
           </div>
           <div className="cc-visual-caption"><span className="cc-live-dot"/> YOUR REPOSITORY, REIMAGINED <span className="cc-caption-mono">{perf ? perf.fps + " FPS · LIVE WORLD PREVIEW" : "LIVE WORLD PREVIEW"}</span></div>
@@ -133,7 +133,7 @@ export default function LandingExperience() {
         <div className="cc-district-showcase">
           <Reveal className="cc-district-image">
             <div className="cc-district-scene" role="img" aria-label={selectedDistrict.title + " fantasy district artwork"}/>
-            <div className="cc-image-corner-tag"><span className="cc-live-dot"/><code>{selectedDistrict.path}</code><span>LIVE DISTRICT PREVIEW</span></div>
+            <div className="cc-image-corner-tag"><span className="cc-live-dot"/><code>{selectedDistrict.path}</code><span>DISTRICT ARCHETYPE PREVIEW</span></div>
           </Reveal>
           <Reveal className="cc-district-card">
             <div className="cc-district-meta"><code>{selectedDistrict.path}</code><span>DISTRICT ARCHETYPE</span></div>
