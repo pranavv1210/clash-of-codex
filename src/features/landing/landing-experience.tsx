@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
-  ArrowRight, ArrowUpRight, Blocks, CheckCircle2, Code2,
+  ArrowRight, ArrowUpRight, Blocks, CheckCircle2,
   Github, GitBranch, Layers3, LockKeyhole, Search, ShieldCheck,
   Sparkles, Workflow,
 } from "lucide-react";
