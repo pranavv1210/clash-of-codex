@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Crown, GitBranch, LockKeyhole, Plus, ShieldCheck, Sparkles, Users } from "lucide-react";
+import { ArrowLeft, ArrowRight, Castle, Crown, LockKeyhole, Plus, ShieldCheck, Sparkles, Users } from "lucide-react";
 import type { Repo } from "@/lib/github";
 
 type Ruler = { login: string; name: string | null; avatar_url: string };
