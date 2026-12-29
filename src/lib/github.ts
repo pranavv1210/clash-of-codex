@@ -1,3 +1,8 @@
+import { Octokit } from "octokit";
+import { decrypt } from "./crypto";
+import { db, userQuery } from "./db";
+import { extensionOf, isIgnoredRepoPath } from "./repo-scan";
+
 export class GitHubReauthorizationRequired extends Error {
   readonly code = "GITHUB_REAUTH_REQUIRED";
 
@@ -7,10 +12,6 @@ export class GitHubReauthorizationRequired extends Error {
   }
 }
 
-import { Octokit } from "octokit";
-import { decrypt } from "./crypto";
-import { db, userQuery } from "./db";
-import { extensionOf, isIgnoredRepoPath } from "./repo-scan";
 
 export type Repo = {
   id: number;
