@@ -227,22 +227,21 @@ function RepositoryWorld({
     } else if (cameraPreset === "building" && positions[0]) {
       target.set(positions[0][0], 3, positions[0][2]);
       position = new THREE.Vector3(target.x + 17, target.y + 14, target.z + 18);
-    } else if (cameraPreset === "character" && agents.length) {
-      const home = workerHomePosition(0, agents.length);
-      target.set(home[0], 1.1, home[2]);
+    } else if (cameraPreset === "character") {
+      target.set(15, 1.1, 0);
       position = new THREE.Vector3(target.x + 11, target.y + 8, target.z + 12);
     } else if (cameraPreset === "top-down") {
       target.set(0, 0, 0);
       position = new THREE.Vector3(0, distance * 1.9, 0.08);
     }
-    camera.up.set(0, 1, 0);
+    camera.up.set(0, cameraPreset === "top-down" ? 0 : 1, cameraPreset === "top-down" ? -1 : 0);
     camera.position.copy(position);
     camera.lookAt(target);
     if (controlsRef.current) {
       controlsRef.current.target.copy(target);
       controlsRef.current.update();
     }
-  }, [camera, cameraDistance, cameraPreset, positions, agents]);
+  }, [camera, cameraDistance, cameraPreset, positions]);
 
   return (
     <>
