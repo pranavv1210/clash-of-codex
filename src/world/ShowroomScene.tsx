@@ -122,7 +122,7 @@ export default function ShowroomScene(props: Props) {
       shadows={props.tier !== "low"}
       dpr={[1, q.dpr]}
       camera={{ position: [42, 34, 48], fov: 38, near: 0.1, far: 180 }}
-      gl={{ antialias: true, toneMapping: 3, outputColorSpace: "srgb" }}
+      gl={{ alpha: true, antialias: true, toneMapping: 3, outputColorSpace: "srgb" }}
       onCreated={({ gl }) => {
         const context = gl.getContext();
         const create = context.createFramebuffer.bind(context);
@@ -149,7 +149,7 @@ export default function ShowroomScene(props: Props) {
       }}
     >
       <Suspense fallback={null}>
-        <Sky night={props.night} />
+        <Sky night={props.night} transparentBackdrop />
         <Lighting night={props.night} tier={props.tier} />
         {islands.map((island, i) => (
           <group
