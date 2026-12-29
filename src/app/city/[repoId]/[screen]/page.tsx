@@ -28,7 +28,9 @@ export default async function KingdomChamber({
   const user = await currentUser();
   if (!user) redirect("/");
   const { repoId, screen } = await params;
-  if (!availableScreens.has(screen as Screen)) notFound();
+  const onboarding = screen === "setup";
+  const resolvedScreen = onboarding ? "resources" : screen;
+  if (!availableScreens.has(resolvedScreen as Screen)) notFound();
 
   let city = null;
   let error = "";
@@ -38,5 +40,5 @@ export default async function KingdomChamber({
     error = cause instanceof Error ? cause.message : "The repository could not be loaded.";
   }
   if (!city && !error) notFound();
-  return <KingdomScreen city={city} screen={screen as Screen} initialError={error} />;
+  return <KingdomScreen city={city} screen={resolvedScreen as Screen} initialError={error} onboarding={onboarding} />;
 }
