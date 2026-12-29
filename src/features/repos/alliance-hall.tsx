@@ -23,8 +23,8 @@ export default function AllianceHall({ ruler, repositories, initialError = "" }:
   const kingdomCount = repositories.length;
   const privateCount = repositories.filter((repo) => repo.private).length;
   const emblemStyle = useMemo(() => ({
-    "--alliance-emblem-base": emblem.material === "crimson" ? "#9C3B35" : "#9A6035",
-    "--alliance-emblem-trim": emblem.sigil === "forest" ? "#75B94B" : emblem.sigil === "magic" ? "#8856C7" : "#F5B934",
+    "--alliance-emblem-base": emblem.material === "crimson" ? "var(--coc-crimson)" : "var(--coc-warm-wood)",
+    "--alliance-emblem-trim": emblem.sigil === "forest" ? "var(--coc-grass)" : emblem.sigil === "magic" ? "var(--coc-purple)" : "var(--coc-gold)",
   } as React.CSSProperties), [emblem]);
   const update = <K extends keyof Emblem>(key: K, value: Emblem[K]) => {
     setEmblem((current) => ({ ...current, [key]: value }));

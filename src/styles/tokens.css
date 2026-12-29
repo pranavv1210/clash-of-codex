@@ -82,3 +82,12 @@
   --coc-dock-navy-highlight:#314F6F;
   --coc-sky-panel:#D5EAF7;
 }
+
+/* Extended Stitch palette colours used across the repository gate and alliance tools. */
+:root {
+  --coc-navy-deepest: #182B42;
+  --coc-muted-green: #5A5F54;
+  --coc-alert-text: #8D342A;
+  --coc-medal-gold: #D39A22;
+  --coc-crimson: #9C3B35;
+}
