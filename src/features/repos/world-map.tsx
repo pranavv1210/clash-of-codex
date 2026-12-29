@@ -6,11 +6,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Castle, Cloud, GitBranch, LockKeyhole, Plus, Search, ShieldCheck, Sparkles } from "lucide-react";
 import type { Repo } from "@/lib/github";
+import ProfileMenu from "@/features/account/profile-menu";
 
-type Ruler = { login: string; avatar_url: string };
+type Ruler = { login: string; name?: string | null; avatar_url: string };
 const csrf = () => typeof document === "undefined" ? "" : document.cookie.match(/(?:^|; )coc_csrf=([^;]+)/)?.[1] || "";
 
-export default function WorldMap({ ruler, repositories, initialError = "" }: { ruler: Ruler; repositories: Repo[]; initialError?: string }) {
+export default function WorldMap({ ruler, repositories, initialError = "", csrfToken }: { ruler: Ruler; repositories: Repo[]; initialError?: string; csrfToken: string }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState("");
@@ -43,7 +44,7 @@ export default function WorldMap({ ruler, repositories, initialError = "" }: { r
     <main className="world-map-shell">
       <header className="world-map-topbar">
         <Link className="world-map-brand" href="/"><span><Castle size={19}/></span> CLASH <b>OF CODEX</b></Link>
-        <div className="world-map-ruler"><Image src={ruler.avatar_url} alt={ruler.login + " GitHub avatar"} width={34} height={34} unoptimized/><strong>{ruler.login}</strong><span className="world-map-online"/></div>
+        <ProfileMenu user={ruler} csrfToken={csrfToken}/>
         <Link className="world-map-back" href="/alliance">Alliance Hall <ShieldCheck size={14}/></Link>
         <Link className="world-map-back" href="/repos">Repository selection <ArrowRight size={14}/></Link>
       </header>
