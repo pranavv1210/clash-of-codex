@@ -371,3 +371,8 @@
  .repo-access-shell .repo-reconnect-copy{padding:20px 16px}
 }
 @media(prefers-reduced-motion:reduce){.repo-access-shell .repo-reconnect-action{transition:none}}
+
+/* Repository artwork is a live GitHub Open Graph cover; the local kingdom image is its fallback. */
+.repo-picker-shell .repo-card-art[data-image="true"]{background-repeat:no-repeat;background-size:cover;background-position:center}
+.repo-picker-shell .repo-card-art[data-image="true"]:before{opacity:.08}
+.repo-picker-shell .repo-card-art[data-image="true"]:after{opacity:.08}
