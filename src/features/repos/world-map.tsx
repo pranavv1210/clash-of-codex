@@ -66,7 +66,7 @@ export default function WorldMap({ ruler, repositories, initialError = "", csrfT
         {error && <div className="world-map-error" role="alert"><span>{error}</span><Link href="/api/auth/github/start">Reconnect GitHub <ArrowRight size={13}/></Link></div>}
       </section>
       <section className="world-map-realms" aria-label="Connected repository kingdoms">
-        {realms.length ? realms.map((repo, index) => (
+        {realms.length ? realms.map((repo) => (
           <article className="world-map-realm" key={repo.id}>
             <div className="world-map-realm-art" style={{
               backgroundImage: `linear-gradient(180deg,rgba(18,35,53,.06),rgba(16,38,39,.58)),url("https://opengraph.githubassets.com/${repo.id}/${repo.owner}/${repo.name}"),url("/stitch/kingdom-hero.webp")`,
