@@ -1,0 +1,44 @@
+.world-map-shell{min-height:100svh;padding:0 clamp(14px,4vw,54px) 22px;background:linear-gradient(150deg,#D7E9C3,#F5E8C7 55%,#FFF0CB);color:#243954}
+.world-map-topbar{min-height:70px;display:flex;align-items:center;gap:22px;border-bottom:4px solid #9A6035;background:#243954;margin:0 calc(clamp(14px,4vw,54px)*-1);padding:10px clamp(14px,4vw,54px);color:#FFF8E8}
+.world-map-brand{display:flex;align-items:center;gap:7px;color:#FFF8E8;font:400 17px var(--font-lilita),sans-serif;text-decoration:none}
+.world-map-brand b{color:#FFE39A}.world-map-brand>span{width:38px;height:38px;display:grid;place-items:center;border:2px solid #34281F;border-radius:10px;background:#F5B934;color:#243954;box-shadow:0 3px 0 #34281F}
+.world-map-ruler{margin-left:auto;display:flex;align-items:center;gap:8px;padding:4px 10px 4px 5px;border:2px solid #E6AE3F;border-radius:99px;background:#263C58}
+.world-map-ruler img{border:2px solid #F5B934;border-radius:50%;object-fit:cover}.world-map-ruler strong{color:#FFF8E8;font-size:9px}.world-map-online{width:7px;height:7px;border-radius:50%;background:#35B96C;box-shadow:0 0 8px #35B96C}
+.world-map-back{display:inline-flex;align-items:center;gap:7px;color:#FFE39A;font-size:9px;font-weight:900;text-decoration:none}
+.world-map-hero{position:relative;display:grid;grid-template-columns:minmax(260px,.85fr) minmax(0,1.15fr);align-items:end;gap:22px;padding:28px 0 20px}
+.world-map-art{position:relative;grid-row:span 2;min-height:255px;overflow:hidden;border:3px solid #34281F;border-bottom-width:6px;border-radius:16px;background:#243954;box-shadow:0 5px 0 #34281F}
+.world-map-art img{object-fit:cover;object-position:center 48%}.world-map-art-overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(24,42,58,.03),rgba(20,43,43,.64))}
+.world-map-art-caption{position:absolute;left:14px;right:14px;bottom:13px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;color:#FFF8E8}
+.world-map-art-caption span{display:flex;align-items:center;gap:6px;font:900 7px var(--font-jetbrains-mono),monospace;letter-spacing:.1em}
+.world-map-art-caption strong{font:400 19px var(--font-lilita),sans-serif}
+.world-map-title{padding:5px 0}.world-map-eyebrow{display:flex;align-items:center;gap:6px;color:#75472D;font:900 8px var(--font-jetbrains-mono),monospace;letter-spacing:.14em}
+.world-map-title h1{margin:7px 0;color:#243954;font:400 clamp(31px,4vw,44px)/1 var(--font-lilita),sans-serif}
+.world-map-title p{max-width:620px;margin:0;color:#5A4636;font-size:11px;line-height:1.6}
+.world-map-tools{display:flex;align-items:center;gap:10px}
+.world-map-search{min-width:0;flex:1;height:42px;display:flex;align-items:center;gap:9px;padding:0 12px;border:2px solid rgba(117,71,45,.28);border-radius:9px;background:#FFF8E8;color:#75472D}
+.world-map-search input{width:100%;border:0;outline:0;background:transparent;color:#243954;font:10px var(--font-manrope),sans-serif}.world-map-search input::placeholder{color:#8E755C}
+.world-map-add{height:42px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 12px;border:2px solid #34281F;border-bottom-width:4px;border-radius:9px;background:linear-gradient(180deg,#FFE39A,#F5B934);color:#34281F;font-size:9px;font-weight:1000;text-decoration:none;white-space:nowrap}
+.world-map-error{grid-column:1/-1;margin:0;padding:10px 12px;border:1px solid rgba(217,74,58,.4);border-radius:9px;background:rgba(217,74,58,.08);color:#8D342A;font-size:10px}
+.world-map-realms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.world-map-realm{min-width:0;overflow:hidden;border:2px solid #34281F;border-bottom-width:5px;border-radius:14px;background:linear-gradient(155deg,#FFF8E8,#F5E8C7);box-shadow:0 4px 0 rgba(52,40,31,.3);transition:transform 160ms ease,box-shadow 160ms ease}
+.world-map-realm:hover{transform:translateY(-2px);box-shadow:0 6px 0 rgba(52,40,31,.32)}
+.world-map-realm-art{position:relative;height:130px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(180deg,rgba(18,35,53,.08),rgba(16,38,39,.6)),url("/stitch/kingdom-hero.webp") center/cover}
+.world-map-realm-art>span:first-child{position:absolute;z-index:2;top:10px;right:10px;display:flex;align-items:center;gap:5px;padding:5px 8px;border:1px solid #34281F;border-radius:99px;background:#35B96C;color:#24572D;font:900 7px var(--font-jetbrains-mono),monospace}
+.world-map-realm-art>span:first-child.is-private{background:#F5B934;color:#34281F}
+.world-map-realm-crest{width:54px;height:54px;display:grid;place-items:center;border:2px solid #FFE39A;border-radius:15px;background:rgba(36,57,84,.88);color:#FFE39A;box-shadow:0 3px 0 #34281F}
+.world-map-realm-art small{position:absolute;left:11px;bottom:9px;color:#FFF8E8;font:900 7px var(--font-jetbrains-mono),monospace;letter-spacing:.12em}
+.world-map-realm-body{display:flex;flex-direction:column;padding:12px}
+.world-map-realm-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.world-map-realm-head h2{overflow:hidden;margin:0;color:#243954;font:400 18px var(--font-lilita),sans-serif;text-overflow:ellipsis;white-space:nowrap}
+.world-map-realm-head>span{flex:none;color:#75472D;font:8px var(--font-jetbrains-mono),monospace}
+.world-map-realm-owner{margin:4px 0 0;color:#75472D;font-size:8px;font-weight:900}
+.world-map-realm-description{display:-webkit-box;min-height:42px;margin:8px 0;color:#5A4636;font-size:9px;line-height:1.5;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.world-map-realm-meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:7px;margin-top:auto;padding:8px 0;color:#6F5841;font:8px var(--font-jetbrains-mono),monospace}
+.world-map-realm-meta span{display:flex;align-items:center;gap:5px}
+.world-map-enter{min-height:38px;display:flex;align-items:center;justify-content:center;gap:8px;border:2px solid #34281F;border-bottom-width:4px;border-radius:8px;background:#357A38;color:#FFF8E8;font-size:9px;font-weight:1000;cursor:pointer}
+.world-map-enter:disabled{opacity:.6;cursor:wait}
+.world-map-empty{grid-column:1/-1;display:grid;justify-items:center;gap:8px;padding:38px 16px;border:2px dashed rgba(117,71,45,.32);border-radius:15px;color:#75472D;text-align:center}
+.world-map-empty strong{color:#243954;font:400 21px var(--font-lilita),sans-serif}.world-map-empty p{margin:0;color:#5A4636;font-size:10px}.world-map-empty a{color:#24572D;font-size:10px;font-weight:900}
+.world-map-foot{display:flex;justify-content:space-between;gap:12px;margin-top:24px;padding-top:14px;border-top:1px solid rgba(117,71,45,.24);color:#75472D;font:8px var(--font-jetbrains-mono),monospace}.world-map-foot a{color:#243954;text-decoration:none}
+@media(max-width:950px){.world-map-realms{grid-template-columns:repeat(2,minmax(0,1fr))}.world-map-hero{grid-template-columns:1fr 1fr}.world-map-art{min-height:220px}}
+@media(max-width:650px){.world-map-shell{padding-inline:12px}.world-map-topbar{margin-inline:-12px;padding-inline:12px;gap:8px}.world-map-brand{font-size:12px}.world-map-ruler{margin-left:auto}.world-map-ruler strong{display:none}.world-map-back{font-size:8px}.world-map-hero{grid-template-columns:1fr;gap:12px;padding-top:18px}.world-map-art{grid-row:auto;min-height:190px}.world-map-title{order:-1}.world-map-tools{flex-direction:column;align-items:stretch}.world-map-realms{grid-template-columns:1fr}.world-map-foot{flex-wrap:wrap;justify-content:center;text-align:center}}
