@@ -1,17 +1,23 @@
 import Link from "next/link";
 import Image from "next/image";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { ArrowLeft, ArrowRight, CheckCircle2, Github, LockKeyhole, ShieldCheck } from "lucide-react";
 import { currentUser } from "@/lib/session";
+import ProfileMenu from "@/features/account/profile-menu";
 
 export default async function ConnectGithubPage() {
   const user = await currentUser();
   if (!user) redirect("/auth/github");
+  const csrfToken = (await cookies()).get("coc_csrf")?.value || "";
   return (
     <main className="coc-connect">
       <header className="coc-connect-top">
         <Link className="coc-auth-brand" href="/"><span className="coc-auth-mark"><ShieldCheck size={18}/></span> CLASH <b>OF CODEX</b></Link>
-        <span className="coc-connect-step">STEP 1 OF 3 · ROYAL ALLIANCE</span>
+        <div className="coc-connect-top-actions">
+          <span className="coc-connect-step">STEP 1 OF 3 · ROYAL ALLIANCE</span>
+          <ProfileMenu user={{ login: user.login, name: user.name, avatar_url: user.avatar_url }} csrfToken={csrfToken}/>
+        </div>
       </header>
       <section className="coc-connect-card">
         <div className="coc-connect-art">
