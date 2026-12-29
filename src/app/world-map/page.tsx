@@ -1,12 +1,13 @@
 import { redirect } from "next/navigation";
 import WorldMap from "@/features/repos/world-map";
+import type { Repo } from "@/lib/github";
 import { GitHubReauthorizationRequired, reposFor } from "@/lib/github";
 import { currentUser } from "@/lib/session";
 
 export default async function WorldMapPage() {
   const user = await currentUser();
   if (!user) redirect("/auth/github");
-  let repositories = [];
+  let repositories: Repo[] = [];
   let error = "";
   try {
     repositories = await reposFor(user.id);
