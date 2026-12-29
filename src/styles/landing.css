@@ -292,7 +292,7 @@ html:has(.cc-landing){scroll-behavior:smooth;scroll-padding-top:72px}
   background:
     linear-gradient(90deg,rgba(18,39,58,.58),rgba(18,39,58,.22) 46%,rgba(14,29,43,.72)),
     linear-gradient(180deg,rgba(14,28,41,.16),rgba(9,23,31,.42)),
-    url("/stitch/kingdom-hero.webp") center 52%/cover no-repeat;
+    url("/stitch/kingdom-alliance.webp") center 52%/cover no-repeat;
   filter:saturate(.96);
 }
 .coc-auth .coc-auth-card{
