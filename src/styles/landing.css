@@ -380,3 +380,33 @@ html:has(.cc-landing){scroll-behavior:smooth;scroll-padding-top:72px}
 .coc-connect-foot{display:flex;justify-content:space-between;gap:15px;padding:14px 0;color:#75472D;font:8px var(--font-jetbrains-mono),monospace}
 .coc-connect-foot a{color:#243954;text-decoration:none}
 @media(max-width:760px){.coc-connect{gap:8px}.coc-connect-card{grid-template-columns:1fr;min-height:0}.coc-connect-art{min-height:230px}.coc-connect-copy{padding:21px 17px}.coc-connect-foot{flex-wrap:wrap;justify-content:center;text-align:center}.coc-connect-step{font-size:7px}}
+
+/* Visible artwork fallback: these image layers remain visible while the WebGL preview starts. */
+.cc-nav-source{
+  width:38px;height:38px;display:inline-grid;place-items:center;
+  border:1px solid rgba(255,248,232,.38);border-radius:10px;
+  background:rgba(36,57,84,.48);color:var(--coc-gold-light);
+  box-shadow:0 2px 0 rgba(0,0,0,.18);transition:background 150ms ease,border-color 150ms ease,transform 150ms ease
+}
+.cc-nav-source:hover{border-color:var(--coc-gold-light);background:rgba(245,185,52,.15);transform:translateY(-1px);color:var(--coc-cream)}
+.cc-landing .cc-city-art-live{
+  background-image:linear-gradient(180deg,rgba(24,49,68,.05),rgba(26,51,48,.18)),url("/stitch/kingdom-hero.webp");
+  background-position:center 48%;background-size:cover;background-repeat:no-repeat;
+}
+.cc-landing .cc-city-art-live canvas{position:absolute!important;inset:0;z-index:1;background:transparent!important}
+.cc-landing .cc-city-art-live .cc-art-vignette{z-index:2}
+.cc-landing .cc-city-art-live .cc-art-label{z-index:3}
+.cc-landing .cc-district-scene{
+  min-height:320px;
+  background-image:linear-gradient(180deg,rgba(29,53,70,.02),rgba(23,43,48,.22)),url("/stitch/kingdom-hero.webp");
+  background-position:58% 44%;background-size:cover;background-repeat:no-repeat;
+}
+.cc-landing .cc-intel-world{
+  min-height:320px;
+  background-image:linear-gradient(180deg,rgba(14,29,43,.05),rgba(14,29,43,.48)),url("/stitch/kingdom-hero.webp");
+  background-position:82% 52%;background-size:cover;background-repeat:no-repeat;
+  filter:saturate(.98);
+}
+.cc-landing .cc-hero-visual,.cc-landing .cc-district-image,.cc-landing .cc-intel-art{min-width:0}
+@media(max-width:760px){.cc-nav-source{width:34px;height:34px}}
+@media(prefers-reduced-motion:reduce){.cc-nav-source{transition:none}}
