@@ -338,3 +338,14 @@
 .ks-forge-plan-note small{color:var(--coc-wood-panel);font-size:8px;font-weight:900}
 @media(max-width:1000px){.ks-forge-layout{grid-template-columns:minmax(200px,.7fr) minmax(0,1.3fr)}}
 @media(max-width:760px){.ks-forge-workspace-head{align-items:flex-start;flex-direction:column;padding:11px}.ks-forge-workspace-title strong{font-size:18px}.ks-forge-layout{grid-template-columns:1fr;min-height:0}.ks-forge-files{max-height:285px}.ks-forge-diff{min-height:330px}.ks-forge-patch{min-height:280px;max-height:500px}.ks-forge-mission-select{align-items:flex-start;flex-direction:column}.ks-forge-mission-select select{width:100%;max-width:none}}
+
+/* Stitch onboarding: secure AI provider setup before entering the repository kingdom. */
+.ks-onboarding-banner{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:13px;margin:0 0 17px;padding:15px 16px;border:2px solid var(--coc-gold-border);border-bottom-width:4px;border-radius:13px;background:linear-gradient(120deg,var(--coc-royal-navy),var(--coc-rail-navy-mid));box-shadow:0 4px 0 rgba(52,40,31,.28)}
+.ks-onboarding-step{width:42px;height:42px;display:grid;place-items:center;border:2px solid var(--coc-outline);border-radius:11px;background:linear-gradient(145deg,var(--coc-gold-light),var(--coc-gold));color:var(--coc-royal-navy);box-shadow:0 3px 0 var(--coc-outline)}
+.ks-onboarding-banner>div{min-width:0}
+.ks-onboarding-banner>div>small{display:block;color:var(--coc-gold-light);font:900 8px var(--font-jetbrains-mono),monospace;letter-spacing:.12em}
+.ks-onboarding-banner>div>strong{display:block;margin:4px 0;color:var(--coc-cream);font:400 18px var(--font-lilita),sans-serif}
+.ks-onboarding-banner>div>p{max-width:650px;margin:0;color:rgba(255,248,232,.78);font-size:9px;line-height:1.5}
+.ks-onboarding-enter{min-height:39px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 12px;border:2px solid var(--coc-outline);border-bottom-width:4px;border-radius:9px;background:linear-gradient(180deg,var(--coc-gold-light),var(--coc-gold));color:var(--coc-ink);font-size:9px;font-weight:1000;text-decoration:none;white-space:nowrap}
+.ks-onboarding-enter:hover{filter:brightness(1.06);transform:translateY(-1px)}
+@media(max-width:760px){.ks-onboarding-banner{grid-template-columns:38px minmax(0,1fr);gap:10px;padding:12px}.ks-onboarding-step{width:36px;height:36px}.ks-onboarding-enter{grid-column:1/-1;width:100%}}
