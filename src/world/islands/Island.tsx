@@ -33,7 +33,7 @@ export function Island({
     rng = useMemo(() => createRng(seed + "debris"), [seed]),
     cliff = useMemo(
       () => createCliffGeometry(seed, plan.radius, plan.footprint),
-      [plan.radius, seed],
+      [plan.radius, plan.footprint, seed],
     );
   useEffect(() => () => cliff.dispose(), [cliff]);
   return (
