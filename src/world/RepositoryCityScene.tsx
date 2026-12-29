@@ -398,6 +398,8 @@ export default function RepositoryCityScene({
   onAgent = () => undefined,
   onReady = () => undefined,
   onBuilding = () => undefined,
+  cameraPreset = "three-quarter",
+  labelsVisible = true,
 }: {
   city: RepositoryCity;
   onDistrict: (name: string) => void;
@@ -406,6 +408,8 @@ export default function RepositoryCityScene({
   onAgent?: (id: string) => void;
   onReady?: () => void;
   onBuilding?: (id: KingdomBuildingId) => void;
+  cameraPreset?: KingdomCameraPreset;
+  labelsVisible?: boolean;
 }) {
   const [profile, setProfile] = useState<RenderProfile>({
     tier: "medium",
@@ -472,6 +476,9 @@ export default function RepositoryCityScene({
           onAgent={onAgent}
           onReady={onReady}
           onBuilding={onBuilding}
+          cameraPreset={cameraPreset}
+          labelsVisible={labelsVisible}
+          cameraDistance={cameraDistance}
         />
       </Suspense>
     </Canvas>
