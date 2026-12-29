@@ -78,14 +78,14 @@ export default function LandingExperience() {
           <a href="#intelligence">Intelligence</a>
         </nav>
         <div className="cc-nav-actions">
-          <a className="cc-nav-github" href="https://github.com/pranavv1210/clash-of-codex" target="_blank" rel="noreferrer"><Code2 size={15}/> GitHub</a>
+          <a className="cc-nav-source" href="https://github.com/pranavv1210/clash-of-codex" target="_blank" rel="noreferrer" aria-label="View Clash of Codex source repository" title="View source repository"><Github size={17}/></a>
           <Link href="/auth/github" className="cc-button cc-button-primary cc-button-small">Sign In <ArrowUpRight size={15}/></Link>
         </div>
       </header>
 
       <section className="cc-hero" id="product">
         <div className="cc-hero-copy">
-          <span className="cc-kicker"><i/> GitHub Repository <ArrowRight size={13}/> 3D Civilization</span>
+          <span className="cc-kicker"><i/> YOUR CODEBASE <ArrowRight size={13}/> LIVING KINGDOM</span>
           <h1>Your Codebase.<br/>Your World.<br/><em>Your Empire.</em></h1>
           <p>Transform your GitHub repositories into living, explorable 3D cities. Discover your architecture, explore your codebase, and experience engineering in a completely new way.</p>
           <div className="cc-hero-actions">
