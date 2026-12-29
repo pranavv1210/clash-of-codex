@@ -62,7 +62,7 @@ export default function WorldMap({ ruler, repositories, initialError = "" }: { r
           <label className="world-map-search"><Search size={16}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search your kingdoms…" aria-label="Search connected repositories"/></label>
           <Link href="/repos" className="world-map-add"><Plus size={15}/> Add or choose realm</Link>
         </div>
-        {error && <p className="world-map-error" role="alert">{error}</p>}
+        {error && <div className="world-map-error" role="alert"><span>{error}</span><Link href="/api/auth/github/start">Reconnect GitHub <ArrowRight size={13}/></Link></div>}
       </section>
       <section className="world-map-realms" aria-label="Connected repository kingdoms">
         {realms.length ? realms.map((repo, index) => (
