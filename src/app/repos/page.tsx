@@ -52,9 +52,9 @@ export default async function Repos() {
       </header>
       <div className="page">
         <div className="page-head">
-          <span className="label">Repository access</span>
-          <h1>Choose your codebase</h1>
-          <p>Your GitHub codebase becomes a living, explorable kingdom.</p>
+          <span className="label">Step 2 of 3 · Choose your realm</span>
+          <h1>Select a Repository Kingdom</h1>
+          <p>Choose a repository you can access. Its real directory tree, source files and branch become the world you will explore.</p>
         </div>
         {message ? (
           reconnectRequired ? (
