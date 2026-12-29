@@ -79,7 +79,7 @@ export async function GET(req: NextRequest) {
       client.release();
     }
     const session = await createSession(userId, req.headers.get("user-agent")),
-      res = NextResponse.redirect(new URL("/repos", req.url));
+      res = NextResponse.redirect(new URL("/connect/github", req.url));
     res.cookies.set(COOKIE, session, cookieOptions);
     res.cookies.delete("coc_oauth_state");
     res.cookies.delete(PKCE_COOKIE);
