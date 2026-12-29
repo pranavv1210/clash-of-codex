@@ -410,3 +410,6 @@ html:has(.cc-landing){scroll-behavior:smooth;scroll-padding-top:72px}
 .cc-landing .cc-hero-visual,.cc-landing .cc-district-image,.cc-landing .cc-intel-art{min-width:0}
 @media(max-width:760px){.cc-nav-source{width:34px;height:34px}}
 @media(prefers-reduced-motion:reduce){.cc-nav-source{transition:none}}
+
+.coc-connect-top-actions{display:flex;align-items:center;gap:14px}
+@media(max-width:520px){.coc-connect-top-actions{gap:7px}.coc-connect-step{font-size:6px;letter-spacing:.06em}}
