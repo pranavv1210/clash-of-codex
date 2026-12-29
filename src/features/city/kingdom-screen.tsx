@@ -147,7 +147,7 @@ function ActionButton({ children, onClick, disabled, variant = "primary", type =
   return <button className={"ks-button " + variant} type={type} onClick={onClick} disabled={disabled}>{children}</button>;
 }
 
-export default function KingdomScreen({ city, screen, initialError = "" }: { city: RepositoryCity | null; screen: Screen; initialError?: string }) {
+export default function KingdomScreen({ city, screen, initialError = "", onboarding = false }: { city: RepositoryCity | null; screen: Screen; initialError?: string; onboarding?: boolean }) {
   const [missions, setMissions] = useState<Mission[]>([]);
   const [agents, setAgents] = useState<Agent[]>([]);
   const [providers, setProviders] = useState<Provider[]>([]);
@@ -389,7 +389,7 @@ export default function KingdomScreen({ city, screen, initialError = "" }: { cit
   const approvals = missions.filter((mission) => mission.plan?.approvalRequired && !["completed", "failed", "cancelled"].includes(mission.status));
   const selectedForgeMission = forgeMissions.find((mission) => mission.id === forgeMissionId) || null;
   const selectedForgeFile = forgeFiles.find((file) => file.filename === forgeSelectedPath) || null;
-  const info = SCREENS[screen];
+  const info = onboarding ? { ...SCREENS.resources, title: "Configure AI Providers & Models", eyebrow: "STEP 3 OF 3 · ARCANE POWER SOURCE", description: "Connect an AI provider, securely store its key, then discover the models your workers can use." } : SCREENS[screen];
   const ScreenIcon = info.icon;
 
   if (!city) {
@@ -448,7 +448,7 @@ export default function KingdomScreen({ city, screen, initialError = "" }: { cit
                 <ActionButton onClick={() => setShowMissionComposer(true)}><Plus size={15}/> Dispatch Mission</ActionButton>
                 <Link href={"/city/" + city.id} className="ks-return-world">Kingdom</Link>
               </div>
-            ) : <Link href={"/city/" + city.id} className="ks-return-world"><ArrowLeft size={15}/> Return to world</Link>}
+            ) : onboarding ? <Link href={"/city/" + city.id} className="ks-return-world">Enter Kingdom <ArrowRight size={15}/></Link> : <Link href={"/city/" + city.id} className="ks-return-world"><ArrowLeft size={15}/> Return to world</Link>}
           </div>
 
           {error && <div className="ks-alert" role="alert"><AlertTriangle size={16}/><span>{error}</span><button type="button" onClick={() => setError("")} aria-label="Dismiss"><X size={15}/></button></div>}
@@ -635,6 +635,17 @@ export default function KingdomScreen({ city, screen, initialError = "" }: { cit
 
           {!loading && screen === "resources" && (
             <>
+              {onboarding && (
+                <section className="ks-onboarding-banner">
+                  <span className="ks-onboarding-step"><KeyRound size={18}/></span>
+                  <div>
+                    <small>YOUR KINGDOM POWER SOURCE</small>
+                    <strong>{providers.filter((provider) => provider.configured && provider.enabled).length ? "AI provider connected" : "Give your workers an AI provider"}</strong>
+                    <p>Provider credentials are encrypted at rest. Save a connection, then test it by discovering its live model catalogue. You can also skip this step and configure it later in the Resource Vault.</p>
+                  </div>
+                  <Link href={"/city/" + city.id} className="ks-onboarding-enter">Establish Kingdom <ArrowRight size={15}/></Link>
+                </section>
+              )}
               <Section title="Connect an AI provider" detail="API keys are encrypted on the server. Secrets are never returned to this screen.">
                 <form className="ks-provider-form" onSubmit={saveProvider}>
                   <label htmlFor="ks-provider-type">Provider type</label><select id="ks-provider-type" value={providerType} onChange={(e) => setProviderType(e.target.value as typeof providerType)}><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option><option value="openai_compatible">OpenAI-compatible</option></select>
@@ -645,7 +656,7 @@ export default function KingdomScreen({ city, screen, initialError = "" }: { cit
                 </form>
               </Section>
               <Section title="Connected providers" detail={providers.length + " saved connections"}>
-                {providers.length ? <div className="ks-provider-grid">{providers.map((provider) => <article className="ks-provider-card" key={provider.id}><div className="ks-provider-emblem"><KeyRound size={21}/></div><div className="ks-provider-main"><h3>{provider.name}</h3><p>{label(provider.provider_type)} · {provider.api_base_url}</p><Status value={provider.enabled ? (provider.configured ? "configured" : "missing key") : "disabled"}/></div><ActionButton variant="secondary" onClick={() => void discoverModels(provider)} disabled={busyProvider===provider.id}>{busyProvider===provider.id?"Checking…":"Discover models"}</ActionButton>{models[provider.id] && <div className="ks-model-list"><strong>{models[provider.id].length} models returned</strong>{models[provider.id].slice(0,12).map((model) => <code key={model.id}>{model.name}</code>)}</div>}</article>)}</div> : <Empty title="No providers connected" detail="Connect OpenAI, Anthropic, or a compatible public HTTPS endpoint above to configure your workers."/>}
+                {providers.length ? <div className="ks-provider-grid">{providers.map((provider) => <article className="ks-provider-card" key={provider.id}><div className="ks-provider-emblem"><KeyRound size={21}/></div><div className="ks-provider-main"><h3>{provider.name}</h3><p>{label(provider.provider_type)} · {provider.api_base_url}</p><Status value={provider.enabled ? (provider.configured ? "configured" : "missing key") : "disabled"}/></div><ActionButton variant="secondary" onClick={() => void discoverModels(provider)} disabled={busyProvider===provider.id}>{busyProvider===provider.id?"Testing connection…":"Test connection & discover models"}</ActionButton>{models[provider.id] && <div className="ks-model-list"><strong>{models[provider.id].length} models returned</strong>{models[provider.id].slice(0,12).map((model) => <code key={model.id}>{model.name}</code>)}</div>}</article>)}</div> : <Empty title="No providers connected" detail="Connect OpenAI, Anthropic, or a compatible public HTTPS endpoint above to configure your workers."/>}
               </Section>
               {runtime && <Section title="Runtime diagnostics" detail="A real health endpoint response"><div className="ks-runtime-row"><span>Database</span><Status value={runtime.database.working ? "healthy" : runtime.database.configured ? "unavailable" : "not configured"}/><p>{runtime.database.message}</p></div><div className="ks-runtime-row"><span>Codex execution</span><Status value={runtime.codex.working ? "connected" : "not implemented"}/><p>{runtime.codex.message}</p></div></Section>}
             </>
