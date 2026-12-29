@@ -1,9 +1,8 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Lock, GitBranch, RotateCcw, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Castle, ArrowRight, } from "lucide-react";
+import { GitBranch, RotateCcw, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Castle, ArrowRight } from "lucide-react";
 import {
-  Badge,
   EmptyState,
   ErrorState,
   SearchInput,
