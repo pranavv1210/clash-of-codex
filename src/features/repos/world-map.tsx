@@ -45,7 +45,7 @@ export default function WorldMap({ ruler, repositories, initialError = "" }: { r
         <Link className="world-map-brand" href="/"><span><Castle size={19}/></span> CLASH <b>OF CODEX</b></Link>
         <div className="world-map-ruler"><Image src={ruler.avatar_url} alt={ruler.login + " GitHub avatar"} width={34} height={34} unoptimized/><strong>{ruler.login}</strong><span className="world-map-online"/></div>
         <Link className="world-map-back" href="/alliance">Alliance Hall <ShieldCheck size={14}/></Link>
-        <a className="world-map-back" href="/repos">Repository selection <ArrowRight size={14}/></a>
+        <Link className="world-map-back" href="/repos">Repository selection <ArrowRight size={14}/></Link>
       </header>
       <section className="world-map-hero">
         <div className="world-map-art">
@@ -60,7 +60,7 @@ export default function WorldMap({ ruler, repositories, initialError = "" }: { r
         </div>
         <div className="world-map-tools">
           <label className="world-map-search"><Search size={16}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search your kingdoms…" aria-label="Search connected repositories"/></label>
-          <a href="/repos" className="world-map-add"><Plus size={15}/> Add or choose realm</a>
+          <Link href="/repos" className="world-map-add"><Plus size={15}/> Add or choose realm</Link>
         </div>
         {error && <p className="world-map-error" role="alert">{error}</p>}
       </section>
@@ -81,10 +81,10 @@ export default function WorldMap({ ruler, repositories, initialError = "" }: { r
             </div>
           </article>
         )) : (
-          <div className="world-map-empty"><Castle size={30}/><strong>{query ? "No matching kingdoms" : "No connected kingdoms yet"}</strong><p>{query ? "Try a different name, language or branch." : "Connect GitHub and choose a repository to establish your first kingdom."}</p><a href="/repos">Choose a repository <ArrowRight size={14}/></a></div>
+          <div className="world-map-empty"><Castle size={30}/><strong>{query ? "No matching kingdoms" : "No connected kingdoms yet"}</strong><p>{query ? "Try a different name, language or branch." : "Connect GitHub and choose a repository to establish your first kingdom."}</p><Link href="/repos">Choose a repository <ArrowRight size={14}/></Link></div>
         )}
       </section>
-      <footer className="world-map-foot"><span>CLASH OF CODEX · ROYAL ATLAS</span><span>REAL REPOSITORIES · LIVE GITHUB METADATA</span><a href="/privacy">Privacy &amp; Security</a></footer>
+      <footer className="world-map-foot"><span>CLASH OF CODEX · ROYAL ATLAS</span><span>REAL REPOSITORIES · LIVE GITHUB METADATA</span><Link href="/privacy">Privacy &amp; Security</Link></footer>
     </main>
   );
 }
