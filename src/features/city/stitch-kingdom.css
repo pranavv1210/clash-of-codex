@@ -908,3 +908,7 @@
  .city-experience .city-camera-label-toggle,.city-experience .city-camera-presets{justify-content:flex-start}
 }
 @media(prefers-reduced-motion:reduce){.city-experience .city-camera-label-toggle button,.city-experience .city-camera-presets button{transition:none}}
+
+.city-topbar .coc-profile-menu{margin-left:6px;flex:none}
+.city-topbar .coc-profile-trigger{min-height:42px}
+@media(max-width:620px){.city-topbar .coc-profile-menu{margin-left:2px}.city-topbar .coc-profile-trigger{min-height:38px}}
