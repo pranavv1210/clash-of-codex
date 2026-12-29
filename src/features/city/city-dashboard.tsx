@@ -732,7 +732,7 @@ export default function CityDashboard({
         </div>
 
         <div className="city-scene-actions">
-          <a className="city-exit-world" href="/repos" title="Return to your repository atlas">
+          <a className="city-exit-world" href="/world-map" title="Open your Royal Atlas">
             <span className="city-exit-portal"><DoorOpen size={15} /></span>
             <span>Switch world</span>
           </a>
