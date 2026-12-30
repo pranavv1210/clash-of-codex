@@ -140,8 +140,8 @@ export default function LandingExperience() {
         </Reveal>
         <div className="cc-district-showcase">
           <Reveal className="cc-district-image">
-            <div className="cc-district-scene" role="img" aria-label={selectedDistrict.title + " fantasy district artwork"} style={{ backgroundImage: `url("${sceneArtUrl("district-" + selectedDistrict.key)}")` }}/>
-            <div className="cc-image-corner-tag"><span className="cc-live-dot"/><code>{selectedDistrict.path}</code><span>DISTRICT ARCHETYPE PREVIEW</span></div>
+            <div className="cc-district-scene" role="img" aria-label={selectedDistrict.title + " illustrated district artwork"} style={{ backgroundImage: `url("${sceneArtUrl("district-" + selectedDistrict.key)}")` }}/>
+            
           </Reveal>
           <Reveal className="cc-district-card">
             <div className="cc-district-meta"><code>{selectedDistrict.path}</code><span>DISTRICT ARCHETYPE</span></div>
@@ -158,7 +158,7 @@ export default function LandingExperience() {
 
       <section className="cc-section cc-intelligence" id="intelligence">
         <Reveal className="cc-intel-art">
-          <div className="cc-intel-world" role="img" aria-label="Night-time aerial view of a living technology kingdom" style={{ backgroundImage: `url("${sceneArtUrl("intelligence")}")` }}/>
+          <div className="cc-intel-world" role="img" aria-label="Illustrated data systems kingdom" style={{ backgroundImage: `url("${sceneArtUrl("intelligence")}")` }}/>
           <div className="cc-intel-overlay"><div><span className="cc-live-dot"/><code>REPOSITORY → WORLD → INSIGHT</code></div><span>ENGINEERING INTELLIGENCE</span></div>
         </Reveal>
         <Reveal className="cc-intel-copy">

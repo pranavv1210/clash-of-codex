@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ArrowRight, Castle, Cloud, GitBranch, LockKeyhole, Plus, Search, ShieldCheck, Sparkles } from "lucide-react";
 import type { Repo } from "@/lib/github";
 import ProfileMenu from "@/features/account/profile-menu";
-import { repositorySceneUrl, sceneArtUrl } from "@/lib/scene-art";
+import { repositorySceneStyle, sceneArtUrl } from "@/lib/scene-art";
 import "./world-map.css";
 
 type Ruler = { login: string; name?: string | null; avatar_url: string };
@@ -34,7 +34,7 @@ export default function WorldMap({ ruler, repositories, initialError = "", csrfT
       });
       const payload = await response.json() as { id?: string; error?: string };
       if (!response.ok || !payload.id) throw new Error(payload.error || "The selected kingdom could not be opened.");
-      router.push("/city/" + payload.id);
+      router.push("/city/" + payload.id + "?build=1");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "The kingdom could not be opened.");
       setBusy("");
@@ -68,11 +68,7 @@ export default function WorldMap({ ruler, repositories, initialError = "", csrfT
       <section className="world-map-realms" aria-label="Connected repository kingdoms">
         {realms.length ? realms.map((repo) => (
           <article className="world-map-realm" key={repo.id}>
-            <div className="world-map-realm-art" style={{
-              backgroundImage: `linear-gradient(180deg,rgba(18,35,53,.02),rgba(16,38,39,.42)),url("${repositorySceneUrl(repo)}")`,
-              backgroundPosition: "center",
-              backgroundSize: "cover",
-            }}>
+            <div className="world-map-realm-art" style={repositorySceneStyle(repo)}>
               <span className={repo.private ? "is-private" : "is-public"}>{repo.private ? <LockKeyhole size={11}/> : <ShieldCheck size={11}/>} {repo.private ? "PRIVATE" : "PUBLIC"}</span>
               <span className="world-map-realm-crest"><Castle size={29}/></span>
               <small>GITHUB KINGDOM</small>
