@@ -1,4 +1,4 @@
-export const REPOSITORIES_PER_PAGE = 10;
+export const REPOSITORIES_PER_PAGE = 12;
 
 export function repositoryPageNumbers(currentPage: number, pageCount: number) {
   const safePageCount = Math.max(1, Math.floor(pageCount));

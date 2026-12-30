@@ -376,3 +376,29 @@
 .repo-picker-shell .repo-card-art[data-image="true"]{background-repeat:no-repeat;background-size:cover;background-position:center}
 .repo-picker-shell .repo-card-art[data-image="true"]:before{opacity:.08}
 .repo-picker-shell .repo-card-art[data-image="true"]:after{opacity:.08}
+
+
+/* Royal repository catalogue: high-contrast headings and readable metadata at desktop scale. */
+.repo-picker-summary{padding:22px 25px}
+.repo-picker-eyebrow{color:#ffe0a0;font-size:11px}
+.repo-picker-summary h2{font-size:clamp(28px,3vw,36px)}
+.repo-picker-summary p{color:rgba(255,248,232,.92);font-size:13px;line-height:1.55}
+.repo-picker-count strong{font-size:30px}
+.repo-picker-count span{font-size:11px;color:rgba(255,248,232,.88)}
+.repo-picker-shell .repo-filter-panel .ui-search input{font-size:14px}
+.repo-picker-shell .repo-filter-panel .repo-filter-label{font-size:10px;color:#fff1d1}
+.repo-picker-shell .repo-filter-panel .ui-input{font-size:12px}
+.repo-picker-list-head{font-size:11px;color:rgba(255,248,232,.94)}
+.repo-picker-shell .repo-card-visibility{font-size:10px}
+.repo-picker-shell .repo-card-art-label{font-size:9px}
+.repo-picker-shell .repo-name{font-size:20px}
+.repo-picker-shell .repo-card-head code{font-size:11px}
+.repo-picker-shell .repo-owner{font-size:11px}
+.repo-picker-shell .repo-desc{font-size:12px;line-height:1.55;min-height:56px}
+.repo-picker-shell .repo-meta{font-size:10px}
+.repo-picker-shell .repo-select-label{min-height:44px;font-size:12px}
+.repo-picker-shell .repo-picker-foot{font-size:10px}
+.repo-picker-shell .repo-pagination-caption{font-size:11px}
+.repo-picker-shell .repo-page-button{min-width:38px;min-height:38px;font-size:12px}
+@media(max-width:900px){.repo-picker-shell .repo-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.repo-picker-shell .repo-list{grid-template-columns:1fr}.repo-picker-summary p{font-size:12px}.repo-picker-shell .repo-desc{font-size:12px}}

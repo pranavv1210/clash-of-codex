@@ -10,6 +10,7 @@ import {
 } from "@/components/ui";
 import type { Repo } from "@/lib/github";
 import CityGenerationLoader from "@/features/city/city-generation-loader";
+import { repositorySceneUrl } from "@/lib/scene-art";
 import { REPOSITORIES_PER_PAGE, repositoryPageNumbers, repositoryPageSlice } from "./pagination";
 import "./repo-picker.css";
 
@@ -170,7 +171,7 @@ export default function RepoPicker({ initial }: { initial: Repo[] }) {
                 data-private={repo.private}
                 data-image="true"
                 style={{
-                  backgroundImage: `linear-gradient(180deg,rgba(19,37,54,.03),rgba(18,38,48,.32) 44%,rgba(20,43,38,.84)),url("https://opengraph.githubassets.com/${repo.id}/${repo.owner}/${repo.name}"),url("/stitch/kingdom-hero.webp")`,
+                  backgroundImage: `linear-gradient(180deg,rgba(19,37,54,.02),rgba(18,38,48,.22) 44%,rgba(20,43,38,.62)),url("${repositorySceneUrl(repo)}")`,
                   backgroundPosition: "center",
                   backgroundSize: "cover",
                 }}

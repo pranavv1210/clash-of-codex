@@ -11,6 +11,7 @@ import {
 import type { PerfSample } from "@/world/perf/PerfMonitor";
 import type { QualityTier } from "@/world/quality/tiers";
 import type { CameraPreset } from "@/world/camera/CityCamera";
+import { sceneArtUrl } from "@/lib/scene-art";
 import "./splash-screen.css";
 
 const WorldScene = dynamic(() => import("@/world/ShowroomScene"), {
@@ -32,9 +33,15 @@ function Reveal({ children, className = "" }: { children: React.ReactNode; class
 export default function LandingExperience() {
   const [district, setDistrict] = useState<(typeof districts)[number]["key"]>("core");
   const [ready, setReady] = useState(false);
+  const [mountScene, setMountScene] = useState(false);
   const [quality, setQuality] = useState<QualityTier>("medium");
   const [perf, setPerf] = useState<PerfSample | null>(null);
   const selectedDistrict = useMemo(() => districts.find((item) => item.key === district) || districts[0], [district]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setMountScene(true), 220);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     const coarse = window.matchMedia("(pointer: coarse)").matches;
@@ -100,11 +107,12 @@ export default function LandingExperience() {
           </div>
         </div>
         <div className="cc-hero-visual">
-          <div className="cc-city-art cc-city-art-live" data-ready={ready}>
-            <WorldScene seed="clash-of-codex-showcase" night={false} tier={quality} preset={camera} wireframe={false} onPerf={handlePerf} onReady={handleReady}/>
+          <div className="cc-city-art cc-city-art-live" data-ready={ready} data-mounted={mountScene}>
+            <div className="cc-city-poster" aria-hidden="true"/>
+            {mountScene && <WorldScene seed="clash-of-codex-showcase" night={false} tier={quality} preset={camera} wireframe={false} onPerf={handlePerf} onReady={handleReady}/>}
             <div className="cc-art-vignette"/>
             <div className="cc-art-label"><span className="cc-live-dot"/><code>YOUR REPOSITORY</code><span>ILLUSTRATIVE · 3D KINGDOM PREVIEW</span></div>
-            {!ready && <div className="cc-world-status"><span className="cc-loading-mark"/> Summoning the kingdom…</div>}
+            {!ready && <div className="cc-world-status"><span className="cc-loading-mark"/> Preparing the live 3D kingdom…</div>}
           </div>
           <div className="cc-visual-caption"><span className="cc-live-dot"/> YOUR REPOSITORY, REIMAGINED <span className="cc-caption-mono">{perf ? perf.fps + " FPS · LIVE WORLD PREVIEW" : "LIVE WORLD PREVIEW"}</span></div>
         </div>
@@ -132,7 +140,7 @@ export default function LandingExperience() {
         </Reveal>
         <div className="cc-district-showcase">
           <Reveal className="cc-district-image">
-            <div className="cc-district-scene" role="img" aria-label={selectedDistrict.title + " fantasy district artwork"}/>
+            <div className="cc-district-scene" role="img" aria-label={selectedDistrict.title + " fantasy district artwork"} style={{ backgroundImage: `url("${sceneArtUrl("district-" + selectedDistrict.key)}")` }}/>
             <div className="cc-image-corner-tag"><span className="cc-live-dot"/><code>{selectedDistrict.path}</code><span>DISTRICT ARCHETYPE PREVIEW</span></div>
           </Reveal>
           <Reveal className="cc-district-card">
@@ -150,7 +158,7 @@ export default function LandingExperience() {
 
       <section className="cc-section cc-intelligence" id="intelligence">
         <Reveal className="cc-intel-art">
-          <div className="cc-intel-world" role="img" aria-label="Night-time aerial view of a living technology kingdom"/>
+          <div className="cc-intel-world" role="img" aria-label="Night-time aerial view of a living technology kingdom" style={{ backgroundImage: `url("${sceneArtUrl("intelligence")}")` }}/>
           <div className="cc-intel-overlay"><div><span className="cc-live-dot"/><code>REPOSITORY → WORLD → INSIGHT</code></div><span>ENGINEERING INTELLIGENCE</span></div>
         </Reveal>
         <Reveal className="cc-intel-copy">

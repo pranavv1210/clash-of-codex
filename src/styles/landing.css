@@ -413,3 +413,14 @@ html:has(.cc-landing){scroll-behavior:smooth;scroll-padding-top:72px}
 
 .coc-connect-top-actions{display:flex;align-items:center;gap:14px}
 @media(max-width:520px){.coc-connect-top-actions{gap:7px}.coc-connect-step{font-size:6px;letter-spacing:.06em}}
+
+
+/* Static poster paints immediately while the optional 3D preview chunk and WebGL renderer warm up. */
+.cc-city-art-live{position:relative;overflow:hidden;background:#24465b}
+.cc-city-poster{position:absolute;z-index:0;inset:0;background:url("/stitch/kingdom-hero.webp") center 48%/cover no-repeat;opacity:1;transition:opacity .55s ease}
+.cc-city-art-live[data-ready="true"] .cc-city-poster{opacity:0}
+.cc-city-art-live canvas{position:relative;z-index:1}
+.cc-city-art-live .cc-art-vignette{z-index:2}
+.cc-city-art-live .cc-art-label,.cc-city-art-live .cc-world-status{z-index:3}
+.cc-district-scene,.cc-intel-world{background-position:center;background-size:cover;background-repeat:no-repeat}
+.coc-auth-backdrop{background-image:linear-gradient(180deg,rgba(14,28,41,.72),rgba(18,36,42,.52) 50%,rgba(9,23,31,.82)),url("/api/scene-art/github-alliance")}
