@@ -937,6 +937,7 @@
 .city-command-composer input,.city-command-composer textarea{font-size:14px!important}
 .city-command-composer button{min-height:40px;font-size:12px}
 .city-command-composer-top button{display:none!important}
+.city-command-composer-top button:first-of-type{display:inline-flex!important}
 .city-drawer-missions{width:min(780px,calc(100vw - 32px))!important;max-width:780px!important;height:min(640px,calc(100dvh - 56px))!important;max-height:640px!important;overflow-y:auto!important}
 .city-drawer-missions h1,.city-drawer-missions h2{font-size:24px!important;line-height:1.15}
 .city-drawer-missions h3{font-size:16px!important}
