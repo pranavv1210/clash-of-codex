@@ -62,3 +62,32 @@
 .alliance-foot a{display:flex;align-items:center;gap:5px;color:var(--coc-royal-navy);text-decoration:none}
 @media(max-width:900px){.alliance-content{grid-template-columns:1fr}.alliance-forge{order:-1}}
 @media(max-width:620px){.alliance-shell{padding-inline:12px}.alliance-topbar{margin-inline:-12px;padding-inline:12px;gap:8px}.alliance-brand{font-size:12px}.alliance-world-link{font-size:8px}.alliance-hero{grid-template-columns:1fr;padding-top:16px}.alliance-hero-art{min-height:174px}.alliance-content{gap:12px}.alliance-roster,.alliance-forge{padding:12px}.alliance-foot{flex-wrap:wrap;justify-content:center;text-align:center}}
+
+
+/* Alliance Hall: readable roster, emblem controls and responsive hero copy. */
+.alliance-world-link{font-size:12px}
+.alliance-hero-copy>small{font-size:10px}
+.alliance-hero-copy>p{font-size:14px;line-height:1.65}
+.alliance-stats article{padding:12px}
+.alliance-stats span{font-size:11px}
+.alliance-content{gap:22px}
+.alliance-roster,.alliance-forge{padding:20px}
+.alliance-section-head>span{font-size:10px}
+.alliance-section-head>small{font-size:11px}
+.alliance-member-card strong{font-size:20px}
+.alliance-member-card small{font-size:12px}
+.alliance-member-card span{font-size:9px}
+.alliance-data-note{font-size:12px;line-height:1.6}
+.alliance-kingdom-head>a,.alliance-more{font-size:11px}
+.alliance-kingdom-list article{padding:11px}
+.alliance-kingdom-list article strong{font-size:13px}
+.alliance-kingdom-list article small{font-size:11px}
+.alliance-private,.alliance-public{font-size:9px}
+.alliance-emblem-stage>strong{font-size:11px}
+.alliance-emblem-stage>small{font-size:9px}
+.alliance-emblem-options legend{font-size:9px}
+.alliance-emblem-options button{padding:8px 11px;font-size:11px}
+.alliance-crown-toggle,.alliance-save-emblem{min-height:42px;font-size:12px}
+.alliance-save-note,.alliance-error{font-size:12px;line-height:1.55}
+.alliance-foot{font-size:10px}
+@media(max-width:620px){.alliance-hero-copy>p{font-size:13px}.alliance-data-note{font-size:11px}}

@@ -37,6 +37,7 @@ export default function AccountSettings({ user, csrfToken }: { user: ProfileMenu
   const [models, setModels] = useState<Record<string, Model[]>>({});
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [activeSection, setActiveSection] = useState("profile");
 
   const loadProviders = useCallback(async () => {
     setLoading(true);
@@ -52,6 +53,20 @@ export default function AccountSettings({ user, csrfToken }: { user: ProfileMenu
   }, []);
 
   useEffect(() => { void loadProviders(); }, [loadProviders]);
+
+  useEffect(() => {
+    const ids = ["profile", "api-keys", "integrations", "security"];
+    const sections = ids.map((id) => document.getElementById(id)).filter((node): node is HTMLElement => node instanceof HTMLElement);
+    if (!sections.length || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+      if (visible[0]) setActiveSection(visible[0].target.id);
+    }, { rootMargin: "-112px 0px -68% 0px", threshold: 0 });
+    sections.forEach((section) => observer.observe(section));
+    const hash = window.location.hash.slice(1);
+    if (ids.includes(hash)) setActiveSection(hash);
+    return () => observer.disconnect();
+  }, []);
 
   const saveProvider = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -122,10 +137,10 @@ export default function AccountSettings({ user, csrfToken }: { user: ProfileMenu
           <h1>Settings</h1>
           <p>Account identity, AI credentials and secure connections.</p>
           <nav aria-label="Settings sections">
-            <a href="#profile" className="active"><Image src={user.avatar_url} alt="" width={25} height={25} unoptimized/> Profile</a>
-            <a href="#api-keys"><KeyRound size={16}/> API Keys &amp; Providers</a>
-            <a href="#integrations"><Github size={16}/> Integrations</a>
-            <a href="#security"><LockKeyhole size={16}/> Security</a>
+            <a href="#profile" className={activeSection === "profile" ? "active" : ""} aria-current={activeSection === "profile" ? "location" : undefined} onClick={() => setActiveSection("profile")}><Image src={user.avatar_url} alt="" width={25} height={25} unoptimized/> Profile</a>
+            <a href="#api-keys" className={activeSection === "api-keys" ? "active" : ""} aria-current={activeSection === "api-keys" ? "location" : undefined} onClick={() => setActiveSection("api-keys")}><KeyRound size={16}/> API Keys &amp; Providers</a>
+            <a href="#integrations" className={activeSection === "integrations" ? "active" : ""} aria-current={activeSection === "integrations" ? "location" : undefined} onClick={() => setActiveSection("integrations")}><Github size={16}/> Integrations</a>
+            <a href="#security" className={activeSection === "security" ? "active" : ""} aria-current={activeSection === "security" ? "location" : undefined} onClick={() => setActiveSection("security")}><LockKeyhole size={16}/> Security</a>
           </nav>
           <Link href="/repos" className="coc-settings-back"><ArrowLeft size={14}/> Back to repositories</Link>
         </aside>

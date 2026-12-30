@@ -47,3 +47,23 @@
 .world-map-error a{display:inline-flex;align-items:center;gap:5px;flex:none;color:var(--coc-alert-text);font-size:9px;font-weight:1000;text-decoration:none}
 .world-map-error a:hover{text-decoration:underline}
 @media(max-width:620px){.world-map-error{align-items:flex-start;flex-direction:column}}
+
+
+/* Dedicated aerial atlas and readable realm cards. */
+.world-map-art{background-position:center;background-size:cover;background-repeat:no-repeat}
+.world-map-art img{display:none}
+.world-map-art-caption span{font-size:10px}
+.world-map-art-caption strong{font-size:22px}
+.world-map-eyebrow{font-size:10px}
+.world-map-title h1{font-size:clamp(34px,4vw,48px)}
+.world-map-title p{font-size:14px;line-height:1.65}
+.world-map-back{font-size:12px}
+.world-map-tools input{font-size:14px}
+.world-map-realm-body{padding:16px}
+.world-map-realm-head h2{font-size:20px}
+.world-map-realm-head>span,.world-map-realm-owner{font-size:12px}
+.world-map-realm-description{font-size:13px;line-height:1.55}
+.world-map-realm-meta{font-size:11px}
+.world-map-enter{min-height:42px;font-size:13px}
+.world-map-foot{font-size:10px}
+@media(max-width:700px){.world-map-title p{font-size:13px}.world-map-realm-description{font-size:12px}}

@@ -40,3 +40,60 @@
 @media(max-width:850px){.coc-settings-layout{grid-template-columns:1fr}.coc-settings-sidebar{position:relative;top:auto}.coc-settings-sidebar nav{grid-template-columns:repeat(2,minmax(0,1fr))}.coc-settings-back{display:none}}
 @media(max-width:600px){.coc-settings-layout{width:calc(100% - 20px);padding:12px 0 32px}.coc-settings-topbar{padding-inline:10px;min-height:62px}.coc-settings-brand{font-size:12px}.coc-settings-section{padding:13px}.coc-settings-info-grid{grid-template-columns:1fr 1fr}.coc-settings-profile-card{flex-wrap:wrap}.coc-settings-profile-card>a{width:100%;padding-top:8px;border-top:1px solid rgba(117,71,45,.16)}.coc-settings-form-grid{grid-template-columns:1fr}.coc-settings-form-grid label.wide{grid-column:auto}.coc-settings-provider-card{flex-wrap:wrap}.coc-settings-provider-actions{width:100%;grid-template-columns:1fr 1fr}.coc-settings-provider-actions button{min-height:36px}.coc-settings-form-footer{align-items:flex-end;flex-direction:column}.coc-settings-form-footer button{width:100%}.coc-settings-integration{flex-wrap:wrap}.coc-settings-integration>a{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){.coc-settings-connected-head button .spinning{animation:none}}
+
+
+/* Desktop-first readability pass: retain the palette, raise the type scale and improve spacing. */
+.coc-settings-layout{width:min(1420px,calc(100% - 56px));grid-template-columns:280px minmax(0,1fr);gap:26px;padding-top:30px}
+.coc-settings-sidebar{padding:22px}
+.coc-settings-eyebrow,.coc-settings-section-title>span{font-size:10px;letter-spacing:.12em}
+.coc-settings-sidebar>p{font-size:13px;line-height:1.6;color:rgba(255,248,232,.84)}
+.coc-settings-sidebar nav{gap:7px;margin-top:22px}
+.coc-settings-sidebar nav a{min-height:48px;padding:9px 11px;font-size:13px;line-height:1.3;color:rgba(255,248,232,.92)}
+.coc-settings-sidebar nav a.active{border-color:var(--coc-gold);background:rgba(255,248,232,.15);color:#ffe2a0;box-shadow:inset 3px 0 0 var(--coc-gold),0 3px 0 rgba(0,0,0,.12)}
+.coc-settings-sidebar nav a:hover{color:#ffe2a0}
+.coc-settings-back{font-size:12px}
+.coc-settings-content{gap:20px}
+.coc-settings-section{padding:24px;scroll-margin-top:96px}
+.coc-settings-section-title h2{font-size:30px}
+.coc-settings-section-title p{font-size:14px;line-height:1.65}
+.coc-settings-profile-card{gap:18px;padding:17px}
+.coc-settings-profile-copy strong{font-size:23px}
+.coc-settings-profile-copy>span{font-size:13px}
+.coc-settings-profile-copy small{font-size:10px}
+.coc-settings-profile-card>a{font-size:12px}
+.coc-settings-info-grid{gap:10px}
+.coc-settings-info-grid article{padding:12px}
+.coc-settings-info-grid article span{font-size:10px}
+.coc-settings-info-grid article strong{font-size:13px}
+.coc-settings-security-note{gap:12px;padding:15px}
+.coc-settings-security-note strong{font-size:14px}
+.coc-settings-security-note small{font-size:12px;line-height:1.55}
+.coc-settings-form-heading>div strong{font-size:18px}
+.coc-settings-form-heading>div small{font-size:12px}
+.coc-settings-form-grid{gap:14px}
+.coc-settings-form-grid label{gap:7px;font-size:12px}
+.coc-settings-form-grid input,.coc-settings-form-grid select{min-height:46px;padding:0 13px;font-size:14px}
+.coc-settings-form-footer>span{font-size:11px}
+.coc-settings-form-footer button{min-height:44px;padding:0 17px;font-size:13px}
+.coc-settings-connected-head{margin-top:19px}
+.coc-settings-connected-head>strong{font-size:18px}
+.coc-settings-connected-head button{font-size:12px}
+.coc-settings-empty{gap:9px;padding:30px;font-size:13px}
+.coc-settings-empty strong{font-size:18px}
+.coc-settings-empty span{font-size:12px;line-height:1.55}
+.coc-settings-provider-card{gap:14px;padding:16px}
+.coc-settings-provider-main>strong{font-size:15px}
+.coc-settings-provider-main>span{font-size:12px}
+.coc-settings-provider-main>small{font-size:11px}
+.coc-settings-provider-actions button{min-height:38px;padding:0 12px;font-size:12px}
+.coc-settings-models{font-size:12px}
+.coc-settings-integration{gap:13px;padding:15px}
+.coc-settings-integration>div strong,.coc-settings-security-card strong{font-size:14px}
+.coc-settings-integration>div small,.coc-settings-security-card small{font-size:12px;line-height:1.55}
+.coc-settings-status-chip{font-size:10px}
+.coc-settings-integration>a,.coc-settings-privacy{font-size:12px}
+.coc-settings-security-card{padding:16px}
+.coc-settings-feedback{font-size:13px}
+.coc-settings-foot{font-size:10px}
+@media(max-width:850px){.coc-settings-layout{width:calc(100% - 28px);grid-template-columns:1fr}.coc-settings-sidebar nav a{font-size:13px}}
+@media(max-width:600px){.coc-settings-layout{width:calc(100% - 20px)}.coc-settings-section{padding:16px}.coc-settings-section-title h2{font-size:25px}.coc-settings-section-title p{font-size:13px}.coc-settings-info-grid article strong{font-size:12px}}

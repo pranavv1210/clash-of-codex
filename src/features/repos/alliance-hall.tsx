@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Castle, Crown, LockKeyhole, Plus, ShieldCheck, Sparkles, Users } from "lucide-react";
 import type { Repo } from "@/lib/github";
 import ProfileMenu from "@/features/account/profile-menu";
+import "./alliance-hall.css";
 
 type Ruler = { login: string; name: string | null; avatar_url: string };
 type Emblem = { shield: "kite" | "roundel" | "fortress"; crest: "book" | "tower" | "tools"; sigil: "magic" | "forest" | "arcane"; material: "timber" | "crimson"; crown: boolean };
@@ -55,9 +56,7 @@ export default function AllianceHall({ ruler, repositories, initialError = "", c
       </header>
 
       <section className="alliance-hero">
-        <div className="alliance-hero-art">
-          <Image src="/stitch/kingdom-alliance.webp" alt="The fantasy Royal Alliance Hall" fill priority sizes="100vw"/>
-          <div/>
+        <div className="alliance-hero-art" role="img" aria-label="A fantasy guild courtyard and Royal Alliance Hall" style={{ backgroundImage: 'linear-gradient(180deg,rgba(18,36,52,.02),rgba(18,36,52,.48)),url("/api/scene-art/alliance-hall")' }}>
           <span><Sparkles size={13}/> ROYAL ALLIANCE HEADQUARTERS</span>
         </div>
         <div className="alliance-hero-copy">

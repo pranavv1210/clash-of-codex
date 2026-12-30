@@ -2,11 +2,12 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Castle, Cloud, GitBranch, LockKeyhole, Plus, Search, ShieldCheck, Sparkles } from "lucide-react";
 import type { Repo } from "@/lib/github";
 import ProfileMenu from "@/features/account/profile-menu";
+import { repositorySceneUrl, sceneArtUrl } from "@/lib/scene-art";
+import "./world-map.css";
 
 type Ruler = { login: string; name?: string | null; avatar_url: string };
 const csrf = () => typeof document === "undefined" ? "" : document.cookie.match(/(?:^|; )coc_csrf=([^;]+)/)?.[1] || "";
@@ -49,8 +50,7 @@ export default function WorldMap({ ruler, repositories, initialError = "", csrfT
         <Link className="world-map-back" href="/repos">Repository selection <ArrowRight size={14}/></Link>
       </header>
       <section className="world-map-hero">
-        <div className="world-map-art">
-          <Image src="/stitch/kingdom-hero.webp" alt="A wide fantasy kingdom with castles, villages and green hills" fill priority sizes="100vw"/>
+        <div className="world-map-art" role="img" aria-label="Illustrated aerial atlas of your connected GitHub kingdoms" style={{ backgroundImage: 'linear-gradient(180deg,rgba(18,35,53,.02),rgba(16,38,39,.46)),url("' + sceneArtUrl("world-map") + '")' }}>
           <div className="world-map-art-overlay"/>
           <div className="world-map-art-caption"><span><Cloud size={14}/> REALMS CONNECTED TO YOUR GITHUB ALLIANCE</span><strong>{repositories.length.toLocaleString()} kingdoms available</strong></div>
         </div>
@@ -69,7 +69,7 @@ export default function WorldMap({ ruler, repositories, initialError = "", csrfT
         {realms.length ? realms.map((repo) => (
           <article className="world-map-realm" key={repo.id}>
             <div className="world-map-realm-art" style={{
-              backgroundImage: `linear-gradient(180deg,rgba(18,35,53,.06),rgba(16,38,39,.58)),url("https://opengraph.githubassets.com/${repo.id}/${repo.owner}/${repo.name}"),url("/stitch/kingdom-hero.webp")`,
+              backgroundImage: `linear-gradient(180deg,rgba(18,35,53,.02),rgba(16,38,39,.42)),url("${repositorySceneUrl(repo)}")`,
               backgroundPosition: "center",
               backgroundSize: "cover",
             }}>
