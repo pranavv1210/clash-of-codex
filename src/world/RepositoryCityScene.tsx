@@ -278,7 +278,7 @@ function RepositoryWorld({
         <CityConduit key={index} from={[0, 0, 0]} to={position} />
       ))}
       {KINGDOM_BUILDING_LAYOUT.map((building) => <CityConduit key={"kingdom-road:" + building.id} from={[0, 0, 0]} to={building.position} />)}
-      <KingdomLandmarks agents={agents} onBuilding={onBuilding} />
+      <KingdomLandmarks agents={agents} onBuilding={onBuilding}  labelsVisible={labelsVisible}/>
       {districts.map((district, index) => (
         <DistrictIsland
           key={district.name}
