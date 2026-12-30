@@ -47,3 +47,9 @@
 @media(prefers-reduced-motion:reduce){.coc-cloud-generation .city-gen-cloud-curtain,.coc-cloud-generation .city-gen-kingdom-backdrop,.coc-cloud-generation .city-gen-crest-ring,.coc-cloud-generation .city-gen-cloud-spark{animation:none!important}}
 
 .coc-cloud-generation .city-gen-kingdom-backdrop{background-image:linear-gradient(180deg,rgba(23,43,61,.08),rgba(28,57,50,.2) 52%,rgba(17,37,39,.62)),url("/api/scene-art/kingdom-loading")}
+
+
+/* Cloud reveal stays cinematic; progress text stays compact and readable. */
+.city-gen-step-list{position:relative;z-index:2}
+.coc-cloud-generation{background:rgba(18,38,55,.18)}
+.city-gen-kingdom-backdrop{background-position:center;background-size:cover}

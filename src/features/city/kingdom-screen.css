@@ -349,3 +349,13 @@
 .ks-onboarding-enter{min-height:39px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 12px;border:2px solid var(--coc-outline);border-bottom-width:4px;border-radius:9px;background:linear-gradient(180deg,var(--coc-gold-light),var(--coc-gold));color:var(--coc-ink);font-size:9px;font-weight:1000;text-decoration:none;white-space:nowrap}
 .ks-onboarding-enter:hover{filter:brightness(1.06);transform:translateY(-1px)}
 @media(max-width:760px){.ks-onboarding-banner{grid-template-columns:38px minmax(0,1fr);gap:10px;padding:12px}.ks-onboarding-step{width:36px;height:36px}.ks-onboarding-enter{grid-column:1/-1;width:100%}}
+
+
+/* Keep the provider/resource chambers typographically aligned with the rest of the kingdom UI. */
+.ks-shell h1{font-size:clamp(28px,3vw,34px);line-height:1.1}
+.ks-shell h2{font-size:21px;line-height:1.2}
+.ks-shell h3{font-size:16px;line-height:1.25}
+.ks-shell p{font-size:13px;line-height:1.6}
+.ks-shell small{font-size:11px;line-height:1.5}
+.ks-shell button,.ks-shell label{font-size:12px}
+.ks-shell input,.ks-shell select,.ks-shell textarea{font-size:14px}

@@ -912,3 +912,45 @@
 .city-topbar .coc-profile-menu{margin-left:6px;flex:none}
 .city-topbar .coc-profile-trigger{min-height:42px}
 @media(max-width:620px){.city-topbar .coc-profile-menu{margin-left:2px}.city-topbar .coc-profile-trigger{min-height:38px}}
+
+
+/* A quiet game HUD: fewer permanent labels, one compact camera bar and one secondary-tools disclosure. */
+.city-world-nav{overflow:visible!important;max-height:none!important}
+.city-world-nav-more{position:relative;display:block;width:100%}
+.city-world-nav-more>summary{display:flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:10px 12px;border:1px solid rgba(245,185,52,.32);border-radius:10px;color:var(--coc-parchment-highlight);font:800 11px var(--font-manrope),sans-serif;cursor:pointer;list-style:none}
+.city-world-nav-more>summary::-webkit-details-marker{display:none}
+.city-world-nav-more>summary:hover,.city-world-nav-more[open]>summary{border-color:var(--coc-gold);background:rgba(245,185,52,.14);color:var(--coc-gold-light)}
+.city-world-nav-more-list{position:absolute;z-index:120;left:calc(100% + 12px);bottom:0;display:grid;grid-template-columns:repeat(2,minmax(130px,1fr));gap:6px;width:min(360px,calc(100vw - 105px));max-height:min(64vh,520px);overflow:auto;padding:12px;border:1px solid rgba(245,185,52,.55);border-radius:14px;background:var(--coc-rail-navy-deep);box-shadow:0 16px 44px rgba(0,0,0,.36)}
+.city-world-nav-more-list button{display:flex;align-items:center;gap:8px;min-width:0;min-height:40px;padding:8px 10px;border:1px solid rgba(255,248,232,.1);border-radius:9px;background:rgba(255,248,232,.04);color:var(--coc-cream);font:700 11px var(--font-manrope),sans-serif;text-align:left}
+.city-world-nav-more-list button:hover{border-color:var(--coc-gold);background:rgba(245,185,52,.12);color:var(--coc-gold-light)}
+.city-world-nav-more-list button svg{flex:none;width:15px;height:15px}
+.city-camera-toolbar{display:flex;align-items:center;justify-content:center;gap:7px;width:max-content;max-width:calc(100vw - 120px);padding:6px;border:1px solid rgba(245,185,52,.46);border-radius:13px;background:rgba(31,52,73,.94);box-shadow:0 6px 18px rgba(12,24,36,.22)}
+.city-camera-presets{display:flex;align-items:center;gap:5px}
+.city-camera-view,.city-camera-labels{min-height:34px;padding:7px 11px;border:1px solid rgba(255,248,232,.13);border-radius:8px;background:rgba(255,248,232,.06);color:var(--coc-cream);font:800 10px var(--font-manrope),sans-serif;white-space:nowrap}
+.city-camera-view:hover,.city-camera-view.active,.city-camera-labels:hover,.city-camera-labels.active{border-color:var(--coc-gold);background:var(--coc-gold);color:var(--coc-royal-navy)}
+.city-camera-labels{border-color:rgba(245,185,52,.35)}
+.city-scene-actions{gap:7px}
+.city-scene-actions .city-hud-metrics>*:nth-child(2),.city-scene-actions .city-hud-metrics>*:nth-child(4){display:none!important}
+.city-scene-actions a[href*="github"]{display:none!important}
+.city-world-caption,.city-mini-status{display:none!important}
+.city-command-composer{width:min(720px,calc(100vw - 100px));padding:10px 12px}
+.city-command-composer input,.city-command-composer textarea{font-size:14px!important}
+.city-command-composer button{min-height:40px;font-size:12px}
+.city-command-composer-top button{display:none!important}
+.city-drawer-missions{width:min(780px,calc(100vw - 32px))!important;max-width:780px!important;height:min(640px,calc(100dvh - 56px))!important;max-height:640px!important;overflow-y:auto!important}
+.city-drawer-missions h1,.city-drawer-missions h2{font-size:24px!important;line-height:1.15}
+.city-drawer-missions h3{font-size:16px!important}
+.city-drawer-missions p,.city-drawer-missions label,.city-drawer-missions .city-form-hint{font-size:13px!important;line-height:1.55}
+.city-drawer-missions input,.city-drawer-missions select,.city-drawer-missions textarea{min-height:42px;font-size:14px!important}
+.city-drawer-missions button{min-height:36px;font-size:12px!important}
+.city-drawer-missions .city-mission-filters button{padding:7px 10px}
+.city-drawer-missions .city-mission-form textarea{min-height:94px}
+.repo-city-landmark-label,.city-landmark-label{padding:5px 8px;font-size:10px;line-height:1.25}
+.repo-city-landmark-label strong,.city-landmark-label strong{font-size:10px}
+.repo-city-landmark-label span,.city-landmark-label span{display:none}
+@media(max-width:720px){
+ .city-camera-toolbar{max-width:calc(100vw - 92px);gap:4px;padding:5px}
+ .city-camera-view,.city-camera-labels{min-height:32px;padding:6px 8px;font-size:9px}
+ .city-world-nav-more-list{grid-template-columns:1fr;width:min(260px,calc(100vw - 94px))}
+ .city-drawer-missions{width:calc(100vw - 20px)!important;height:calc(100dvh - 30px)!important;max-height:none!important}
+}
