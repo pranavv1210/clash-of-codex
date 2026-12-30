@@ -49,8 +49,8 @@
 .coc-settings-sidebar>p{font-size:13px;line-height:1.6;color:rgba(255,248,232,.84)}
 .coc-settings-sidebar nav{gap:7px;margin-top:22px}
 .coc-settings-sidebar nav a{min-height:48px;padding:9px 11px;font-size:13px;line-height:1.3;color:rgba(255,248,232,.92)}
-.coc-settings-sidebar nav a.active{border-color:var(--coc-gold);background:rgba(255,248,232,.15);color:#ffe2a0;box-shadow:inset 3px 0 0 var(--coc-gold),0 3px 0 rgba(0,0,0,.12)}
-.coc-settings-sidebar nav a:hover{color:#ffe2a0}
+.coc-settings-sidebar nav a.active{border-color:var(--coc-gold);background:rgba(255,248,232,.15);color:var(--coc-gold-light);box-shadow:inset 3px 0 0 var(--coc-gold),0 3px 0 rgba(0,0,0,.12)}
+.coc-settings-sidebar nav a:hover{color:var(--coc-gold-light)}
 .coc-settings-back{font-size:12px}
 .coc-settings-content{gap:20px}
 .coc-settings-section{padding:24px;scroll-margin-top:96px}
