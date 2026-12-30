@@ -56,7 +56,7 @@ export default function AllianceHall({ ruler, repositories, initialError = "", c
       </header>
 
       <section className="alliance-hero">
-        <div className="alliance-hero-art" role="img" aria-label="A fantasy guild courtyard and Royal Alliance Hall" style={{ backgroundImage: 'linear-gradient(180deg,rgba(18,36,52,.02),rgba(18,36,52,.48)),url("/api/scene-art/alliance-hall")' }}>
+        <div className="alliance-hero-art" role="img" aria-label="A fantasy guild courtyard and Royal Alliance Hall" style={{ backgroundImage: 'linear-gradient(180deg,rgba(18,36,52,.02),rgba(18,36,52,.48)),url("/stitch/kingdom-alliance.webp")' }}>
           <span><Sparkles size={13}/> ROYAL ALLIANCE HEADQUARTERS</span>
         </div>
         <div className="alliance-hero-copy">
